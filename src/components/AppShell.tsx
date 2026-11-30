@@ -11,32 +11,50 @@ import { canAccessRoute, getVisibleTabs } from '@/lib/permissions'
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { admin } = useAuth()
   const { t, dir } = useLocale()
-  const pathname  = usePathname()
-  const router    = useRouter()
+  const pathname = usePathname()
+  const router   = useRouter()
 
-  // mounted guard: until the client has hydrated we don't apply
-  // auth-dependent styles, so server HTML and first client render match.
+  // After mount the client has hydrated — auth overlays are safe to show.
   const [mounted, setMounted] = useState(false)
   useEffect(() => { setMounted(true) }, [])
 
-  const lastRedirectSource = useRef<string | null>(null)
+  // Track whether we already issued a redirect for this (admin, pathname)
+  // pair so we never redirect more than once per navigation event.
+  // Using a ref here is correct: we want to mutate without triggering a
+  // re-render, and the effect already runs when admin/pathname change.
+  const redirectedRef = useRef<string>('')
 
   useEffect(() => {
-    if (!admin) { lastRedirectSource.current = null; return }
-    if (lastRedirectSource.current === pathname) return
+    // No admin → show login overlay, nothing to redirect.
+    if (!admin) {
+      redirectedRef.current = ''
+      return
+    }
+
+    // Build a stable key for this (admin-id, pathname) combo.
+    const key = `${admin.id}:${pathname}`
+
+    // We already processed this exact combination — do not redirect again.
+    if (redirectedRef.current === key) return
+
     if (!canAccessRoute(admin, pathname)) {
       const tabs   = getVisibleTabs(admin)
       const target = tabs[0]?.href ?? '/'
-      lastRedirectSource.current = pathname
+
+      // Guard: if we would redirect to where we already are, do nothing.
+      if (target === pathname) {
+        redirectedRef.current = key
+        return
+      }
+
+      redirectedRef.current = key
       router.replace(target)
     } else {
-      lastRedirectSource.current = null
+      // Route is accessible — record it so a future re-run doesn't redirect.
+      redirectedRef.current = key
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [admin, pathname])
+  }, [admin, pathname, router])
 
-  // Before mount: render shell visible (matches SSR); overlays are shown
-  // only after mount so the initial HTML is consistent.
   const showLoginOverlay = mounted && !admin
   const showAccessVeil   = mounted && !!admin && !canAccessRoute(admin, pathname)
 

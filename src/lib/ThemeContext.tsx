@@ -3,8 +3,12 @@
  * ThemeContext — Night / Light mode toggle
  *
  * Persists to localStorage. Applies `data-theme="light"` on <html> for
- * light mode; no attribute (or "dark") for night mode.
+ * light mode; no attribute for dark mode (default).
  * All CSS tokens are overridden via [data-theme="light"] in globals.css.
+ *
+ * Stability: theme is read synchronously via a lazy useState initialiser
+ * (runs once, client-only). The useEffect only syncs to <html> and
+ * localStorage when the value actually changes — no mount-time re-render.
  */
 import React, {
   createContext, useContext, useEffect, useState, useCallback,
@@ -22,20 +26,22 @@ const ThemeContext = createContext<ThemeCtx>({
   toggleTheme: () => {},
 })
 
+function readStoredTheme(): Theme {
+  if (typeof window === 'undefined') return 'dark'
+  try {
+    const stored = localStorage.getItem('erp-theme')
+    return stored === 'light' ? 'light' : 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark')
+  // Lazy initialiser: runs once on the client, avoids a useEffect-driven
+  // second render that caused churn in the render cascade.
+  const [theme, setTheme] = useState<Theme>(readStoredTheme)
 
-  /* Read persisted preference once on mount */
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('erp-theme') as Theme | null
-      if (stored === 'light' || stored === 'dark') {
-        setTheme(stored)
-      }
-    } catch {}
-  }, [])
-
-  /* Sync to <html data-theme="..."> whenever theme changes */
+  // Sync <html data-theme> and localStorage whenever theme changes.
   useEffect(() => {
     const root = document.documentElement
     if (theme === 'light') {

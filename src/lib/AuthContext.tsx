@@ -2,20 +2,20 @@
 /**
  * AuthContext — current admin session.
  *
- * Key stability rules that prevent render loops:
+ * Stability rules (zero render loops):
  *
  * 1. `readStoredAdmin` is a lazy useState initialiser — runs once on the
- *    client, never during SSR. No useEffect needed; no isLoading flicker.
+ *    client, never during SSR. No useEffect needed; no mount-time re-render.
  *
- * 2. `login`, `logout`, `refreshAdmin` are all useCallback with EMPTY dep
- *    arrays so their references are stable across every render. refreshAdmin
- *    uses the `setAdmin` functional form to read latest state without
- *    closing over `admin` directly (which would force a new callback ref on
- *    every admin change and cause context consumers to re-run effects).
+ * 2. `login`, `logout`, `refreshAdmin` use useCallback with EMPTY dep arrays
+ *    so their references are stable forever.
  *
- * 3. The context value is memoized with useMemo so the Provider never
- *    produces a new object reference when only unrelated state changes —
- *    this is what actually stops the cascade.
+ * 3. The context value is memoized with useMemo so consumers only re-render
+ *    when `admin` actually changes.
+ *
+ * 4. SESSION_VERSION lets us force a re-login after breaking schema changes
+ *    by bumping the constant. Any browser with an old version key auto-clears
+ *    its stored session on the next page load.
  */
 import React, {
   createContext, useContext, useEffect,
@@ -45,11 +45,31 @@ const AuthContext = createContext<AuthCtx>({
   refreshAdmin: async () => {},
 })
 
-/** Read from localStorage once, synchronously, as the initial state value. */
+/**
+ * Bump this string to force all browsers to re-login after a breaking
+ * schema / session-shape change.
+ */
+const SESSION_VERSION = 'v2'
+const SESSION_KEY     = 'erp-admin'
+const VERSION_KEY     = 'erp-session-ver'
+
+/**
+ * Read the stored admin synchronously (lazy useState initialiser).
+ * Clears the stored session when the version key doesn't match — this
+ * is what handles stale sessions from before a schema migration without
+ * needing a useEffect that would cause a second render.
+ */
 function readStoredAdmin(): Admin | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = localStorage.getItem('erp-admin')
+    const storedVer = localStorage.getItem(VERSION_KEY)
+    if (storedVer !== SESSION_VERSION) {
+      // Stale or missing version — wipe and start clean.
+      localStorage.removeItem(SESSION_KEY)
+      localStorage.setItem(VERSION_KEY, SESSION_VERSION)
+      return null
+    }
+    const raw = localStorage.getItem(SESSION_KEY)
     return raw ? (JSON.parse(raw) as Admin) : null
   } catch {
     return null
@@ -59,18 +79,19 @@ function readStoredAdmin(): Admin | null {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [admin, setAdmin] = useState<Admin | null>(readStoredAdmin)
 
-  // Persist to localStorage whenever admin changes
+  // Persist to localStorage whenever admin changes.
   useEffect(() => {
     try {
       if (admin) {
-        localStorage.setItem('erp-admin', JSON.stringify(admin))
+        localStorage.setItem(SESSION_KEY, JSON.stringify(admin))
+        localStorage.setItem(VERSION_KEY, SESSION_VERSION)
       } else {
-        localStorage.removeItem('erp-admin')
+        localStorage.removeItem(SESSION_KEY)
+        // Keep VERSION_KEY so the next fresh login doesn't wipe again.
       }
     } catch {}
   }, [admin])
 
-  // Stable reference — empty dep array, reads latest admin via setter form
   const login = useCallback(async (username: string, password: string): Promise<boolean> => {
     try {
       const res = await fetch('/api/auth/login', {
@@ -87,31 +108,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       return false
     }
-  }, []) // stable — setAdmin is always stable
+  }, [])
 
-  // Stable reference — empty dep array
   const logout = useCallback(() => {
     setAdmin(null)
   }, [])
 
-  // Stable reference — reads current admin id via functional setState
-  // rather than closing over `admin`, which would change on every login.
   const refreshAdmin = useCallback(async () => {
-    // We need the current id; read it from a local closure over setAdmin.
-    // Use a ref trick: capture the value via setState's functional form.
     setAdmin(current => {
       if (!current) return current
-      // Kick off async fetch; don't block the synchronous setter.
       fetch(`/api/admins/${current.id}`)
         .then(r => (r.ok ? r.json() : null))
         .then(data => { if (data) setAdmin(data) })
         .catch(() => {})
-      return current // return unchanged so no extra re-render
+      return current
     })
-  }, []) // stable
+  }, [])
 
-  // Memoize the context value so consumers only re-render when admin
-  // actually changes — not on every render of AuthProvider.
   const value = useMemo<AuthCtx>(
     () => ({ admin, login, logout, refreshAdmin }),
     [admin, login, logout, refreshAdmin]
