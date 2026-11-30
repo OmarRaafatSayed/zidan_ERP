@@ -143,12 +143,10 @@ export async function GET(req: Request) {
     sideIncomeTotal:     report.otherRevenues,
     totalIncome:         report.totalIncome,
 
-    // Expenses (old shape kept for finance page)
+    // Expenses (clean shape — only what the UI needs)
     expensesBreakdown: report.expenses.items.map(i => ({
       id:               i.id,
       name:             i.name,
-      percentage:       i.percentage,
-      fixedAmount:      null,
       calculatedAmount: i.amount,
     })),
     totalExpenses: report.expenses.total - report.expenses.salaries, // exclude salaries (kept separate)

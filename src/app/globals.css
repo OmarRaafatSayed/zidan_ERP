@@ -289,14 +289,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 .sidebar-backdrop.open { display: block; }
 
-/* ── Sidebar drawer ── */
+/* ── Sidebar drawer — RTL default (RIGHT) ── */
 .sidebar-drawer {
   position: fixed;
-  top: 0; right: 0;
+  top: 0;
+  right: 0;
+  left: auto;
   height: 100dvh;
   width: var(--sidebar-w);
   background-color: var(--bg-card);
   border-left: 1px solid var(--border-default);
+  border-right: none;
   display: flex; flex-direction: column;
   z-index: 40;
   user-select: none;
@@ -304,6 +307,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), background-color 0.2s;
 }
 .sidebar-drawer.open { transform: translateX(0); }
+
+/* ── Sidebar drawer — LTR override (LEFT) ── */
+[dir=ltr] .sidebar-drawer {
+  right: auto;
+  left: 0;
+  border-left: none;
+  border-right: 1px solid var(--border-default);
+  transform: translateX(-100%);
+}
+[dir=ltr] .sidebar-drawer.open { transform: translateX(0); }
+
 @media (min-width: 1024px) {
   .sidebar-drawer { transform: translateX(0) !important; transition: background-color 0.2s; }
   .sidebar-backdrop { display: none !important; }
@@ -327,7 +341,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* ── Page shell ── */
 .page-shell { display: flex; flex-direction: column; min-height: 100dvh; overflow-x: hidden; }
 
-/* ── Main content ── */
+/* ── Main content — RTL default (sidebar on RIGHT) ── */
 .main-content {
   flex: 1; min-width: 0;
   padding: 1.25rem 1rem 3rem;
@@ -336,8 +350,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @media (min-width: 1024px) {
   .main-content {
     margin-right: var(--sidebar-w);
+    margin-left: 0;
     padding: 2rem 2rem 3rem;
     padding-bottom: 3rem;
+  }
+  /* LTR: sidebar on LEFT → push content to the right */
+  [dir=ltr] .main-content {
+    margin-right: 0;
+    margin-left: var(--sidebar-w);
   }
 }
 .main-inner { max-width: 1280px; margin: 0 auto; width: 100%; }

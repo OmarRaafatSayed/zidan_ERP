@@ -16,11 +16,13 @@
 export interface RawExpenseItem {
   id: number
   name: string
-  percentage: number | null
+  /** Legacy field — new rows always null. Server-side logic still handles both. */
+  percentage:  number | null
   fixedAmount: number | null
-  isCore: boolean
+  /** Stored in DB for compatibility; has no effect on any calculation. */
+  isCore:      boolean
   month: number
-  year: number
+  year:  number
 }
 
 export interface RawSalaryItem {

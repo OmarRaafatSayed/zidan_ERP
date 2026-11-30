@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import Sidebar from '@/components/Sidebar'
-import BottomNav from '@/components/BottomNav'
+import AppShell from '@/components/AppShell'
 import { ThemeProvider } from '@/lib/ThemeContext'
+import { AuthProvider } from '@/lib/AuthContext'
+import { LocaleProvider } from '@/lib/LocaleContext'
 
 export const metadata: Metadata = {
   title: 'زيدان ERP',
@@ -18,23 +19,18 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
+    // lang/dir are set dynamically by LocaleContext on the client.
+    // We use ar/rtl as the SSR baseline (matches the default locale).
     <html lang="ar" dir="rtl">
       <body>
         <ThemeProvider>
-          <div className="page-shell">
-            {/* Sidebar — desktop docked / mobile slide-over drawer */}
-            <Sidebar />
-
-            {/* Main content — bottom padding accounts for bottom nav on mobile */}
-            <main className="main-content">
-              <div className="main-inner">
+          <LocaleProvider>
+            <AuthProvider>
+              <AppShell>
                 {children}
-              </div>
-            </main>
-
-            {/* Bottom nav — mobile only (hidden ≥ 1024px via CSS) */}
-            <BottomNav />
-          </div>
+              </AppShell>
+            </AuthProvider>
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

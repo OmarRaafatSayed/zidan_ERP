@@ -1,31 +1,25 @@
 'use client'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '@/lib/ThemeContext'
+import { useLocale } from '@/lib/LocaleContext'
 
-/**
- * ThemeToggle — Night / Light mode switcher.
- *
- * Uses only CSS custom-property tokens so it looks correct in both themes
- * without any inline `isLight ? color1 : color2` branching.
- *
- * variant="sidebar" → labeled toggle pill for the desktop sidebar footer.
- * variant="nav"     → compact icon+label tile for the mobile more-sheet.
- */
 export default function ThemeToggle({ variant = 'sidebar' }: { variant?: 'sidebar' | 'nav' }) {
   const { theme, toggleTheme } = useTheme()
+  const { t } = useLocale()
   const isLight = theme === 'light'
 
   if (variant === 'nav') {
     return (
       <button
         onClick={toggleTheme}
-        aria-label={isLight ? 'التبديل للوضع الليلي' : 'التبديل للوضع النهاري'}
+        aria-label={isLight ? t('theme_to_dark') : t('theme_to_light')}
         style={{
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.375rem',
           padding: '0.875rem 0.5rem', borderRadius: '14px',
           border: 'none', cursor: 'pointer',
           backgroundColor: 'var(--bg-surface)',
           minHeight: '44px', width: '100%',
+          fontFamily: 'inherit',
         }}
         onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--bg-surface-hover)')}
         onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--bg-surface)')}
@@ -35,7 +29,7 @@ export default function ThemeToggle({ variant = 'sidebar' }: { variant?: 'sideba
           : <Sun  size={22} strokeWidth={1.8} color="var(--text-secondary)" />
         }
         <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-          {isLight ? 'ليلي' : 'نهاري'}
+          {isLight ? t('theme_dark_short') : t('theme_light_short')}
         </span>
       </button>
     )
@@ -45,7 +39,7 @@ export default function ThemeToggle({ variant = 'sidebar' }: { variant?: 'sideba
   return (
     <button
       onClick={toggleTheme}
-      aria-label={isLight ? 'التبديل للوضع الليلي' : 'التبديل للوضع النهاري'}
+      aria-label={isLight ? t('theme_to_dark') : t('theme_to_light')}
       style={{
         display: 'flex', alignItems: 'center', gap: '0.5rem',
         width: '100%', padding: '0.5rem 0.75rem',
@@ -53,7 +47,7 @@ export default function ThemeToggle({ variant = 'sidebar' }: { variant?: 'sideba
         border: '1.5px solid var(--border-default)',
         backgroundColor: 'var(--bg-surface)',
         cursor: 'pointer', minHeight: '40px',
-        textAlign: 'right' as const,
+        fontFamily: 'inherit',
       }}
       onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--bg-surface-hover)')}
       onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--bg-surface)')}
@@ -65,7 +59,6 @@ export default function ThemeToggle({ variant = 'sidebar' }: { variant?: 'sideba
         backgroundColor: isLight ? 'var(--accent)' : 'var(--border-strong)',
         flexShrink: 0,
       }}>
-        {/* Thumb */}
         <div style={{
           position: 'absolute', top: '2px',
           right: isLight ? '2px' : '14px',
@@ -80,17 +73,14 @@ export default function ThemeToggle({ variant = 'sidebar' }: { variant?: 'sideba
           }
         </div>
       </div>
-
-      {/* Labels */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2 }}>
-          {isLight ? 'وضع النهار' : 'وضع الليل'}
+          {isLight ? t('theme_light') : t('theme_dark')}
         </p>
         <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '1px' }}>
-          {isLight ? 'اضغط للوضع الليلي' : 'اضغط للوضع النهاري'}
+          {isLight ? t('theme_to_dark') : t('theme_to_light')}
         </p>
       </div>
-
       {isLight
         ? <Moon size={14} strokeWidth={2} color="var(--accent)"         style={{ flexShrink: 0 }} />
         : <Sun  size={14} strokeWidth={2} color="var(--text-secondary)" style={{ flexShrink: 0 }} />

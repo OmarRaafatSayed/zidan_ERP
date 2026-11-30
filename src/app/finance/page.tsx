@@ -1,204 +1,353 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { Wallet, TrendingDown, PlusCircle, ShoppingBag, Target, Trash2, Info, AlertCircle } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { Wallet, TrendingDown, PlusCircle, ShoppingBag, Target, Trash2, Info, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import StatCard from '@/components/StatCard'
 import PageHeader from '@/components/PageHeader'
-import { inputStyle, labelStyle, btnPrimary, btnSecondary, btnNeon, calloutWarn, calloutInfo, progressTrack } from '@/lib/styles'
+import { inputStyle, labelStyle, btnPrimary, btnNeon, btnSecondary, calloutInfo } from '@/lib/styles'
 import ExportButtons from '@/components/ExportButtons'
+import TargetEditor from '@/components/TargetEditor'
+import TargetsVsActual from '@/components/TargetsVsActual'
 import { fmt, fmtDate } from '@/lib/export'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
+import { useLocale } from '@/lib/LocaleContext'
+import type { MonthlyReport } from '@/lib/reportMetrics'
+import { computeAchievements, type TargetMap } from '@/lib/targetMetrics'
 
-const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+// ── Types ──────────────────────────────────────────────────────────────────
+interface ExpenseItem {
+  id:          number
+  name:        string
+  percentage:  number | null
+  fixedAmount: number | null
+  notes:       string | null
+}
 
-interface ExpenseItem { id: number; name: string; percentage: number | null; fixedAmount: number | null; isCore: boolean }
-interface SideItem    { id: number; description: string; amount: number; date: string }
-interface Branch      { id: number; name: string }
-interface GoalItem    { id: number; branchId: number; branch: { name: string }; targetCount: number; month: number; year: number }
+interface SideItem  { id: number; description: string; amount: number; date: string }
+
 type Tab = 'expenses' | 'side' | 'goals'
 
+// ── Helpers ────────────────────────────────────────────────────────────────
+function resolveAmount(e: ExpenseItem, subIncome: number): number {
+  if (e.percentage != null) return (subIncome * e.percentage) / 100
+  return e.fixedAmount ?? 0
+}
+
+// ══════════════════════════════════════════════════════════════════════════
 export default function FinancePage() {
-  // Lazy initialisers — evaluated client-side only, not during SSR render.
-  const [month, setMonth]     = useState(1)
-  const [year, setYear]       = useState(2025)
-  const [expenses, setExpenses]   = useState<ExpenseItem[]>([])
+  const { t, dir, monthName } = useLocale()
+
+  const [month, setMonth] = useState(1)
+  const [year,  setYear]  = useState(2025)
+  const [ready, setReady] = useState(false)
+  const [expenses,  setExpenses]  = useState<ExpenseItem[]>([])
   const [sideItems, setSideItems] = useState<SideItem[]>([])
   const [sideTotal, setSideTotal] = useState(0)
-  const [goals, setGoals]         = useState<GoalItem[]>([])
-  const [branches, setBranches]   = useState<Branch[]>([])
   const [subIncome, setSubIncome] = useState(0)
-  const [loading, setLoading]     = useState(false)
-  const [tab, setTab]             = useState<Tab>('expenses')
-  const [expForm, setExpForm]   = useState({ name:'', percentage:'', fixedAmount:'', isCore:true })
-  const [sideForm, setSideForm] = useState({ description:'', amount:'', date:'' })
-  const [goalForm, setGoalForm] = useState({ branchId:'', targetCount:'' })
+  const [loading,   setLoading]   = useState(false)
+  const [tab,       setTab]       = useState<Tab>('expenses')
 
-  useEffect(() => { fetch('/api/branches').then(r => r.json()).then(setBranches) }, [])
+  // Goals tab state
+  const [report,       setReport]       = useState<MonthlyReport | null>(null)
+  const [reportLoading,setReportLoading]= useState(false)
+  const [targets,      setTargets]      = useState<TargetMap>({})
+  const [showEditor,   setShowEditor]   = useState(true)
+  const [resetting,    setResetting]    = useState(false)
+
+  const [expForm,      setExpForm]      = useState({ name: '', fixedAmount: '', notes: '' })
+  const [showExpNotes, setShowExpNotes] = useState(false)
+  const [sideForm,     setSideForm]     = useState({ description: '', amount: '', date: '' })
+
+  // ── Bootstrap ────────────────────────────────────────────────────────────
   useEffect(() => {
     const d = new Date()
     setMonth(d.getMonth() + 1)
     setYear(d.getFullYear())
+    setReady(true)
   }, [])
-  useEffect(() => { loadAll() }, [month, year])
 
-  function loadAll() {
-    fetch(`/api/expenses?month=${month}&year=${year}`).then(r => r.json()).then(setExpenses)
-    fetch(`/api/side-income?month=${month}&year=${year}`).then(r => r.json()).then((d: { items: SideItem[]; total: number }) => { setSideItems(d.items); setSideTotal(d.total) })
-    fetch(`/api/goals?month=${month}&year=${year}`).then(r => r.json()).then(setGoals)
-    fetch(`/api/stats?month=${month}&year=${year}`).then(r => r.json()).then(d => setSubIncome(d.subscriptionIncome || 0))
+  useEffect(() => { if (ready) loadAll(month, year) }, [ready, month, year]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function loadAll(m: number, y: number) {
+    fetch(`/api/expenses?month=${m}&year=${y}`)
+      .then(r => r.json()).then(setExpenses)
+    fetch(`/api/side-income?month=${m}&year=${y}`)
+      .then(r => r.json())
+      .then((d: { items: SideItem[]; total: number }) => { setSideItems(d.items); setSideTotal(d.total) })
+    fetch(`/api/stats?month=${m}&year=${y}`)
+      .then(r => r.json())
+      .then(d => setSubIncome(d.subscriptionIncome ?? 0))
   }
 
-  async function addExpense(e: React.FormEvent) { e.preventDefault(); setLoading(true); await fetch('/api/expenses', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({...expForm, month, year}) }); setExpForm({ name:'', percentage:'', fixedAmount:'', isCore:true }); setLoading(false); loadAll() }
-  async function addSide(e: React.FormEvent)    { e.preventDefault(); setLoading(true); await fetch('/api/side-income', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({...sideForm, month, year}) }); setSideForm({ description:'', amount:'', date:'' }); setLoading(false); loadAll() }
-  async function addGoal(e: React.FormEvent)    { e.preventDefault(); setLoading(true); await fetch('/api/goals', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({...goalForm, month, year}) }); setGoalForm({ branchId:'', targetCount:'' }); setLoading(false); loadAll() }
-  async function delExpense(id: number) { await fetch(`/api/expenses?id=${id}`, { method:'DELETE' }); loadAll() }
-  async function delSide(id: number)    { await fetch(`/api/side-income?id=${id}`, { method:'DELETE' }); loadAll() }
+  // ── Goals tab data loaders ────────────────────────────────────────────────
+  const loadReport = useCallback(async (m: number, y: number) => {
+    setReportLoading(true)
+    try {
+      const res = await fetch(`/api/stats?month=${m}&year=${y}`)
+      if (res.ok) {
+        const d = await res.json()
+        setReport(d.report ?? null)
+      }
+    } catch {}
+    setReportLoading(false)
+  }, [])
 
-  const totalExpenses = expenses.reduce((s, e) => s + (e.percentage ? (subIncome * e.percentage) / 100 : (e.fixedAmount || 0)), 0)
+  const loadTargets = useCallback(async (m: number, y: number) => {
+    try {
+      const res = await fetch(`/api/monthly-targets?month=${m}&year=${y}`)
+      if (res.ok) {
+        const d = await res.json()
+        setTargets(d.targets ?? {})
+      }
+    } catch {}
+  }, [])
 
-  const tabs: { key: Tab; label: string; icon: typeof Wallet }[] = [
-    { key:'expenses', label:'المصاريف',       icon: TrendingDown },
-    { key:'side',     label:'إيرادات جانبية', icon: ShoppingBag  },
-    { key:'goals',    label:'الأهداف',         icon: Target       },
+  // Load report + targets when switching to goals tab or month/year changes
+  useEffect(() => {
+    if (!ready || tab !== 'goals') return
+    loadReport(month, year)
+    loadTargets(month, year)
+  }, [ready, tab, month, year, loadReport, loadTargets])
+
+  async function addExpense(e: React.FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    await fetch('/api/expenses', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name:        expForm.name,
+        fixedAmount: expForm.fixedAmount,
+        notes:       expForm.notes || null,
+        percentage:  null,
+        isCore:      true,
+        month,
+        year,
+      }),
+    })
+    setExpForm({ name: '', fixedAmount: '', notes: '' })
+    setShowExpNotes(false)
+    setLoading(false)
+    loadAll(month, year)
+  }
+
+  async function addSide(e: React.FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    await fetch('/api/side-income', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...sideForm, month, year }),
+    })
+    setSideForm({ description: '', amount: '', date: '' })
+    setLoading(false)
+    loadAll(month, year)
+  }
+
+  async function delExpense(id: number) {
+    await fetch(`/api/expenses?id=${id}`, { method: 'DELETE' })
+    loadAll(month, year)
+  }
+
+  async function delSide(id: number) {
+    await fetch(`/api/side-income?id=${id}`, { method: 'DELETE' })
+    loadAll(month, year)
+  }
+
+  async function resetMonthTargets() {
+    if (!confirm(t('target_reset_confirm'))) return
+    setResetting(true)
+    await fetch(`/api/monthly-targets?month=${month}&year=${year}`, { method: 'DELETE' })
+    await loadTargets(month, year)
+    setResetting(false)
+  }
+
+  // ── Derived values ────────────────────────────────────────────────────────
+  const totalExpenses = expenses.reduce((s, e) => s + resolveAmount(e, subIncome), 0)
+
+  const tabs: { key: Tab; labelKey: string; icon: typeof Wallet }[] = [
+    { key: 'expenses', labelKey: 'finance_tab_expenses', icon: TrendingDown },
+    { key: 'side',     labelKey: 'finance_tab_side',     icon: ShoppingBag  },
+    { key: 'goals',    labelKey: 'finance_tab_goals',    icon: Target       },
   ]
 
-  return (
-    <div className="animate-fade-in" dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+  // Check if any target has been set (non-zero)
+  const hasTargets = Object.values(targets).some(v => v > 0)
 
-      <PageHeader title="الإدارة المالية" subtitle="المصاريف، الإيرادات الجانبية، والأهداف الشهرية"
+  // ── Export builders ───────────────────────────────────────────────────────
+  function buildCSV(): { sheets: CsvSheet[]; filename: string } {
+    return {
+      sheets: [
+        {
+          name: t('finance_tab_expenses'),
+          headers: [t('report_item'), t('report_amount'), 'ملاحظات'],
+          rows: expenses.map(e => [
+            e.name,
+            fmt(resolveAmount(e, subIncome)),
+            e.notes ?? '',
+          ]),
+        } as CsvSheet,
+        {
+          name: 'الإيرادات الجانبية',
+          headers: ['الوصف', 'المبلغ (ج)', 'التاريخ'],
+          rows: sideItems.map(s => [s.description, fmt(s.amount), fmtDate(s.date)]),
+        } as CsvSheet,
+      ],
+      filename: `finance-${monthName(month)}-${year}`,
+    }
+  }
+
+  function buildPDF(): PdfOptions {
+    const expRows = expenses.map((e, i) => {
+      const amt = resolveAmount(e, subIncome)
+      return `<tr>
+        <td>${i + 1}</td>
+        <td>${e.name}</td>
+        <td class="amount">${fmt(amt)} ج</td>
+        <td style="font-size:9pt;color:#666">${e.notes ?? ''}</td>
+      </tr>`
+    }).join('')
+
+    const sideRows = sideItems.map((s, i) =>
+      `<tr>
+        <td>${i + 1}</td>
+        <td>${s.description}</td>
+        <td class="amount">${fmt(s.amount)} ج</td>
+        <td>${fmtDate(s.date)}</td>
+      </tr>`
+    ).join('')
+
+    const body = `
+      <div class="pdf-section">
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="kpi-card"><div class="kpi-label">إيرادات الاشتراكات</div><div class="kpi-value">${fmt(subIncome)} ج</div></div>
+          <div class="kpi-card"><div class="kpi-label">إيرادات جانبية</div><div class="kpi-value">${fmt(sideTotal)} ج</div></div>
+          <div class="kpi-card"><div class="kpi-label">إجمالي المصاريف</div><div class="kpi-value">${fmt(totalExpenses)} ج</div></div>
+        </div>
+      </div>
+      <div class="pdf-section">
+        <div class="pdf-section-title">بنود المصاريف</div>
+        <table>
+          <thead><tr><th>#</th><th>البند</th><th>المبلغ</th><th>ملاحظات</th></tr></thead>
+          <tbody>${expRows || '<tr><td colspan="4">لا توجد بنود</td></tr>'}</tbody>
+          <tr class="total-row"><td colspan="2">الإجمالي</td><td>${fmt(totalExpenses)} ج</td><td></td></tr>
+        </table>
+      </div>
+      ${sideItems.length > 0 ? `
+      <div class="pdf-section">
+        <div class="pdf-section-title">الإيرادات الجانبية</div>
+        <table>
+          <thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
+          <tbody>${sideRows}</tbody>
+          <tr class="total-row"><td colspan="2">الإجمالي</td><td>${fmt(sideTotal)} ج</td><td></td></tr>
+        </table>
+      </div>` : ''}
+    `
+    return { title: t('finance_title'), subtitle: `${monthName(month)} ${year}`, body } as PdfOptions
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  return (
+    <div className="animate-fade-in" dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+
+      <PageHeader
+        title={t('finance_title')} subtitle={t('finance_subtitle')}
         month={month} year={year} onMonthChange={setMonth} onYearChange={setYear}
-        actions={
-          <ExportButtons
-            label="المالية"
-            onCSV={() => ({
-              sheets: [
-                {
-                  name: 'المصاريف',
-                  headers: ['البند', 'النوع', 'المبلغ المحسوب (ج)'],
-                  rows: expenses.map(e => [
-                    e.name,
-                    e.percentage ? `${e.percentage}% من الاشتراكات` : 'مبلغ ثابت',
-                    fmt(e.percentage ? (subIncome * e.percentage) / 100 : (e.fixedAmount || 0)),
-                  ]),
-                } as CsvSheet,
-                {
-                  name: 'الإيرادات الجانبية',
-                  headers: ['الوصف', 'المبلغ (ج)', 'التاريخ'],
-                  rows: sideItems.map(s => [s.description, fmt(s.amount), fmtDate(s.date)]),
-                } as CsvSheet,
-              ],
-              filename: `المالية-${MONTHS[month - 1]}-${year}`,
-            })}
-            onPDF={() => {
-              const expRows = expenses.map((e, i) => {
-                const amt = e.percentage ? (subIncome * e.percentage) / 100 : (e.fixedAmount || 0)
-                return `<tr><td>${i+1}</td><td>${e.name}</td><td>${e.percentage ? e.percentage+'%' : 'ثابت'}</td><td class="amount">${fmt(amt)} ج</td></tr>`
-              }).join('')
-              const sideRows = sideItems.map((s, i) =>
-                `<tr><td>${i+1}</td><td>${s.description}</td><td class="amount">${fmt(s.amount)} ج</td><td>${fmtDate(s.date)}</td></tr>`
-              ).join('')
-              const body = `
-                <div class="pdf-section">
-                  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
-                    <div class="kpi-card"><div class="kpi-label">إيرادات الاشتراكات</div><div class="kpi-value">${fmt(subIncome)} ج</div></div>
-                    <div class="kpi-card"><div class="kpi-label">إيرادات جانبية</div><div class="kpi-value">${fmt(sideTotal)} ج</div></div>
-                    <div class="kpi-card"><div class="kpi-label">إجمالي المصاريف</div><div class="kpi-value">${fmt(totalExpenses)} ج</div></div>
-                  </div>
-                </div>
-                <div class="pdf-section">
-                  <div class="pdf-section-title">بنود المصاريف</div>
-                  <table>
-                    <thead><tr><th>#</th><th>البند</th><th>النوع</th><th>المبلغ</th></tr></thead>
-                    <tbody>${expRows || '<tr><td colspan="4">لا توجد بنود</td></tr>'}</tbody>
-                    <tr class="total-row"><td colspan="3">الإجمالي</td><td>${fmt(totalExpenses)} ج</td></tr>
-                  </table>
-                </div>
-                ${sideItems.length > 0 ? `
-                <div class="pdf-section">
-                  <div class="pdf-section-title">الإيرادات الجانبية</div>
-                  <table>
-                    <thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
-                    <tbody>${sideRows}</tbody>
-                    <tr class="total-row"><td colspan="2">الإجمالي</td><td>${fmt(sideTotal)} ج</td><td></td></tr>
-                  </table>
-                </div>` : ''}
-              `
-              return { title: 'الإدارة المالية', subtitle: `${MONTHS[month-1]} ${year}`, body } as PdfOptions
-            }}
-          />
-        }
+        actions={<ExportButtons label={t('finance_title')} onCSV={buildCSV} onPDF={buildPDF} />}
       />
 
       {/* KPIs */}
       <div className="grid-3col">
-        <StatCard title="إيرادات الاشتراكات" value={`${subIncome.toLocaleString()} ج`}     icon={Wallet}       color="blue"   />
-        <StatCard title="إيرادات جانبية"      value={`${sideTotal.toLocaleString()} ج`}     icon={ShoppingBag}  color="yellow" />
-        <StatCard title="إجمالي المصاريف"      value={`${totalExpenses.toLocaleString()} ج`} icon={TrendingDown} color="red"    />
+        <StatCard title={t('finance_sub_income')} value={`${subIncome.toLocaleString()} ${t('currency')}`}     icon={Wallet}       color="blue"   />
+        <StatCard title={t('finance_side_income')} value={`${sideTotal.toLocaleString()} ${t('currency')}`}    icon={ShoppingBag}  color="yellow" />
+        <StatCard title={t('finance_total_exp')}   value={`${totalExpenses.toLocaleString()} ${t('currency')}`} icon={TrendingDown} color="red"    />
       </div>
 
-      {/* Tabs — scrollable on narrow screens */}
+      {/* Tab strip */}
       <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <div className="tab-strip-bg" style={{ display: 'inline-flex', gap: '4px', padding: '4px', minWidth: 'max-content' }}>
-          {tabs.map(({ key, label, icon: Icon }) => (
-            <button key={key} onClick={() => setTab(key)}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-                padding: '0.5rem 1rem', borderRadius: '9px',
-                fontSize: '0.84rem', fontWeight: 700, border: 'none', cursor: 'pointer',
-                minHeight: '44px',
-                backgroundColor: tab === key ? 'var(--accent)' : 'transparent',
-                color: tab === key ? 'var(--text-on-volt)' : 'var(--text-secondary)',
-                boxShadow: tab === key ? 'var(--shadow-sm)' : 'none',
-                transition: 'background-color 0.15s, color 0.15s',
-                whiteSpace: 'nowrap',
-              }}>
+          {tabs.map(({ key, labelKey, icon: Icon }) => (
+            <button key={key} onClick={() => setTab(key)} style={{
+              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+              padding: '0.5rem 1rem', borderRadius: '9px',
+              fontSize: '0.84rem', fontWeight: 700, border: 'none', cursor: 'pointer',
+              minHeight: '44px',
+              backgroundColor: tab === key ? 'var(--accent)' : 'transparent',
+              color: tab === key ? 'var(--text-on-volt)' : 'var(--text-secondary)',
+              boxShadow: tab === key ? 'var(--shadow-sm)' : 'none',
+              transition: 'background-color 0.15s, color 0.15s',
+              whiteSpace: 'nowrap',
+            }}>
               <Icon size={13} strokeWidth={2.5} />
-              {label}
+              {t(labelKey as Parameters<typeof t>[0])}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Expenses tab */}
+      {/* ── Expenses tab ── */}
       {tab === 'expenses' && (
         <div className="grid-2col">
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <PlusCircle size={15} strokeWidth={2} style={{ color: 'var(--color-volt-blue)', flexShrink: 0 }} />
+                <PlusCircle size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
                 <CardTitle>إضافة بند مصروف</CardTitle>
               </div>
             </CardHeader>
             <CardContent>
-              <div style={{ ...calloutWarn, display: 'flex', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '1rem' }}>
-                <AlertCircle size={14} strokeWidth={2} style={{ flexShrink: 0, marginTop: '1px' }} />
-                <span>المصاريف تُحسب من إيرادات الاشتراكات ({subIncome.toLocaleString()} ج) فقط</span>
-              </div>
               <form onSubmit={addExpense} style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
-                <div>
-                  <label style={labelStyle}>اسم البند</label>
-                  <input required value={expForm.name} onChange={e => setExpForm({...expForm, name: e.target.value})}
-                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="مثال: إيجار، كهرباء..." />
-                </div>
-                <div className="form-grid" style={{ gap: '0.75rem' }}>
-                  <div>
-                    <label style={labelStyle}>نسبة مئوية (%)</label>
-                    <input type="number" min="0" max="100" step="0.1" value={expForm.percentage}
-                      onChange={e => setExpForm({...expForm, percentage: e.target.value, fixedAmount:''})}
-                      style={{ ...inputStyle, minHeight: '44px' }} placeholder="20" inputMode="decimal" />
-                    {expForm.percentage && (
-                      <p style={{ fontSize:'0.72rem', color:'var(--color-volt-blue)', marginTop:'0.2rem', fontVariantNumeric:'tabular-nums', fontWeight:700 }}>
-                        = {((subIncome * parseFloat(expForm.percentage)) / 100).toLocaleString()} ج
-                      </p>
-                    )}
+                <div style={{ display: 'flex', gap: '0.625rem', alignItems: 'flex-end' }}>
+                  <div style={{ flex: '2 1 0', minWidth: 0 }}>
+                    <label style={labelStyle}>البند</label>
+                    <input
+                      required
+                      value={expForm.name}
+                      onChange={e => setExpForm({ ...expForm, name: e.target.value })}
+                      style={{ ...inputStyle, minHeight: '44px' }}
+                      placeholder="مثال: إيجار، كهرباء..."
+                    />
                   </div>
-                  <div>
-                    <label style={labelStyle}>مبلغ ثابت (ج)</label>
-                    <input type="number" min="0" value={expForm.fixedAmount}
-                      onChange={e => setExpForm({...expForm, fixedAmount: e.target.value, percentage:''})}
-                      style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
+                  <div style={{ flex: '1 1 0', minWidth: 0 }}>
+                    <label style={labelStyle}>التكلفة (ج)</label>
+                    <input
+                      required
+                      type="number" min="0" step="0.01"
+                      value={expForm.fixedAmount}
+                      onChange={e => setExpForm({ ...expForm, fixedAmount: e.target.value })}
+                      style={{ ...inputStyle, minHeight: '44px' }}
+                      placeholder="0" inputMode="decimal" dir="ltr"
+                    />
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowExpNotes(v => !v)}
+                    title={showExpNotes ? 'إخفاء الملاحظة' : 'إضافة ملاحظة'}
+                    style={{
+                      flexShrink: 0, width: '44px', height: '44px',
+                      borderRadius: '10px',
+                      border: `1.5px solid ${showExpNotes ? 'var(--accent)' : 'var(--border-strong)'}`,
+                      backgroundColor: showExpNotes ? 'var(--accent-subtle)' : 'transparent',
+                      color: showExpNotes ? 'var(--accent)' : 'var(--text-muted)',
+                      cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: '1.3rem', fontWeight: 400, lineHeight: 1,
+                      transition: 'background-color 0.15s, border-color 0.15s, color 0.15s',
+                    }}
+                  >+</button>
                 </div>
+
+                {showExpNotes && (
+                  <div>
+                    <label style={labelStyle}>ملاحظة (اختياري)</label>
+                    <input
+                      value={expForm.notes}
+                      onChange={e => setExpForm({ ...expForm, notes: e.target.value })}
+                      style={{ ...inputStyle, minHeight: '44px' }}
+                      placeholder="أي تفاصيل إضافية..."
+                    />
+                  </div>
+                )}
+
                 <button type="submit" disabled={loading}
                   style={{ ...btnPrimary, width: '100%', minHeight: '44px', opacity: loading ? 0.6 : 1 }}>
                   <PlusCircle size={14} strokeWidth={2.5} />
@@ -212,34 +361,48 @@ export default function FinancePage() {
             <CardHeader><CardTitle>بنود المصاريف</CardTitle></CardHeader>
             <CardContent>
               {expenses.length === 0 ? (
-                <p style={{ textAlign:'center', padding:'2rem 0', fontSize:'0.84rem', color:'var(--text-muted)' }}>لا توجد بنود مصاريف</p>
+                <p style={{ textAlign: 'center', padding: '2rem 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                  لا توجد بنود مصاريف
+                </p>
               ) : (
-                <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   {expenses.map(e => {
-                    const amount = e.percentage ? (subIncome * e.percentage) / 100 : (e.fixedAmount || 0)
+                    const amount = resolveAmount(e, subIncome)
                     return (
-                      <div key={e.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'0.5rem', padding:'0.75rem 0.875rem', borderRadius:'10px', backgroundColor:'var(--bg-surface)' }}>
+                      <div key={e.id} style={{
+                        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                        gap: '0.5rem', padding: '0.75rem 0.875rem',
+                        borderRadius: '10px', backgroundColor: 'var(--bg-surface)',
+                      }}>
                         <div style={{ minWidth: 0 }}>
-                          <p style={{ fontWeight:700, fontSize:'0.875rem', color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{e.name}</p>
-                          <p style={{ fontSize:'0.72rem', color:'var(--text-muted)', marginTop:'1px' }}>
-                            {e.percentage ? `${e.percentage}% من الاشتراكات` : 'مبلغ ثابت'}
+                          <p style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {e.name}
                           </p>
+                          {e.notes && (
+                            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {e.notes}
+                            </p>
+                          )}
                         </div>
-                        <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', flexShrink: 0 }}>
-                          <span style={{ fontWeight:800, fontSize:'0.95rem', color:'var(--accent)', fontVariantNumeric:'tabular-nums' }}>{amount.toLocaleString()} ج</span>
-                          <button onClick={() => delExpense(e.id)}
-                            style={{ background:'none', border:'none', cursor:'pointer', color:'var(--destructive)', display:'flex', padding:'4px', minHeight:'36px', minWidth:'36px', alignItems:'center', justifyContent:'center', borderRadius:'6px' }}
-                            onMouseEnter={el => (el.currentTarget.style.color = 'var(--destructive-hover)')}
-                            onMouseLeave={el => (el.currentTarget.style.color = 'var(--destructive)')}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
+                          <span style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+                            {amount.toLocaleString()} ج
+                          </span>
+                          <button
+                            onClick={() => delExpense(e.id)}
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)', display: 'flex', padding: '4px', minHeight: '36px', minWidth: '36px', alignItems: 'center', justifyContent: 'center', borderRadius: '6px' }}
+                            onMouseEnter={el => { el.currentTarget.style.color = 'var(--destructive-hover)' }}
+                            onMouseLeave={el => { el.currentTarget.style.color = 'var(--destructive)' }}
+                          >
                             <Trash2 size={14} strokeWidth={2} />
                           </button>
                         </div>
                       </div>
                     )
                   })}
-                  <div style={{ display:'flex', justifyContent:'space-between', paddingTop:'0.75rem', borderTop:'1.5px solid var(--border-default)', fontWeight:800, fontSize:'0.875rem' }}>
-                    <span style={{ color:'var(--text-primary)' }}>الإجمالي</span>
-                    <span style={{ color:'var(--accent)', fontVariantNumeric:'tabular-nums' }}>{totalExpenses.toLocaleString()} ج</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.75rem', borderTop: '1.5px solid var(--border-default)', fontWeight: 800, fontSize: '0.875rem' }}>
+                    <span style={{ color: 'var(--text-primary)' }}>الإجمالي</span>
+                    <span style={{ color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>{totalExpenses.toLocaleString()} ج</span>
                   </div>
                 </div>
               )}
@@ -248,39 +411,44 @@ export default function FinancePage() {
         </div>
       )}
 
-      {/* Side Income tab */}
+      {/* ── Side Income tab ── */}
       {tab === 'side' && (
         <div className="grid-2col">
           <Card>
             <CardHeader>
-              <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
-                <ShoppingBag size={15} strokeWidth={2} style={{ color:'var(--color-volt-blue)', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <ShoppingBag size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
                 <CardTitle>إضافة إيراد جانبي</CardTitle>
               </div>
             </CardHeader>
             <CardContent>
-              <div style={{ ...calloutInfo, display:'flex', alignItems:'flex-start', gap:'0.5rem', marginBottom:'1rem' }}>
-                <Info size={14} strokeWidth={2} style={{ flexShrink:0, marginTop:'1px' }} />
+              <div style={{ ...calloutInfo, display: 'flex', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '1rem' }}>
+                <Info size={14} strokeWidth={2} style={{ flexShrink: 0, marginTop: '1px' }} />
                 <span>الإيرادات الجانبية تُضاف للدخل العام ولا تؤثر على حسابات النسب</span>
               </div>
-              <form onSubmit={addSide} style={{ display:'flex', flexDirection:'column', gap:'0.875rem' }}>
+              <form onSubmit={addSide} style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
                 <div>
                   <label style={labelStyle}>الوصف</label>
-                  <input required value={sideForm.description} onChange={e => setSideForm({...sideForm, description: e.target.value})}
-                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="مثال: بيع شنط، تست، كامب..." />
+                  <input required value={sideForm.description}
+                    onChange={e => setSideForm({ ...sideForm, description: e.target.value })}
+                    style={{ ...inputStyle, minHeight: '44px' }}
+                    placeholder="مثال: بيع شنط، تست، كامب..." />
                 </div>
                 <div>
                   <label style={labelStyle}>المبلغ (ج)</label>
-                  <input required type="number" min="0" value={sideForm.amount} onChange={e => setSideForm({...sideForm, amount: e.target.value})}
-                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
+                  <input required type="number" min="0" value={sideForm.amount}
+                    onChange={e => setSideForm({ ...sideForm, amount: e.target.value })}
+                    style={{ ...inputStyle, minHeight: '44px' }}
+                    placeholder="0" inputMode="numeric" />
                 </div>
                 <div>
                   <label style={labelStyle}>التاريخ</label>
-                  <input type="date" value={sideForm.date} onChange={e => setSideForm({...sideForm, date: e.target.value})}
+                  <input type="date" value={sideForm.date}
+                    onChange={e => setSideForm({ ...sideForm, date: e.target.value })}
                     style={{ ...inputStyle, minHeight: '44px' }} />
                 </div>
                 <button type="submit" disabled={loading}
-                  style={{ ...btnNeon, width:'100%', minHeight:'44px', opacity: loading ? 0.6 : 1 }}>
+                  style={{ ...btnNeon, width: '100%', minHeight: '44px', opacity: loading ? 0.6 : 1 }}>
                   <PlusCircle size={14} strokeWidth={2.5} />
                   {loading ? 'جاري الإضافة...' : 'إضافة إيراد'}
                 </button>
@@ -290,28 +458,43 @@ export default function FinancePage() {
 
           <Card>
             <CardHeader>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'0.5rem', flexWrap:'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <CardTitle>الإيرادات الجانبية</CardTitle>
-                <span style={{ fontWeight:900, fontSize:'0.95rem', color:'var(--color-volt-blue)', fontVariantNumeric:'tabular-nums', flexShrink: 0 }}>{sideTotal.toLocaleString()} ج</span>
+                <span style={{ fontWeight: 900, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                  {sideTotal.toLocaleString()} ج
+                </span>
               </div>
             </CardHeader>
             <CardContent>
               {sideItems.length === 0 ? (
-                <p style={{ textAlign:'center', padding:'2rem 0', fontSize:'0.84rem', color:'var(--text-muted)' }}>لا توجد إيرادات جانبية</p>
+                <p style={{ textAlign: 'center', padding: '2rem 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                  لا توجد إيرادات جانبية
+                </p>
               ) : (
-                <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   {sideItems.map(s => (
-                    <div key={s.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'0.5rem', padding:'0.75rem 0.875rem', borderRadius:'10px', backgroundColor:'var(--bg-surface)' }}>
+                    <div key={s.id} style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                      gap: '0.5rem', padding: '0.75rem 0.875rem',
+                      borderRadius: '10px', backgroundColor: 'var(--bg-surface)',
+                    }}>
                       <div style={{ minWidth: 0 }}>
-                        <p style={{ fontWeight:700, fontSize:'0.875rem', color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{s.description}</p>
-                        <p style={{ fontSize:'0.72rem', color:'var(--text-muted)', marginTop:'1px' }}>{new Date(s.date).toLocaleDateString('ar-EG')}</p>
+                        <p style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {s.description}
+                        </p>
+                        <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '1px' }}>
+                          {new Date(s.date).toLocaleDateString('ar-EG')}
+                        </p>
                       </div>
-                      <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', flexShrink: 0 }}>
-                        <span style={{ fontWeight:800, color:'var(--accent)', fontVariantNumeric:'tabular-nums' }}>{s.amount.toLocaleString()} ج</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
+                        <span style={{ fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+                          {s.amount.toLocaleString()} ج
+                        </span>
                         <button onClick={() => delSide(s.id)}
-                          style={{ background:'none', border:'none', cursor:'pointer', color:'var(--destructive)', display:'flex', padding:'4px', minHeight:'36px', minWidth:'36px', alignItems:'center', justifyContent:'center', borderRadius:'6px' }}
-                          onMouseEnter={el => (el.currentTarget.style.color = 'var(--destructive-hover)')}
-                          onMouseLeave={el => (el.currentTarget.style.color = 'var(--destructive)')}>
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)', display: 'flex', padding: '4px', minHeight: '36px', minWidth: '36px', alignItems: 'center', justifyContent: 'center', borderRadius: '6px' }}
+                          onMouseEnter={el => { el.currentTarget.style.color = 'var(--destructive-hover)' }}
+                          onMouseLeave={el => { el.currentTarget.style.color = 'var(--destructive)' }}
+                        >
                           <Trash2 size={14} strokeWidth={2} />
                         </button>
                       </div>
@@ -324,69 +507,110 @@ export default function FinancePage() {
         </div>
       )}
 
-      {/* Goals tab */}
+      {/* ── Goals / Targets tab ── */}
       {tab === 'goals' && (
-        <div className="grid-2col">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+
+          {/* ── Target Editor card (collapsible) ── */}
           <Card>
             <CardHeader>
-              <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
-                <Target size={15} strokeWidth={2} style={{ color:'var(--color-volt-blue)', flexShrink: 0 }} />
-                <CardTitle>تعيين هدف شهري</CardTitle>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <div style={{
+                    width: '28px', height: '28px', borderRadius: '8px',
+                    backgroundColor: 'var(--accent)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                  }}>
+                    <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
+                  </div>
+                  <CardTitle>{t('target_set_title')} — {monthName(month)} {year}</CardTitle>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  {hasTargets && (
+                    <button
+                      onClick={resetMonthTargets}
+                      disabled={resetting}
+                      style={{
+                        ...btnSecondary,
+                        fontSize: '0.78rem', padding: '0.4rem 0.75rem',
+                        color: 'var(--destructive)', borderColor: 'var(--destructive)',
+                        opacity: resetting ? 0.5 : 1,
+                      }}
+                    >
+                      {resetting
+                        ? <><RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} /> جاري المسح...</>
+                        : <><Trash2 size={12} strokeWidth={2} /> {t('target_reset_month')}</>
+                      }
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowEditor(v => !v)}
+                    style={{
+                      ...btnSecondary,
+                      fontSize: '0.78rem', padding: '0.4rem 0.75rem',
+                      display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
+                    }}
+                  >
+                    {showEditor
+                      ? <><ChevronUp size={13} strokeWidth={2} /> طي النموذج</>
+                      : <><ChevronDown size={13} strokeWidth={2} /> تعديل الأهداف</>
+                    }
+                  </button>
+                </div>
               </div>
             </CardHeader>
-            <CardContent>
-              <form onSubmit={addGoal} style={{ display:'flex', flexDirection:'column', gap:'0.875rem' }}>
-                <div>
-                  <label style={labelStyle}>الفرع</label>
-                  <select required value={goalForm.branchId} onChange={e => setGoalForm({...goalForm, branchId: e.target.value})}
-                    style={{ ...inputStyle, minHeight: '44px' }}>
-                    <option value="">اختر الفرع...</option>
-                    {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label style={labelStyle}>عدد اللاعبين المستهدف</label>
-                  <input required type="number" min="1" value={goalForm.targetCount}
-                    onChange={e => setGoalForm({...goalForm, targetCount: e.target.value})}
-                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="50" inputMode="numeric" />
-                </div>
-                <button type="submit" disabled={loading}
-                  style={{ ...btnNeon, width:'100%', minHeight:'44px', opacity: loading ? 0.6 : 1 }}>
-                  <Target size={14} strokeWidth={2.5} />
-                  {loading ? 'جاري الحفظ...' : 'حفظ الهدف'}
-                </button>
-              </form>
-            </CardContent>
+
+            {showEditor && (
+              <CardContent>
+                <TargetEditor
+                  month={month}
+                  year={year}
+                  onSaved={() => loadTargets(month, year)}
+                />
+              </CardContent>
+            )}
           </Card>
 
-          <Card>
-            <CardHeader><CardTitle>الأهداف المحددة</CardTitle></CardHeader>
-            <CardContent>
-              {goals.length === 0 ? (
-                <p style={{ textAlign:'center', padding:'2rem 0', fontSize:'0.84rem', color:'var(--text-muted)' }}>لم يتم تحديد أهداف لهذا الشهر</p>
-              ) : (
-                <div style={{ display:'flex', flexDirection:'column', gap:'1rem' }}>
-                  {goals.map(g => (
-                    <div key={g.id} style={{ padding:'1rem', borderRadius:'12px', backgroundColor:'var(--accent-subtle)', border:'1.5px solid var(--accent-border)' }}>
-                      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:'0.5rem', flexWrap:'wrap', marginBottom:'0.75rem' }}>
-                        <div style={{ minWidth: 0 }}>
-                          <p style={{ fontWeight:800, color:'var(--text-primary)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{g.branch.name}</p>
-                          <p style={{ fontSize:'0.72rem', color:'var(--text-muted)', marginTop:'2px' }}>{MONTHS[g.month - 1]} {g.year}</p>
-                        </div>
-                        <span style={{ fontSize:'2rem', fontWeight:900, color:'var(--accent)', fontVariantNumeric:'tabular-nums', lineHeight:1, flexShrink: 0 }}>{g.targetCount}</span>
-                      </div>
-                      <div style={{ ...progressTrack }}>
-                        <div style={{ height:'100%', borderRadius:'99px', backgroundColor:'var(--accent)', width:'0%' }} />
-                      </div>
-                      <p style={{ fontSize:'0.68rem', marginTop:'0.3rem', color:'var(--text-muted)', textAlign:'left' }}>هدف الشهر</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {/* ── Target vs. Actual comparison ── */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+              <span style={{ display: 'block', width: '3px', height: '14px', borderRadius: '99px', backgroundColor: 'var(--accent)', flexShrink: 0 }} />
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                {t('target_vs_actual_title')} — {monthName(month)} {year}
+              </span>
+            </div>
+
+            {reportLoading ? (
+              <div style={{
+                backgroundColor: 'var(--bg-surface)', borderRadius: '14px',
+                padding: '2rem 1.5rem', textAlign: 'center',
+                border: '1px solid var(--border-default)', color: 'var(--text-muted)',
+                fontSize: '0.875rem',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+              }}>
+                <RefreshCw size={16} strokeWidth={2} style={{ animation: 'spin 1s linear infinite', color: 'var(--accent)' }} />
+                {t('target_loading_report')}
+              </div>
+            ) : report ? (
+              <TargetsVsActual
+                rows={computeAchievements(report, targets)}
+                currency={t('currency')}
+              />
+            ) : (
+              <div style={{
+                backgroundColor: 'var(--bg-surface)', borderRadius: '14px',
+                padding: '2rem 1.5rem', textAlign: 'center',
+                border: '1px solid var(--border-default)', color: 'var(--text-muted)',
+                fontSize: '0.875rem',
+              }}>
+                {t('error_load')}
+              </div>
+            )}
+          </div>
         </div>
       )}
+
+      <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
     </div>
   )
 }

@@ -1,9 +1,9 @@
 'use client'
 import React from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useLocale } from '@/lib/LocaleContext'
 
-const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
-const YEARS  = [2024, 2025, 2026, 2027]
+const YEARS = [2024, 2025, 2026, 2027]
 
 function SelectPill({ value, onChange, options }: {
   value: number
@@ -25,6 +25,7 @@ function SelectPill({ value, onChange, options }: {
           color: 'var(--text-primary)',
           outline: 'none', cursor: 'pointer',
           minWidth: '90px', minHeight: '44px',
+          fontFamily: 'inherit',
         }}
       >
         {options.map(o => (
@@ -50,11 +51,15 @@ interface PageHeaderProps {
   actions?: React.ReactNode
 }
 
-export default function PageHeader({ title, subtitle, month, year, onMonthChange, onYearChange, actions }: PageHeaderProps) {
+export default function PageHeader({
+  title, subtitle, month, year, onMonthChange, onYearChange, actions,
+}: PageHeaderProps) {
+  const { dir, monthNames } = useLocale()
+  const months = monthNames()
   const showDatePicker = month !== undefined && year !== undefined
 
   return (
-    <div dir="rtl" style={{
+    <div dir={dir} style={{
       display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
       gap: '0.75rem', flexWrap: 'wrap', rowGap: '0.75rem',
     }}>
@@ -74,7 +79,7 @@ export default function PageHeader({ title, subtitle, month, year, onMonthChange
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', flexShrink: 0 }}>
         {showDatePicker && onMonthChange && (
           <SelectPill value={month!} onChange={onMonthChange}
-            options={MONTHS.map((m, i) => ({ label: m, value: i + 1 }))} />
+            options={months.map((m, i) => ({ label: m, value: i + 1 }))} />
         )}
         {showDatePicker && onYearChange && (
           <SelectPill value={year!} onChange={onYearChange}

@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import PageHeader from '@/components/PageHeader'
 import { inputStyle, labelStyle, hintStyle, btnPrimary, btnSecondary, btnNeon } from '@/lib/styles'
+import { useLocale } from '@/lib/LocaleContext'
 
 interface Coach {
   id: number; name: string; phone: string | null
@@ -25,7 +26,6 @@ export default function CoachesPage() {
   const [editId,       setEditId]       = useState<number | null>(null)
 
   useEffect(() => {
-    // Hydrate month/year on the client — avoids new Date() during SSR prerender
     const d = new Date()
     setSalaryForm(f => ({ ...f, month: d.getMonth() + 1, year: d.getFullYear() }))
     loadCoaches()

@@ -2,51 +2,27 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import {
-  LayoutDashboard, ScanLine, Users, ClipboardList,
-  PersonStanding, Wallet, Menu, X, FileBarChart2,
-  UserRound, Building2,
-  type LucideIcon,
-} from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import ThemeToggle from '@/components/ThemeToggle'
-
-interface NavItem  { href: string; label: string; Icon: LucideIcon }
-interface NavGroup { label: string; items: NavItem[] }
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    label: 'الرئيسي',
-    items: [
-      { href: '/',       label: 'لوحة التحكم',  Icon: LayoutDashboard },
-      { href: '/report', label: 'التقرير الشهري', Icon: FileBarChart2   },
-    ],
-  },
-  {
-    label: 'الأعضاء',
-    items: [
-      { href: '/players',       label: 'اللاعبون',      Icon: UserRound      },
-      { href: '/subscriptions', label: 'الاشتراكات',    Icon: ClipboardList  },
-      { href: '/checkin',       label: 'تسجيل الحضور',  Icon: ScanLine       },
-      { href: '/visitors',      label: 'الزوار',         Icon: Users          },
-    ],
-  },
-  {
-    label: 'الإدارة',
-    items: [
-      { href: '/coaches',   label: 'المدربون', Icon: PersonStanding },
-      { href: '/finance',   label: 'المالية',  Icon: Wallet         },
-      { href: '/branches',  label: 'الفروع',   Icon: Building2      },
-    ],
-  },
-]
-
-/* flat list for pathname matching */
-const ALL_ITEMS = NAV_GROUPS.flatMap(g => g.items)
+import LangToggle from '@/components/LangToggle'
+import { useAuth } from '@/lib/AuthContext'
+import { useLocale } from '@/lib/LocaleContext'
+import { getGroupedVisibleTabs } from '@/lib/permissions'
+import type { Dict } from '@/lib/i18n'
 
 function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
   const pathname = usePathname()
+  const { admin } = useAuth()
+  const { t, dir } = useLocale()
   const [year, setYear] = useState(0)
+  const [mounted, setMounted] = useState(false)
+
   useEffect(() => { setYear(new Date().getFullYear()) }, [])
+  useEffect(() => { setMounted(true) }, [])
+
+  // Defer auth-dependent nav to after mount so SSR and first client
+  // render both see an empty nav — eliminating the hydration mismatch.
+  const navGroups = mounted ? getGroupedVisibleTabs(admin) : []
 
   return (
     <>
@@ -66,37 +42,38 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
         </div>
         <div>
           <div style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.9rem', lineHeight: 1.2 }}>
-            زيدان ERP
+            {t('brand_name')}
           </div>
           <div style={{ color: 'var(--neon-text)', fontSize: '0.65rem', fontWeight: 600, marginTop: '1px' }}>
-            نظام الإدارة المتكامل
+            {t('brand_tagline')}
           </div>
         </div>
       </div>
 
       {/* ── Nav groups ── */}
-      <nav style={{
-        flex: 1, padding: '0.5rem 0.625rem', overflowY: 'auto',
-        display: 'flex', flexDirection: 'column', gap: '0.25rem',
-      }}>
-        {NAV_GROUPS.map((group, gi) => (
+      <nav
+        style={{
+          flex: 1, padding: '0.5rem 0.625rem', overflowY: 'auto',
+          display: 'flex', flexDirection: 'column', gap: '0.25rem',
+        }}
+        dir={dir}
+      >
+        {navGroups.map((group, gi) => (
           <div key={gi} style={{ marginBottom: '0.5rem' }}>
-            {/* Group label */}
             <div style={{
               fontSize: '0.62rem', fontWeight: 800,
               letterSpacing: '0.09em', textTransform: 'uppercase',
               color: 'var(--text-disabled)',
               padding: '0.5rem 0.875rem 0.3rem',
             }}>
-              {group.label}
+              {t(group.groupKey as keyof Dict)}
             </div>
 
-            {/* Items */}
-            {group.items.map(({ href, label, Icon }) => {
-              const active = pathname === href
+            {group.tabs.map(tab => {
+              const active = pathname === tab.href
               return (
                 <Link
-                  key={href} href={href} onClick={onLinkClick}
+                  key={tab.href} href={tab.href} onClick={onLinkClick}
                   style={{
                     display: 'flex', alignItems: 'center', gap: '0.75rem',
                     padding: '0.6rem 0.875rem', borderRadius: '10px',
@@ -120,16 +97,18 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
                     }
                   }}
                 >
-                  {/* Active indicator bar */}
                   {active && (
                     <span style={{
-                      position: 'absolute', right: 0, top: '50%', transform: 'translateY(-50%)',
-                      width: '3px', height: '55%', borderRadius: '99px 0 0 99px',
+                      position: 'absolute',
+                      right: dir === 'rtl' ? 0 : 'auto',
+                      left:  dir === 'ltr' ? 0 : 'auto',
+                      top: '50%', transform: 'translateY(-50%)',
+                      width: '3px', height: '55%', borderRadius: '99px',
                       backgroundColor: 'var(--neon)',
                     }} />
                   )}
-                  <Icon size={17} strokeWidth={active ? 2.2 : 1.8} />
-                  <span>{label}</span>
+                  <tab.Icon size={17} strokeWidth={active ? 2.2 : 1.8} />
+                  <span>{t(tab.labelKey)}</span>
                 </Link>
               )
             })}
@@ -144,18 +123,23 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
         display: 'flex', flexDirection: 'column', gap: '0.5rem', flexShrink: 0,
       }}>
         <ThemeToggle variant="sidebar" />
+        <LangToggle variant="sidebar" />
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <div style={{
             width: '28px', height: '28px', borderRadius: '99px',
             backgroundColor: 'var(--bg-surface)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem', fontWeight: 700 }}>A</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem', fontWeight: 700 }}>
+              {admin?.displayName?.[0]?.toUpperCase() ?? 'A'}
+            </span>
           </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 600 }}>Admin</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 600 }}>
+              {admin?.displayName || 'Admin'}
+            </div>
             <div style={{ color: 'var(--text-disabled)', fontSize: '0.65rem' }}>
-              {year > 0 ? `© ${year} زيدان ERP` : '© زيدان ERP'}
+              {year > 0 ? `© ${year} ${t('brand_name')}` : `© ${t('brand_name')}`}
             </div>
           </div>
         </div>
@@ -165,6 +149,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
 }
 
 export function MobileTopBar({ onOpen }: { onOpen: () => void }) {
+  const { t } = useLocale()
   return (
     <div className="mobile-topbar" dir="rtl">
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
@@ -175,12 +160,12 @@ export function MobileTopBar({ onOpen }: { onOpen: () => void }) {
         }}>
           <span style={{ color: 'var(--text-on-volt)', fontWeight: 900, fontSize: '0.85rem' }}>Z</span>
         </div>
-        <span style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.9rem' }}>زيدان ERP</span>
+        <span style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.9rem' }}>{t('brand_name')}</span>
       </div>
       <button
         onClick={onOpen}
         className="tap-target"
-        aria-label="فتح القائمة"
+        aria-label={t('nav_group_main')}
         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', borderRadius: '8px' }}
       >
         <Menu size={22} strokeWidth={2} />
@@ -192,6 +177,7 @@ export function MobileTopBar({ onOpen }: { onOpen: () => void }) {
 export default function Sidebar() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
+  const { dir } = useLocale()
 
   useEffect(() => { setOpen(false) }, [pathname])
   useEffect(() => {
@@ -209,7 +195,7 @@ export default function Sidebar() {
       />
       <aside
         className={`sidebar-drawer${open ? ' open' : ''}`}
-        dir="rtl"
+        dir={dir}
         aria-label="القائمة الرئيسية"
       >
         <button

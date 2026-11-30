@@ -9,6 +9,7 @@ import { inputStyle, labelStyle, btnPrimary, btnSecondary } from '@/lib/styles'
 import ExportButtons from '@/components/ExportButtons'
 import { fmtDate } from '@/lib/export'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
+import { useLocale } from '@/lib/LocaleContext'
 
 interface Visitor {
   id: number; name: string; phone: string | null
@@ -19,9 +20,11 @@ interface Visitor {
 const SOURCES = ['حملة تسويقية','دعوة عضو','تواصل اجتماعي','بحث مباشر','أخرى']
 
 export default function VisitorsPage() {
+  const { t, dir } = useLocale()
   // Lazy initialisers — evaluated client-side only, not during SSR render.
   const [month, setMonth] = useState(1)
   const [year,  setYear]  = useState(2025)
+  const [ready, setReady] = useState(false)
   const [data,  setData]  = useState<{ visitors: Visitor[]; total: number; converted: number; conversionRate: string } | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ name:'', phone:'', source:'', referredBy:'', notes:'', visitDate:'' })
@@ -31,8 +34,9 @@ export default function VisitorsPage() {
     const d = new Date()
     setMonth(d.getMonth() + 1)
     setYear(d.getFullYear())
+    setReady(true)
   }, [])
-  useEffect(() => { load() }, [month, year])
+  useEffect(() => { if (ready) load() }, [ready, month, year])
   function load() {
     fetch(`/api/visitors?month=${month}&year=${year}`).then(r => r.json()).then(setData)
   }
@@ -95,7 +99,7 @@ export default function VisitorsPage() {
                   <tbody>${rows}</tbody>
                 </table>
               </div>`
-            return { title: 'قائمة الزوار', body } as PdfOptions
+            return { title: t('visitors_title'), body } as PdfOptions
           }}
         />
       )}
@@ -104,28 +108,27 @@ export default function VisitorsPage() {
         style={{ ...btnPrimary, padding: '0.5rem 1rem', minHeight: '44px' }}
       >
         <PlusCircle size={15} strokeWidth={2.5} />
-        <span style={{ whiteSpace: 'nowrap' }}>إضافة زائر</span>
+        <span style={{ whiteSpace: 'nowrap' }}>{t('visitors_add')}</span>
       </button>
     </div>
   )
 
   return (
-    <div className="animate-fade-in" dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div className="animate-fade-in" dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
       <PageHeader
-        title="الزوار"
-        subtitle="تسجيل ومتابعة الزيارات ونسبة التحويل"
+        title={t('visitors_title')}
+        subtitle={t('visitors_subtitle')}
         month={month} year={year}
         onMonthChange={setMonth} onYearChange={setYear}
         actions={AddBtn}
       />
 
-      {/* KPI strip — 1 col mobile → 3 col md+ */}
       {data && (
         <div className="grid-3col">
-          <StatCard title="إجمالي الزيارات"  value={data.total}               icon={Eye}         color="blue"   />
-          <StatCard title="تحولوا لاشتراكات" value={data.converted}            icon={CheckCircle} color="green"  />
-          <StatCard title="نسبة التحويل"      value={`${data.conversionRate}%`} icon={Users}       color="yellow" />
+          <StatCard title={t('visitors_total')}     value={data.total}               icon={Eye}         color="blue"   />
+          <StatCard title={t('visitors_converted')} value={data.converted}            icon={CheckCircle} color="green"  />
+          <StatCard title={t('visitors_rate')}      value={`${data.conversionRate}%`} icon={Users}       color="yellow" />
         </div>
       )}
 

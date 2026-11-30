@@ -1,47 +1,69 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import {
   Banknote, ShoppingBag, Wallet, TrendingUp, TrendingDown,
   Users, Eye, UserCheck, RefreshCw, UserPlus, Megaphone,
-  BarChart2, Receipt,
+  BarChart2, Receipt, Target,
 } from 'lucide-react'
 import StatCard from '@/components/StatCard'
 import PageHeader from '@/components/PageHeader'
 import ExportButtons from '@/components/ExportButtons'
+import TargetsVsActual from '@/components/TargetsVsActual'
+import TargetEditor from '@/components/TargetEditor'
 import type { MonthlyReport } from '@/lib/reportMetrics'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
 import { fmt } from '@/lib/export'
-
-const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
-                 'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+import { useLocale } from '@/lib/LocaleContext'
+import { computeAchievements, type TargetMap } from '@/lib/targetMetrics'
 
 interface StatsSlice {
-  expensesBreakdown: { id: number; name: string; percentage: number | null; calculatedAmount: number }[]
+  expensesBreakdown: { id: number; name: string; calculatedAmount: number }[]
   report: MonthlyReport
 }
 
 export default function ReportPage() {
+  const { t, dir, monthName } = useLocale()
   const [month,   setMonth]   = useState(1)
   const [year,    setYear]    = useState(2025)
   const [data,    setData]    = useState<StatsSlice | null>(null)
   const [loading, setLoading] = useState(true)
+  const [ready,   setReady]   = useState(false)
 
   useEffect(() => {
     const d = new Date()
     setMonth(d.getMonth() + 1)
     setYear(d.getFullYear())
+    setReady(true)
   }, [])
 
   useEffect(() => {
+    if (!ready) return
     setLoading(true)
     fetch(`/api/stats?month=${month}&year=${year}`)
       .then(r => r.json())
       .then(d => { setData(d); setLoading(false) })
       .catch(() => setLoading(false))
-  }, [month, year])
+  }, [ready, month, year])
 
   const r = data?.report
-  const monthLabel = `${MONTHS[month - 1]} ${year}`
+  const monthLabel = `${monthName(month)} ${year}`
+
+  // ── Monthly targets ──
+  const [targets,       setTargets]       = useState<TargetMap>({})
+  const [showEditor,    setShowEditor]    = useState(false)
+
+  const loadTargets = useCallback(async () => {
+    if (!ready) return
+    try {
+      const res = await fetch(`/api/monthly-targets?month=${month}&year=${year}`)
+      if (res.ok) {
+        const d = await res.json()
+        setTargets(d.targets ?? {})
+      }
+    } catch {}
+  }, [ready, month, year])
+
+  useEffect(() => { loadTargets() }, [loadTargets])
 
   /* ── CSV builder ── */
   function buildCSV(): { sheets: CsvSheet[]; filename: string } {
@@ -111,7 +133,7 @@ export default function ReportPage() {
 
   /* ── PDF builder ── */
   function buildPDF(): PdfOptions {
-    if (!r) return { title: 'التقرير الشهري', body: '' }
+    if (!r) return { title: t('report_title'), body: '' }
 
     const expRows = [
       ['الملعب / الإيجار',   r.expenses.field],
@@ -220,22 +242,22 @@ export default function ReportPage() {
     `
 
     return {
-      title: 'التقرير الشهري',
+      title: t('report_title'),
       subtitle: monthLabel,
       body,
     }
   }
 
   return (
-    <div className="animate-fade-in" dir="rtl"
+    <div className="animate-fade-in" dir={dir}
       style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
       <PageHeader
-        title="التقرير الشهري"
-        subtitle={r ? `${monthLabel} · ملخص كامل للأداء` : monthLabel}
+        title={t('report_title')}
+        subtitle={r ? `${monthLabel} · ${t('report_subtitle')}` : monthLabel}
         month={month} year={year}
         onMonthChange={setMonth} onYearChange={setYear}
-        actions={r ? <ExportButtons onCSV={buildCSV} onPDF={buildPDF} label="التقرير" /> : undefined}
+        actions={r ? <ExportButtons onCSV={buildCSV} onPDF={buildPDF} label={t('report_title')} /> : undefined}
       />
 
       {loading && <ReportSkeleton />}
@@ -281,17 +303,62 @@ export default function ReportPage() {
             </div>
           </Section>
 
-          {/* ── الحملات والإعلانات ── */}
-          <Section label="الحملات والإعلانات">
+          {/* ── Campaigns & ads ── */}
+          <Section label={t('report_visits_ads')}>
             <div className="grid-kpi">
-              <StatCard title="إجمالي الزيارات"   value={r.visits}                                     icon={Eye}       color="muted"  />
-              <StatCard title="زيارات من إعلانات" value={r.visitsFromAds}                              icon={Megaphone} color="yellow" subtitle="حملات تسويقية" />
-              <StatCard title="تحويل الحملات"     value={`${r.conversionFromCampaign.percentage}%`}
+              <StatCard title={t('report_visits')}        value={r.visits}                                    icon={Eye}       color="muted"  />
+              <StatCard title={t('kpi_visits_from_ads')}  value={r.visitsFromAds}                             icon={Megaphone} color="yellow" />
+              <StatCard title={t('kpi_conv_campaign')}    value={`${r.conversionFromCampaign.percentage}%`}
                 icon={BarChart2}
                 color={r.conversionFromCampaign.percentage >= 20 ? 'green' : 'muted'}
-                subtitle={`${r.conversionFromCampaign.campaignConversions} من ${r.conversionFromCampaign.campaignBase}`} />
-              <StatCard title="زيارات أخرى"       value={r.visits - r.visitsFromAds}                   icon={Eye}       color="muted"  subtitle="دعوة عضو / مباشر" />
+                subtitle={`${r.conversionFromCampaign.campaignConversions} / ${r.conversionFromCampaign.campaignBase}`} />
+              <StatCard title={t('kpi_other_exp')} value={r.visits - r.visitsFromAds} icon={Eye} color="muted" />
             </div>
+          </Section>
+
+          {/* ── Targets vs. Actual ── */}
+          <Section label={t('target_vs_actual_title')}>
+            {/* Edit targets toggle */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
+              <button
+                onClick={() => setShowEditor(e => !e)}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+                  padding: '0.45rem 0.875rem', borderRadius: '8px',
+                  border: '1.5px solid var(--border-strong)',
+                  backgroundColor: showEditor ? 'var(--accent-subtle)' : 'var(--bg-surface)',
+                  color: showEditor ? 'var(--accent)' : 'var(--text-secondary)',
+                  fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
+                  fontFamily: 'inherit',
+                }}
+              >
+                <Target size={14} strokeWidth={2.2} />
+                {t('target_edit_btn')}
+              </button>
+            </div>
+
+            {/* Editor panel */}
+            {showEditor && (
+              <div style={{
+                backgroundColor: 'var(--bg-card)', borderRadius: '14px',
+                border: '1px solid var(--border-default)', padding: '1.25rem 1.375rem',
+                marginBottom: '1rem',
+              }}>
+                <h4 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>
+                  {t('target_set_title')} — {monthLabel}
+                </h4>
+                <TargetEditor
+                  month={month} year={year}
+                  onSaved={loadTargets}
+                />
+              </div>
+            )}
+
+            {/* Comparison chart + table */}
+            <TargetsVsActual
+              rows={computeAchievements(r, targets)}
+              currency={t('currency')}
+            />
           </Section>
         </>
       )}

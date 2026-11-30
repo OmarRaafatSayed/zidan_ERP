@@ -10,6 +10,7 @@ import {
 import StatCard from '@/components/StatCard'
 import PageHeader from '@/components/PageHeader'
 import type { MonthlyReport } from '@/lib/reportMetrics'
+import { useLocale } from '@/lib/LocaleContext'
 
 /* ─────────────────────────────────────────────────────────────
    Types
@@ -20,7 +21,7 @@ interface Stats {
   totalPlayers: number
   subscriptionIncome: number; totalSubscriptions: number
   sideIncomeTotal: number; totalIncome: number
-  expensesBreakdown: { id: number; name: string; percentage: number | null; fixedAmount: number | null; calculatedAmount: number }[]
+  expensesBreakdown: { id: number; name: string; calculatedAmount: number }[]
   totalExpenses: number
   salaries: { id: number; coach: { name: string }; baseSalary: number; bonusAmount: number; totalPaid: number }[]
   totalSalaries: number; netProfit: number
@@ -31,47 +32,48 @@ interface Stats {
 
 type DashTab = 'overview' | 'report' | 'finance' | 'branches'
 
-const TAB_CONFIG: { key: DashTab; label: string; icon: typeof BarChart2 }[] = [
-  { key: 'overview', label: 'نظرة عامة', icon: BarChart2 },
-  { key: 'report',   label: 'التقرير',   icon: PieChart  },
-  { key: 'finance',  label: 'المالية',   icon: Banknote  },
-  { key: 'branches', label: 'الفروع',    icon: Building2 },
-]
-
-const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو',
-                 'يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
-
 /* ─────────────────────────────────────────────────────────────
    Dashboard root
 ───────────────────────────────────────────────────────────── */
 export default function Dashboard() {
+  const { t, dir, monthName } = useLocale()
   const [month,   setMonth]   = useState(1)
   const [year,    setYear]    = useState(2025)
   const [stats,   setStats]   = useState<Stats | null>(null)
   const [loading, setLoading] = useState(true)
   const [tab,     setTab]     = useState<DashTab>('overview')
+  const [ready,   setReady]   = useState(false)
+
+  const TAB_CONFIG: { key: DashTab; labelKey: string; icon: typeof BarChart2 }[] = [
+    { key: 'overview', labelKey: 'dash_tab_overview', icon: BarChart2 },
+    { key: 'report',   labelKey: 'dash_tab_report',   icon: PieChart  },
+    { key: 'finance',  labelKey: 'dash_tab_finance',  icon: Banknote  },
+    { key: 'branches', labelKey: 'dash_tab_branches', icon: Building2 },
+  ]
 
   useEffect(() => {
     const d = new Date()
     setMonth(d.getMonth() + 1)
     setYear(d.getFullYear())
+    setReady(true)
   }, [])
 
   useEffect(() => {
+    if (!ready) return
     setLoading(true)
     fetch(`/api/stats?month=${month}&year=${year}`)
       .then(r => r.json())
       .then(d => { setStats(d); setLoading(false) })
       .catch(() => setLoading(false))
-  }, [month, year])
+  }, [ready, month, year])
 
   return (
-    <div className="animate-fade-in" dir="rtl"
+    <div className="animate-fade-in" dir={dir}
       style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
       <PageHeader
-        title="لوحة التحكم"
-        subtitle={`${MONTHS[month - 1]} ${year} · نظرة عامة على أداء الأكاديمية`}
+        title={t('dash_title')}
+        subtitle={`${monthName(month)} ${year} · ${t('dash_subtitle')}`}
         month={month} year={year}
         onMonthChange={setMonth} onYearChange={setYear}
       />
@@ -84,7 +86,7 @@ export default function Dashboard() {
           border: '1px solid var(--border-default)',
           borderRadius: '14px', minWidth: 'max-content',
         }}>
-          {TAB_CONFIG.map(({ key, label, icon: Icon }) => {
+          {TAB_CONFIG.map(({ key, labelKey, icon: Icon }) => {
             const active = tab === key
             return (
               <button key={key} onClick={() => setTab(key)} style={{
@@ -95,10 +97,10 @@ export default function Dashboard() {
                 backgroundColor: active ? 'var(--accent)' : 'transparent',
                 color: active ? 'var(--text-on-volt)' : 'var(--text-secondary)',
                 transition: 'background-color 0.15s, color 0.15s',
-                whiteSpace: 'nowrap',
+                whiteSpace: 'nowrap', fontFamily: 'inherit',
               }}>
                 <Icon size={13} strokeWidth={2.5} />
-                {label}
+                {t(labelKey as Parameters<typeof t>[0])}
               </button>
             )
           })}
@@ -110,7 +112,7 @@ export default function Dashboard() {
         <TabSkeleton />
       ) : !stats ? (
         <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          تعذر تحميل البيانات
+          {t('error_load')}
         </div>
       ) : (
         <>
@@ -124,197 +126,108 @@ export default function Dashboard() {
   )
 }
 
-/* ═══════════════════════════════════════════════════════════
-   TAB 1 — نظرة عامة
-   أهم 8 أرقام + الأهداف
-══════════════════════════════════════════════════════════════ */
 function OverviewTab({ stats }: { stats: Stats }) {
+  const { t } = useLocale()
   const r = stats.report
-  /* إجمالي المصاريف = كل البنود + الرواتب */
   const totalAllExpenses = r.expenses.total
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-
-      {/* ── صف 1: الإيرادات الكاملة ── */}
-      <Section label="الإيرادات الشهرية">
+      <Section label={t('sec_income')}>
         <div className="grid-kpi">
-          <StatCard
-            title="إيرادات الاشتراكات"
-            value={`${r.incomeFromSubscription.toLocaleString()} ج`}
-            icon={Banknote} color="blue"
-          />
-          <StatCard
-            title="إيرادات جانبية"
-            value={`${r.otherRevenues.toLocaleString()} ج`}
-            icon={ShoppingBag} color="muted"
-            subtitle="بيع منتجات / أخرى"
-          />
-          <StatCard
-            title="إجمالي الدخل"
-            value={`${r.totalIncome.toLocaleString()} ج`}
-            icon={Wallet} color="yellow"
-            subtitle="اشتراكات + جانبي"
-          />
-          <StatCard
-            title="صافي الربح"
-            value={`${r.netProfit.toLocaleString()} ج`}
+          <StatCard title={t('kpi_sub_income')}     value={`${r.incomeFromSubscription.toLocaleString()} ${t('currency')}`} icon={Banknote}   color="blue" />
+          <StatCard title={t('kpi_other_income')}   value={`${r.otherRevenues.toLocaleString()} ${t('currency')}`}          icon={ShoppingBag} color="muted" subtitle={t('hint_products_other')} />
+          <StatCard title={t('kpi_total_income')}   value={`${r.totalIncome.toLocaleString()} ${t('currency')}`}             icon={Wallet}      color="yellow" subtitle={t('hint_subs_plus_side')} />
+          <StatCard title={t('kpi_net_profit')}     value={`${r.netProfit.toLocaleString()} ${t('currency')}`}
             icon={r.netProfit >= 0 ? TrendingUp : TrendingDown}
             color={r.netProfit >= 0 ? 'green' : 'red'}
-            trend={r.netProfit >= 0
-              ? { label: 'ربح', positive: true }
-              : { label: 'خسارة', positive: false }}
-          />
+            trend={r.netProfit >= 0 ? { label: t('profit'), positive: true } : { label: t('loss'), positive: false }} />
         </div>
       </Section>
-
-      {/* ── صف 2: المصاريف والأعضاء ── */}
-      <Section label="المصاريف والأعضاء">
+      <Section label={t('sec_expenses')}>
         <div className="grid-kpi">
-          <StatCard
-            title="إجمالي المصاريف"
-            value={`${totalAllExpenses.toLocaleString()} ج`}
-            icon={TrendingDown} color="red"
-            subtitle="بنود + رواتب"
-          />
-          <StatCard
-            title="رواتب المدربين"
-            value={`${r.expenses.salaries.toLocaleString()} ج`}
-            icon={Users} color="muted"
-          />
-          <StatCard
-            title="إجمالي اللاعبين"
-            value={r.playersCount}
-            icon={Users} color="blue"
-          />
-          <StatCard
-            title="اشتراكات الشهر"
-            value={stats.totalSubscriptions}
-            icon={ClipboardList} color="muted"
-            subtitle="اشتراك مسجل"
-          />
+          <StatCard title={t('kpi_total_expenses')}  value={`${totalAllExpenses.toLocaleString()} ${t('currency')}`} icon={TrendingDown}  color="red"   subtitle={t('hint_items_plus_sal')} />
+          <StatCard title={t('kpi_coach_salaries')}  value={`${r.expenses.salaries.toLocaleString()} ${t('currency')}`} icon={Users}       color="muted" />
+          <StatCard title={t('kpi_total_players')}   value={r.playersCount}                                            icon={Users}         color="blue"  />
+          <StatCard title={t('kpi_month_subs')}      value={stats.totalSubscriptions}                                  icon={ClipboardList} color="muted" />
         </div>
       </Section>
-
-      {/* ── صف 3: الزيارات والاحتفاظ ── */}
-      <Section label="الزيارات والاحتفاظ">
+      <Section label={t('sec_visits')}>
         <div className="grid-kpi">
-          <StatCard
-            title="إجمالي الزوار"
-            value={stats.visitors.total}
-            icon={Eye} color="muted"
-            subtitle={`تحويل ${stats.visitors.conversionRate}%`}
-          />
-          <StatCard
-            title="تحولوا لاشتراكات"
-            value={stats.visitors.converted}
-            icon={UserCheck} color="green"
-            subtitle={`من ${stats.visitors.total} زيارة`}
-          />
-          <StatCard
-            title="الاحتفاظ بالأعضاء"
-            value={`${r.customerRetention.percentage}%`}
-            icon={RefreshCw} color="green"
-            subtitle={`${r.customerRetention.renewedCount} من ${r.customerRetention.previousMonthCount}`}
-          />
-          <StatCard
-            title="عملاء جدد"
-            value={r.customerAcquisition}
-            icon={UserPlus} color="blue"
-            subtitle={`${r.acquisitionFromVisits.percentage}% من الزيارات`}
-          />
+          <StatCard title={t('kpi_total_visitors')} value={stats.visitors.total}                   icon={Eye}      color="muted" subtitle={`${t('percentage')} ${stats.visitors.conversionRate}%`} />
+          <StatCard title={t('kpi_converted')}      value={stats.visitors.converted}               icon={UserCheck} color="green" subtitle={`${t('hint_from_x_visits').replace('%s', String(stats.visitors.total))}`} />
+          <StatCard title={t('kpi_retention')}      value={`${r.customerRetention.percentage}%`}  icon={RefreshCw} color="green" subtitle={`${r.customerRetention.renewedCount} / ${r.customerRetention.previousMonthCount}`} />
+          <StatCard title={t('kpi_new_customers')}  value={r.customerAcquisition}                  icon={UserPlus}  color="blue"  subtitle={`${r.acquisitionFromVisits.percentage}%`} />
         </div>
       </Section>
-
-      {/* ── الأهداف ── */}
-      <Section label="الأهداف الشهرية">
+      <Section label={t('sec_goals')}>
         <GoalsGrid goals={stats.goals} />
       </Section>
-
     </div>
   )
 }
 
 /* ═══════════════════════════════════════════════════════════
-   TAB 2 — التقرير الشهري
-   كل الأرقام بالتفصيل + جدول المصروفات الكامل
+   TAB 2 — التقرير
 ══════════════════════════════════════════════════════════════ */
 function ReportTab({ stats }: { stats: Stats }) {
+  const { t } = useLocale()
   const r = stats.report
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-
-      {/* ── الإيرادات ── */}
-      <Section label="الإيرادات الشهرية">
+      <Section label={t('sec_income')}>
         <div className="grid-kpi">
-          <StatCard title="إيرادات الاشتراكات" value={`${r.incomeFromSubscription.toLocaleString()} ج`} icon={Banknote}    color="blue"   />
-          <StatCard title="إيرادات جانبية (أخرى)" value={`${r.otherRevenues.toLocaleString()} ج`}       icon={ShoppingBag} color="muted"  />
-          <StatCard title="إجمالي الدخل"        value={`${r.totalIncome.toLocaleString()} ج`}            icon={Wallet}      color="yellow" subtitle="اشتراكات + جانبي" />
-          <StatCard title="صافي الربح"           value={`${r.netProfit.toLocaleString()} ج`}
+          <StatCard title={t('kpi_sub_income')}   value={`${r.incomeFromSubscription.toLocaleString()} ${t('currency')}`} icon={Banknote}    color="blue"   />
+          <StatCard title={t('kpi_other_income')} value={`${r.otherRevenues.toLocaleString()} ${t('currency')}`}           icon={ShoppingBag} color="muted"  />
+          <StatCard title={t('kpi_total_income')} value={`${r.totalIncome.toLocaleString()} ${t('currency')}`}              icon={Wallet}      color="yellow" subtitle={t('hint_subs_plus_side')} />
+          <StatCard title={t('kpi_net_profit')}   value={`${r.netProfit.toLocaleString()} ${t('currency')}`}
             icon={r.netProfit >= 0 ? TrendingUp : TrendingDown}
             color={r.netProfit >= 0 ? 'green' : 'red'}
-            trend={r.netProfit >= 0 ? { label: 'ربح', positive: true } : { label: 'خسارة', positive: false }} />
+            trend={r.netProfit >= 0 ? { label: t('profit'), positive: true } : { label: t('loss'), positive: false }} />
         </div>
       </Section>
-
-      {/* ── تفاصيل المصروفات ── */}
-      <Section label="تفاصيل المصروفات الشهرية">
+      <Section label={t('sec_report_full')}>
         <ExpenseBreakdownPanel report={r} expensesBreakdown={stats.expensesBreakdown} />
       </Section>
-
-      {/* ── اللاعبون والاحتفاظ ── */}
-      <Section label="اللاعبون والاحتفاظ">
+      <Section label={t('report_retention')}>
         <div className="grid-kpi">
-          <StatCard title="إجمالي اللاعبين"    value={r.playersCount}                              icon={Users}      color="blue"   />
-          <StatCard title="الاحتفاظ بالأعضاء"  value={`${r.customerRetention.percentage}%`}
-            icon={RefreshCw} color="green"
-            subtitle={`${r.customerRetention.renewedCount} جدّد من ${r.customerRetention.previousMonthCount}`} />
-          <StatCard title="عملاء جدد مكتسبون"  value={r.customerAcquisition}                       icon={UserPlus}   color="blue"   subtitle="تحولوا لاشتراكات" />
-          <StatCard title="نسبة التحويل"        value={`${r.acquisitionFromVisits.percentage}%`}
-            icon={UserCheck}
-            color={r.acquisitionFromVisits.percentage >= 30 ? 'green' : 'muted'}
-            subtitle={`${r.acquisitionFromVisits.acquiredFromVisits} من ${r.acquisitionFromVisits.visits} زيارة`} />
+          <StatCard title={t('kpi_total_players')}  value={r.playersCount}                             icon={Users}     color="blue"  />
+          <StatCard title={t('kpi_retention')}       value={`${r.customerRetention.percentage}%`}      icon={RefreshCw} color="green" subtitle={`${r.customerRetention.renewedCount} / ${r.customerRetention.previousMonthCount}`} />
+          <StatCard title={t('kpi_new_customers')}   value={r.customerAcquisition}                     icon={UserPlus}  color="blue"  />
+          <StatCard title={t('kpi_visits_from_ads')} value={`${r.acquisitionFromVisits.percentage}%`}  icon={UserCheck} color={r.acquisitionFromVisits.percentage >= 30 ? 'green' : 'muted'} subtitle={`${r.acquisitionFromVisits.acquiredFromVisits} / ${r.acquisitionFromVisits.visits}`} />
         </div>
       </Section>
-
-      {/* ── الحملات والإعلانات ── */}
-      <Section label="الحملات والإعلانات">
+      <Section label={t('report_visits_ads')}>
         <div className="grid-kpi">
-          <StatCard title="إجمالي الزيارات"   value={r.visits}                                     icon={Eye}       color="muted"  />
-          <StatCard title="زيارات من إعلانات" value={r.visitsFromAds}                              icon={Megaphone} color="yellow" subtitle="حملات تسويقية" />
-          <StatCard title="تحويل الحملات"     value={`${r.conversionFromCampaign.percentage}%`}
-            icon={BarChart2}
-            color={r.conversionFromCampaign.percentage >= 20 ? 'green' : 'muted'}
-            subtitle={`${r.conversionFromCampaign.campaignConversions} من ${r.conversionFromCampaign.campaignBase}`} />
-          <StatCard title="زيارات أخرى"       value={r.visits - r.visitsFromAds}                   icon={Eye}       color="muted"  subtitle="دعوة عضو / مباشر" />
+          <StatCard title={t('report_visits')}        value={r.visits}                                 icon={Eye}       color="muted"  />
+          <StatCard title={t('kpi_visits_from_ads')}  value={r.visitsFromAds}                          icon={Megaphone} color="yellow" />
+          <StatCard title={t('kpi_conv_campaign')}    value={`${r.conversionFromCampaign.percentage}%`} icon={BarChart2} color={r.conversionFromCampaign.percentage >= 20 ? 'green' : 'muted'} subtitle={`${r.conversionFromCampaign.campaignConversions} / ${r.conversionFromCampaign.campaignBase}`} />
+          <StatCard title={t('kpi_other_exp')}        value={r.visits - r.visitsFromAds}               icon={Eye}       color="muted"  />
         </div>
       </Section>
-
     </div>
   )
 }
 
 /* ═══════════════════════════════════════════════════════════
    TAB 3 — المالية
-   الـ ledger الكامل + الرواتب
 ══════════════════════════════════════════════════════════════ */
 function FinanceTab({ stats }: { stats: Stats }) {
+  const { t } = useLocale()
   const r = stats.report
   const profitable = r.netProfit >= 0
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-      {/* KPI strip */}
       <div className="grid-kpi">
-        <StatCard title="إجمالي الدخل"    value={`${r.totalIncome.toLocaleString()} ج`}         icon={Wallet}       color="yellow" subtitle="اشتراكات + جانبي" />
-        <StatCard title="إجمالي المصاريف" value={`${r.expenses.total.toLocaleString()} ج`}       icon={TrendingDown} color="red"    subtitle="بنود + رواتب مدربين" />
-        <StatCard title="صافي الربح"      value={`${r.netProfit.toLocaleString()} ج`}
+        <StatCard title={t('kpi_total_income')}    value={`${r.totalIncome.toLocaleString()} ${t('currency')}`}    icon={Wallet}       color="yellow" subtitle={t('hint_subs_plus_side')} />
+        <StatCard title={t('kpi_total_expenses')}  value={`${r.expenses.total.toLocaleString()} ${t('currency')}`} icon={TrendingDown} color="red"    subtitle={t('hint_items_plus_sal')} />
+        <StatCard title={t('kpi_net_profit')}      value={`${r.netProfit.toLocaleString()} ${t('currency')}`}
           icon={profitable ? TrendingUp : TrendingDown}
           color={profitable ? 'green' : 'red'}
-          trend={profitable ? { label: 'ربح', positive: true } : { label: 'خسارة', positive: false }} />
-        <StatCard title="رواتب المدربين"  value={`${r.expenses.salaries.toLocaleString()} ج`}   icon={Users}        color="muted" />
+          trend={profitable ? { label: t('profit'), positive: true } : { label: t('loss'), positive: false }} />
+        <StatCard title={t('kpi_coach_salaries')}  value={`${r.expenses.salaries.toLocaleString()} ${t('currency')}`} icon={Users} color="muted" />
       </div>
 
       <div className="grid-2col">
@@ -376,7 +289,6 @@ function FinanceTab({ stats }: { stats: Stats }) {
                 key={e.id} label={e.name}
                 value={`${e.calculatedAmount.toLocaleString()} ج`}
                 type="expense"
-                note={e.percentage ? `${e.percentage}%` : undefined}
               />
             ))
           }
@@ -488,20 +400,19 @@ function FinanceTab({ stats }: { stats: Stats }) {
    TAB 4 — الفروع
 ══════════════════════════════════════════════════════════════ */
 function BranchesTab({ stats }: { stats: Stats }) {
+  const { t } = useLocale()
   const totalActive = stats.branchStats.reduce((s, b) => s + b.activeSubscriptions, 0)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-
       <div className="grid-kpi">
-        <StatCard title="المشتركون النشطون" value={totalActive}              icon={Users}        color="blue"  />
-        <StatCard title="عدد الفروع"         value={stats.branchStats.length} icon={Building2}    color="muted" />
-        <StatCard title="اشتراكات الشهر"    value={stats.totalSubscriptions}  icon={ClipboardList} color="muted" />
-        <StatCard title="إجمالي اللاعبين"   value={stats.totalPlayers}        icon={Users}        color="yellow" />
+        <StatCard title={t('kpi_active_subs')}   value={totalActive}               icon={Users}         color="blue"   />
+        <StatCard title={t('branches_title')}     value={stats.branchStats.length}  icon={Building2}     color="muted"  />
+        <StatCard title={t('kpi_month_subs')}     value={stats.totalSubscriptions}  icon={ClipboardList} color="muted"  />
+        <StatCard title={t('kpi_total_players')}  value={stats.totalPlayers}        icon={Users}         color="yellow" />
       </div>
-
-      <Section label="تفاصيل الفروع">
+      <Section label={t('sec_branch_detail')}>
         {stats.branchStats.length === 0 ? (
-          <EmptyState icon={Building2} label="لا توجد فروع بعد" />
+          <EmptyState icon={Building2} label={t('branches_no_data')} />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {stats.branchStats
@@ -546,17 +457,16 @@ function BranchesTab({ stats }: { stats: Stats }) {
               padding: '0.625rem 1rem', borderRadius: '10px',
               backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--accent-border)',
             }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>إجمالي المشتركين النشطين</span>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>{t('kpi_active_subs')}</span>
               <span style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>{totalActive}</span>
             </div>
           </div>
         )}
       </Section>
 
-      <Section label="الأهداف الشهرية">
+      <Section label={t('sec_goals')}>
         <GoalsGrid goals={stats.goals} />
       </Section>
-
     </div>
   )
 }
