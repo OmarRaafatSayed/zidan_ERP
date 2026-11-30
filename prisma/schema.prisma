@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("PRISMA_DATABASE_URL")
+  directUrl = env("PRISMA_DATABASE_URL")
 }
 
 model Branch {
@@ -15,6 +16,7 @@ model Branch {
   subscriptions Subscription[]
   checkIns      CheckIn[]
   monthlyGoals  MonthlyGoal[]
+  players       Player[]       @relation("PlayerBranch")
 }
 
 model Player {
@@ -25,6 +27,11 @@ model Player {
   birthDate     DateTime?
   notes         String?
   createdAt     DateTime       @default(now())
+  // Registration fields
+  branchId      Int?
+  branch        Branch?        @relation("PlayerBranch", fields: [branchId], references: [id])
+  ageGroup      String?        // "junior" | "senior"
+  trainingType  String?        // "fitness" | "football" | "pro"
   subscriptions Subscription[]
   checkIns      CheckIn[]
 }
@@ -106,20 +113,110 @@ model MonthlyGoal {
 model ExpenseItem {
   id          Int      @id @default(autoincrement())
   name        String   // e.g. "إيجار", "كهرباء"
-  percentage  Float?   // نسبة من الدخل الأساسي (nullable if fixed)
-  fixedAmount Float?   // مبلغ ثابت (nullable if percentage)
+  percentage  Float?   // legacy — new rows always null
+  fixedAmount Float?
+  notes       String?  // optional note per expense item
   month       Int
   year        Int
-  isCore      Boolean  @default(true) // core = from subscription income base
+  isCore      Boolean  @default(true) // DB compat — no effect on calculations
   createdAt   DateTime @default(now())
 }
 
 model SideIncome {
   id          Int      @id @default(autoincrement())
-  description String   // e.g. "بيع شنط", "تست", "كامب سفر"
+  description String
   amount      Float
   date        DateTime @default(now())
   month       Int
   year        Int
   createdAt   DateTime @default(now())
+}
+
+/**
+ * MonthlyTarget — stores one target value per metric per month/year.
+ * metricKey matches MonthlyReport field names (e.g. "totalIncome",
+ * "incomeFromSubscription", "netProfit", "visits", etc.)
+ */
+model MonthlyTarget {
+  id        Int      @id @default(autoincrement())
+  month     Int
+  year      Int
+  metricKey String   // e.g. "totalIncome", "netProfit", "visits"
+  target    Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([month, year, metricKey])
+}
+
+model Admin {
+  id          Int      @id @default(autoincrement())
+  username    String   @unique
+  password    String
+  displayName String
+  role        String   @default("admin")
+  allowedTabs String   @default("[]")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Department {
+  id          Int        @id @default(autoincrement())
+  name        String
+  code        String?    @unique
+  description String?
+  head        String?    // Department head / manager name
+  status      String     @default("active") // "active" | "inactive"
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  employees   Employee[]
+}
+
+model Employee {
+  id           Int         @id @default(autoincrement())
+  name         String
+  jobTitle     String
+  phone        String?
+  email        String?
+  salary       Float       @default(0)
+  joinDate     DateTime?
+  status       String      @default("active") // "active" | "inactive" | "leave"
+  notes        String?
+  department   Department  @relation(fields: [departmentId], references: [id])
+  departmentId Int
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+/**
+ * PricingConfig — one row per (ageGroup, trainingType) combination.
+ * ageGroup:    any value from AgeGroupConfig.key
+ * trainingType:"fitness" | "football" | "pro"
+ * price:       monthly subscription price in EGP
+ * Only super_admin can write these rows.
+ */
+model PricingConfig {
+  id           Int      @id @default(autoincrement())
+  ageGroup     String
+  trainingType String
+  price        Float    @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@unique([ageGroup, trainingType])
+}
+
+/**
+ * AgeGroupConfig — user-defined age groups (e.g. "junior", "senior").
+ * key:   internal slug used in PricingConfig & Player.ageGroup
+ * label: display name shown in the UI (Arabic or English)
+ * order: sort order in lists
+ */
+model AgeGroupConfig {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  label     String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
