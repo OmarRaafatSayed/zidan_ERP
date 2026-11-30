@@ -20,6 +20,9 @@
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
