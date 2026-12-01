@@ -458,7 +458,7 @@ export default function FinancePage() {
                     placeholder="0" inputMode="numeric" />
                 </div>
                 <div>
-                  <label style={labelStyle}>التاريخ</label>
+                  <label style={labelStyle}>تاريخ الدفع</label>
                   <input type="date" value={sideForm.date}
                     onChange={e => setSideForm({ ...sideForm, date: e.target.value })}
                     style={{ ...inputStyle, minHeight: '44px' }} />
