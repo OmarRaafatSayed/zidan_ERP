@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
-import { Wallet, TrendingDown, PlusCircle, ShoppingBag, Target, Trash2, Info, RefreshCw, ChevronDown, ChevronUp } from 'lucide-react'
+import { Wallet, TrendingDown, PlusCircle, ShoppingBag, Target, Trash2, Info, RefreshCw, ChevronDown, ChevronUp, Settings2, Check } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import StatCard from '@/components/StatCard'
 import PageHeader from '@/components/PageHeader'
@@ -13,6 +13,7 @@ import type { CsvSheet, PdfOptions } from '@/lib/export'
 import { useLocale } from '@/lib/LocaleContext'
 import type { MonthlyReport } from '@/lib/reportMetrics'
 import { computeAchievements, type TargetMap } from '@/lib/targetMetrics'
+import { loadSettings, saveSettings, type SystemSettings } from '@/lib/systemSettings'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 interface ExpenseItem {
@@ -25,7 +26,7 @@ interface ExpenseItem {
 
 interface SideItem  { id: number; description: string; amount: number; date: string }
 
-type Tab = 'expenses' | 'side' | 'goals'
+type Tab = 'expenses' | 'side' | 'goals' | 'config'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 function resolveAmount(e: ExpenseItem, subIncome: number): number {
@@ -53,6 +54,20 @@ export default function FinancePage() {
   const [targets,      setTargets]      = useState<TargetMap>({})
   const [showEditor,   setShowEditor]   = useState(true)
   const [resetting,    setResetting]    = useState(false)
+
+  // Config tab state
+  const [settings,      setSettings]      = useState<SystemSettings>(loadSettings)
+  const [configSaved,   setConfigSaved]   = useState(false)
+
+  function updateConfig<K extends keyof SystemSettings>(key: K, val: SystemSettings[K]) {
+    setSettings(s => ({ ...s, [key]: val }))
+    setConfigSaved(false)
+  }
+  function saveConfig() {
+    saveSettings(settings)
+    setConfigSaved(true)
+    setTimeout(() => setConfigSaved(false), 2500)
+  }
 
   const [expForm,      setExpForm]      = useState({ name: '', fixedAmount: '', notes: '' })
   const [showExpNotes, setShowExpNotes] = useState(false)
@@ -169,6 +184,7 @@ export default function FinancePage() {
     { key: 'expenses', labelKey: 'finance_tab_expenses', icon: TrendingDown },
     { key: 'side',     labelKey: 'finance_tab_side',     icon: ShoppingBag  },
     { key: 'goals',    labelKey: 'finance_tab_goals',    icon: Target       },
+    { key: 'config',   labelKey: 'finance_tab_config',   icon: Settings2    },
   ]
 
   // Check if any target has been set (non-zero)
@@ -607,6 +623,122 @@ export default function FinancePage() {
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* ── Config / Finance Settings tab ── */}
+      {tab === 'config' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+
+          {/* الهدف الشهري الافتراضي */}
+          <Card>
+            <CardHeader>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
+                </div>
+                <CardTitle>الهدف الشهري الافتراضي</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <div style={{ flex: '1 1 180px', maxWidth: '240px' }}>
+                  <label style={labelStyle}>الهدف ({settings.currency})</label>
+                  <input
+                    type="number" min={0}
+                    value={settings.monthlyTarget}
+                    onChange={e => updateConfig('monthlyTarget', parseInt(e.target.value) || 0)}
+                    style={{ ...inputStyle, minHeight: '44px' }}
+                    dir="ltr"
+                    placeholder="0"
+                  />
+                </div>
+                <button
+                  onClick={saveConfig}
+                  style={{
+                    ...btnPrimary, minHeight: '44px',
+                    ...(configSaved ? {
+                      backgroundColor: 'var(--status-success-bg)',
+                      color: 'var(--status-success-text)',
+                      border: '1.5px solid var(--status-success-text)',
+                    } : {}),
+                  }}
+                >
+                  {configSaved
+                    ? <><Check size={14} strokeWidth={2.5} /> تم الحفظ</>
+                    : 'حفظ'}
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* أهداف تفصيلية لكل شهر */}
+          <Card>
+            <CardHeader>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
+                  </div>
+                  <CardTitle>{t('target_set_title')} — {monthName(month)} {year}</CardTitle>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  {Object.values(targets).some(v => v > 0) && (
+                    <button
+                      onClick={resetMonthTargets}
+                      disabled={resetting}
+                      style={{ ...btnSecondary, fontSize: '0.78rem', padding: '0.4rem 0.75rem', color: 'var(--destructive)', borderColor: 'var(--destructive)', opacity: resetting ? 0.5 : 1 }}
+                    >
+                      {resetting
+                        ? <><RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} /> جاري المسح...</>
+                        : <><Trash2 size={12} strokeWidth={2} /> {t('target_reset_month')}</>}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowEditor(v => !v)}
+                    style={{ ...btnSecondary, fontSize: '0.78rem', padding: '0.4rem 0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                  >
+                    {showEditor
+                      ? <><ChevronUp size={13} strokeWidth={2} /> طي</>
+                      : <><ChevronDown size={13} strokeWidth={2} /> تعديل</>}
+                  </button>
+                </div>
+              </div>
+            </CardHeader>
+            {showEditor && (
+              <CardContent>
+                <TargetEditor month={month} year={year} onSaved={() => loadTargets(month, year)} />
+              </CardContent>
+            )}
+          </Card>
+
+          {/* تصنيفات المصاريف */}
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('expense_cats')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.875rem', lineHeight: 1.6 }}>
+                التصنيفات المستخدمة لتبويب المصاريف في التقارير الشهرية.
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                {[
+                  t('expense_field'), t('expense_salaries'), t('expense_tools'),
+                  t('expense_meetings'), t('expense_marketing'), t('expense_other'),
+                ].map((label, i) => (
+                  <div key={i} style={{
+                    display: 'flex', alignItems: 'center', gap: '0.625rem',
+                    padding: '0.625rem 0.875rem', borderRadius: '8px',
+                    backgroundColor: 'var(--bg-surface)',
+                    fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500,
+                  }}>
+                    <span style={{ width: '6px', height: '6px', borderRadius: '99px', backgroundColor: 'var(--accent)', flexShrink: 0 }} />
+                    {label}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       )}
 

@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   Users, Palette, Building2,
   Wallet, Database, Plus, Trash2, Check, X,
-  Shield, User, ChevronDown, AlertTriangle, Target, DollarSign,
+  Shield, User, AlertTriangle, Target, DollarSign,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import LangToggle from '@/components/LangToggle'
@@ -31,7 +31,7 @@ interface AdminData {
   isActive: boolean; createdAt: string
 }
 
-type Section = 'admins' | 'lang' | 'academy' | 'finance' | 'pricing' | 'system'
+type Section = 'admins' | 'lang' | 'academy' | 'pricing' | 'system'
 
 /* ── Helpers ─────────────────────────────────────────────────────────── */
 const card: React.CSSProperties = {
@@ -458,116 +458,6 @@ function AcademySection() {
       </div>
 
       <SaveBar saved={saved} onSave={handleSave} t={t} />
-    </div>
-  )
-}
-
-
-/* ══════════════════════════════════════════════════════════════════════
-   SECTION — Finance & Monthly Report
-══════════════════════════════════════════════════════════════════════ */
-function FinanceSection() {
-  const { t, dir } = useLocale()
-  const [settings, setSettings] = useState<SystemSettings>(loadSettings)
-  const [saved,    setSaved]    = useState(false)
-  const [month, setMonth] = useState(1)
-  const [year,  setYear]  = useState(2025)
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    const d = new Date()
-    setMonth(d.getMonth() + 1)
-    setYear(d.getFullYear())
-    setReady(true)
-  }, [])
-
-  function update<K extends keyof SystemSettings>(key: K, val: SystemSettings[K]) {
-    setSettings(s => ({ ...s, [key]: val }))
-    setSaved(false)
-  }
-  function handleSave() { saveSettings(settings); setSaved(true); setTimeout(() => setSaved(false), 2500) }
-
-  const expCats = [
-    { key: 'expense_field',     label: t('expense_field') },
-    { key: 'expense_salaries',  label: t('expense_salaries') },
-    { key: 'expense_tools',     label: t('expense_tools') },
-    { key: 'expense_meetings',  label: t('expense_meetings') },
-    { key: 'expense_marketing', label: t('expense_marketing') },
-    { key: 'expense_other',     label: t('expense_other') },
-  ]
-
-  return (
-    <div dir={dir}>
-      {/* ── Default monthly target (single number) ── */}
-      <div style={card}>
-        <h3 style={sectionTitle}>{t('finance_monthly_target')}</h3>
-        <Field label={`${t('finance_monthly_target')} (${settings.currency})`}>
-          <input style={{ ...inputStyle, maxWidth: '200px' }} type="number" min={0}
-            value={settings.monthlyTarget} onChange={e => update('monthlyTarget', parseInt(e.target.value) || 0)} dir="ltr" />
-        </Field>
-        <SaveBar saved={saved} onSave={handleSave} t={t} />
-      </div>
-
-      {/* ── Granular metric targets per month ── */}
-      <div style={card}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '1rem' }}>
-          <div style={{
-            width: '28px', height: '28px', borderRadius: '8px',
-            backgroundColor: 'var(--accent)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-          }}>
-            <Target size={14} strokeWidth={2.2} color="var(--text-on-volt)" />
-          </div>
-          <h3 style={{ ...sectionTitle, marginBottom: 0 }}>{t('target_set_title')}</h3>
-        </div>
-
-        {/* Month / year picker */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-          <select
-            value={month}
-            onChange={e => setMonth(parseInt(e.target.value))}
-            style={{ ...inputStyle, maxWidth: '130px', cursor: 'pointer' }}
-          >
-            {Array.from({ length: 12 }, (_, i) => (
-              <option key={i + 1} value={i + 1}>{t(`month_${i + 1}` as keyof Dict)}</option>
-            ))}
-          </select>
-          <select
-            value={year}
-            onChange={e => setYear(parseInt(e.target.value))}
-            style={{ ...inputStyle, maxWidth: '100px', cursor: 'pointer' }}
-          >
-            {[2024, 2025, 2026, 2027].map(y => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-        </div>
-
-        {ready && <TargetEditor month={month} year={year} />}
-      </div>
-
-      {/* ── Expense categories reference ── */}
-      <div style={card}>
-        <h3 style={sectionTitle}>{t('expense_cats')}</h3>
-        <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.875rem', lineHeight: 1.6 }}>
-          {dir === 'rtl'
-            ? 'التصنيفات التالية تُستخدم لتبويب المصاريف في التقارير المالية الشهرية.'
-            : 'These categories are used to classify expenses in monthly financial reports.'}
-        </p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          {expCats.map(c => (
-            <div key={c.key} style={{
-              display: 'flex', alignItems: 'center', gap: '0.625rem',
-              padding: '0.625rem 0.75rem', borderRadius: '8px',
-              backgroundColor: 'var(--bg-surface)', fontSize: '0.875rem',
-              color: 'var(--text-primary)', fontWeight: 500,
-            }}>
-              <ChevronDown size={14} style={{ color: 'var(--text-disabled)', flexShrink: 0 }} />
-              {c.label}
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   )
 }
@@ -1009,7 +899,6 @@ export default function SettingsPage() {
     { key: 'admins',  labelKey: 'sec_admins',  shortKey: 'sec_admins_short',  Icon: Users        },
     { key: 'lang',    labelKey: 'sec_lang',    shortKey: 'sec_lang_short',    Icon: Palette      },
     { key: 'academy', labelKey: 'sec_academy', shortKey: 'sec_academy_short', Icon: Building2    },
-    { key: 'finance', labelKey: 'sec_finance', shortKey: 'sec_finance_short', Icon: Wallet       },
     { key: 'pricing', labelKey: 'sec_pricing', shortKey: 'sec_pricing_short', Icon: DollarSign   },
     { key: 'system',  labelKey: 'sec_system',  shortKey: 'sec_system_short',  Icon: Database     },
   ]
@@ -1063,7 +952,6 @@ export default function SettingsPage() {
       {section === 'admins'  && <AdminsSection />}
       {section === 'lang'    && <LangSection   />}
       {section === 'academy' && <AcademySection />}
-      {section === 'finance' && <FinanceSection />}
       {section === 'pricing' && <PricingSection />}
       {section === 'system'  && <SystemSection  />}
     </div>
