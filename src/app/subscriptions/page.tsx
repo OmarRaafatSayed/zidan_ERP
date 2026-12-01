@@ -290,19 +290,6 @@ export default function SubscriptionsPage() {
                 />
               </div>
 
-              {/* Session type */}
-              <div>
-                <label style={labelStyle}>نوع السيشن</label>
-                <select
-                  value={form.sessionType}
-                  onChange={e => setForm({ ...form, sessionType: e.target.value })}
-                  style={{ ...inputStyle, minHeight: '44px' }}
-                >
-                  <option value="">اختر...</option>
-                  {SESSION_TYPES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-
               {/* Start date */}
               <div>
                 <label style={labelStyle}>تاريخ البداية</label>
