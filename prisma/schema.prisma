@@ -54,16 +54,20 @@ model Player {
 }
 
 model Visitor {
-  id           Int       @id @default(autoincrement())
-  name         String
-  phone        String?
-  source       String?   // e.g. "حملة تسويقية", "دعوة عضو"
-  referredBy   String?   // اسم العضو الداعي
-  notes        String?
-  visitDate    DateTime  @default(now())
-  converted    Boolean   @default(false)
-  subscription Subscription?
-  createdAt    DateTime  @default(now())
+  id                 Int       @id @default(autoincrement())
+  name               String
+  phone              String?
+  source             String?   // source key e.g. "referral", "social", "walk_in", "call", "other"
+  referredBy         String?   // free-text fallback (legacy / non-player referrals)
+  referredByPlayerId Int?      // FK → Player.id when source = "referral"
+  notes              String?
+  visitDate          DateTime  @default(now())
+  converted          Boolean   @default(false)
+  // Domain pre-qualification captured at intake
+  branchId           Int?      // interested branch
+  ageGroupKey        String?   // interested age group key
+  subscription       Subscription?
+  createdAt          DateTime  @default(now())
 }
 
 model Subscription {

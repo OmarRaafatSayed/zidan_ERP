@@ -2,16 +2,18 @@
 
 /* ============================================================
    BRAND CONSTANTS  (never change, never theme-swap)
-   #0014bd  Volt Blue   — dominant accent
-   #e9e9e9  Cloud Ash   — base neutral
-   #000000  Deep Void   — base dark
-   #dbff00  Neon Beam   — narrow accent
+   #AFFE3D  Neon Lime   — primary accent / CTA
+   #2A8754  Deep Emerald— secondary / success accent
+   #C2BDAC  Warm Sand   — neutral accent / subtle surfaces
+   #0A0D09  Deep Black  — darkest surface / text on lime
+   #FFFFFF  Pure White  — lightest surface
    ============================================================ */
 :root {
-  --brand-volt:   #0014bd;
-  --brand-ash:    #e9e9e9;
-  --brand-void:   #000000;
-  --brand-neon:   #dbff00;
+  --brand-lime:    #AFFE3D;
+  --brand-emerald: #2A8754;
+  --brand-sand:    #C2BDAC;
+  --brand-void:    #0A0D09;
+  --brand-white:   #FFFFFF;
 }
 
 /* ============================================================
@@ -20,62 +22,72 @@
    ============================================================ */
 :root {
   /* ── Backgrounds ── */
-  --bg-page:        #000000;          /* html / body canvas             */
-  --bg-card:        #0d0d0d;          /* Card, PanelCard, dropdowns     */
-  --bg-card-alt:    #111111;          /* slightly lifted card           */
-  --bg-surface:     rgba(233,233,233,0.06);  /* input, row, inner tile  */
-  --bg-surface-2:   rgba(233,233,233,0.03);  /* alternate row stripe    */
-  --bg-surface-hover: rgba(233,233,233,0.09);
-  --bg-overlay:     rgba(0,0,0,0.72); /* modal / drawer backdrop        */
+  --bg-page:        #0A0D09;          /* html / body canvas             */
+  --bg-card:        #111411;          /* Card, PanelCard, dropdowns     */
+  --bg-card-alt:    #181c17;          /* slightly lifted card           */
+  --bg-surface:     rgba(194,189,172,0.07);  /* input, row, inner tile  */
+  --bg-surface-2:   rgba(194,189,172,0.03);  /* alternate row stripe    */
+  --bg-surface-hover: rgba(194,189,172,0.11);
+  --bg-overlay:     rgba(10,13,9,0.78); /* modal / drawer backdrop      */
 
   /* ── Borders ── */
-  --border-default: rgba(233,233,233,0.11);
-  --border-strong:  rgba(233,233,233,0.18);
-  --border-accent:  rgba(0,20,189,0.4);
+  --border-default: rgba(194,189,172,0.12);
+  --border-strong:  rgba(194,189,172,0.20);
+  --border-accent:  rgba(42,135,84,0.45);
 
   /* ── Text hierarchy ── */
-  --text-primary:   #e9e9e9;          /* headings, values, names        */
-  --text-secondary: rgba(233,233,233,0.60); /* sub-labels, metadata     */
-  --text-muted:     rgba(233,233,233,0.38); /* hints, placeholders      */
-  --text-disabled:  rgba(233,233,233,0.22);
-  --text-on-volt:   #ffffff;          /* text sitting on volt-blue fill */
-  --text-on-neon:   #000000;          /* text sitting on neon-beam fill */
+  --text-primary:   #F0EFEB;          /* headings, values, names        */
+  --text-secondary: rgba(240,239,235,0.60); /* sub-labels, metadata     */
+  --text-muted:     rgba(240,239,235,0.38); /* hints, placeholders      */
+  --text-disabled:  rgba(240,239,235,0.22);
+  --text-on-lime:   #0A0D09;          /* text sitting on lime fill — ALWAYS dark */
+  --text-on-emerald:#FFFFFF;          /* text sitting on emerald fill   */
+  /* legacy alias kept for any var(--text-on-volt) refs */
+  --text-on-volt:   #0A0D09;
+  --text-on-neon:   #0A0D09;
 
-  /* ── Accent (Volt Blue) ── */
-  --accent:         #0014bd;
-  --accent-subtle:  rgba(0,20,189,0.18);
-  --accent-border:  rgba(0,20,189,0.40);
-  --accent-hover:   rgba(0,20,189,0.28);
+  /* ── Accent: Neon Lime (primary CTA / active states) ── */
+  --accent:         #AFFE3D;
+  --accent-subtle:  rgba(175,254,61,0.12);
+  --accent-border:  rgba(175,254,61,0.30);
+  --accent-hover:   rgba(175,254,61,0.20);
+  --accent-text:    #0A0D09;          /* text color when accent is background */
 
-  /* ── Neon (narrow accent only) ── */
-  --neon:           #dbff00;
-  --neon-subtle:    rgba(219,255,0,0.12);
-  --neon-border:    rgba(219,255,0,0.28);
-  --neon-text:      rgba(219,255,0,0.80); /* neon as text — only on dark bg */
+  /* ── Secondary: Deep Emerald ── */
+  --secondary:      #2A8754;
+  --secondary-subtle: rgba(42,135,84,0.15);
+  --secondary-border: rgba(42,135,84,0.35);
+  --secondary-hover:  rgba(42,135,84,0.25);
+
+  /* ── Neutral Accent: Warm Sand ── */
+  --neon:           #AFFE3D;          /* alias — keeps legacy var(--neon) working  */
+  --neon-subtle:    rgba(175,254,61,0.10);
+  --neon-border:    rgba(175,254,61,0.25);
+  --neon-text:      #AFFE3D;          /* lime as text — only on dark bg            */
 
   /* ── Status ── */
-  --status-success-bg:   rgba(0,20,189,0.20);
-  --status-success-text: #e9e9e9;
-  --status-warn-bg:      rgba(0,20,189,0.14);
-  --status-warn-text:    rgba(233,233,233,0.80);
-  --status-danger-bg:    rgba(219,255,0,0.08);
-  --status-danger-text:  rgba(219,255,0,0.90);
-  --status-info-bg:      rgba(233,233,233,0.07);
-  --status-info-text:    rgba(233,233,233,0.72);
+  --status-success-bg:   rgba(42,135,84,0.18);
+  --status-success-text: #AFFE3D;
+  --status-warn-bg:      rgba(175,254,61,0.10);
+  --status-warn-text:    rgba(240,239,235,0.85);
+  --status-danger-bg:    rgba(220,60,60,0.12);
+  --status-danger-text:  rgba(255,110,110,0.90);
+  --status-info-bg:      rgba(194,189,172,0.07);
+  --status-info-text:    rgba(240,239,235,0.70);
 
   /* ── Interactive delete / destructive ── */
-  --destructive:         rgba(233,233,233,0.28);
-  --destructive-hover:   rgba(233,233,233,0.80);
+  --destructive:         rgba(240,239,235,0.28);
+  --destructive-hover:   rgba(255,100,100,0.90);
 
   /* ── Progress track ── */
-  --progress-track:      rgba(233,233,233,0.10);
+  --progress-track:      rgba(194,189,172,0.12);
 
   /* ── Shadows ── */
-  --shadow-card:    0 2px 16px rgba(0,0,0,0.50);
-  --shadow-dropdown:0 12px 32px rgba(0,0,0,0.75);
-  --shadow-sm:      0 1px 6px  rgba(0,0,0,0.40);
+  --shadow-card:    0 2px 16px rgba(10,13,9,0.60);
+  --shadow-dropdown:0 12px 32px rgba(10,13,9,0.80);
+  --shadow-sm:      0 1px 6px  rgba(10,13,9,0.45);
 
-  /* ── Misc legacy aliases (keep so old var() refs don't break) ── */
+  /* ── Legacy aliases (keep so old var() refs don't break) ── */
   --color-volt-blue:   var(--accent);
   --color-cloud-ash:   var(--text-primary);
   --color-deep-void:   var(--bg-page);
@@ -86,9 +98,9 @@
   --color-muted:       var(--text-secondary);
   --color-muted-dim:   var(--text-muted);
   --color-light:       var(--bg-surface);
-  --color-beam-fade:   rgba(219,255,0,0.45);
+  --color-beam-fade:   rgba(175,254,61,0.40);
   --color-beam-fade-3: var(--accent-subtle);
-  --color-beam-fade-4: rgba(233,233,233,0.09);
+  --color-beam-fade-4: rgba(194,189,172,0.09);
 
   /* ── Layout ── */
   --sidebar-w:    240px;
@@ -100,52 +112,61 @@
    SEMANTIC DESIGN TOKENS  — LIGHT  [data-theme="light"]
    ============================================================ */
 [data-theme="light"] {
-  --bg-page:        #e8e8e8;
-  --bg-card:        #f5f5f5;
-  --bg-card-alt:    #efefef;
-  --bg-surface:     rgba(0,0,0,0.055);
-  --bg-surface-2:   rgba(0,0,0,0.028);
-  --bg-surface-hover: rgba(0,0,0,0.085);
-  --bg-overlay:     rgba(0,0,0,0.55);
+  --bg-page:        #F5F4F0;          /* warm off-white canvas          */
+  --bg-card:        #FFFFFF;
+  --bg-card-alt:    #F0EFEA;
+  --bg-surface:     rgba(0,0,0,0.045);
+  --bg-surface-2:   rgba(0,0,0,0.022);
+  --bg-surface-hover: rgba(0,0,0,0.075);
+  --bg-overlay:     rgba(10,13,9,0.52);
 
-  --border-default: rgba(0,0,0,0.11);
-  --border-strong:  rgba(0,0,0,0.18);
-  --border-accent:  rgba(0,20,189,0.35);
+  --border-default: rgba(0,0,0,0.10);
+  --border-strong:  rgba(0,0,0,0.16);
+  --border-accent:  rgba(42,135,84,0.35);
 
-  --text-primary:   #0a0a0a;
-  --text-secondary: rgba(0,0,0,0.58);
-  --text-muted:     rgba(0,0,0,0.48);
-  --text-disabled:  rgba(0,0,0,0.30);
-  --text-on-volt:   #ffffff;
-  --text-on-neon:   #000000;
+  --text-primary:   #111411;
+  --text-secondary: rgba(17,20,17,0.58);
+  --text-muted:     rgba(17,20,17,0.44);
+  --text-disabled:  rgba(17,20,17,0.28);
+  --text-on-lime:   #0A0D09;          /* ALWAYS dark on lime — no exceptions */
+  --text-on-emerald:#FFFFFF;
+  --text-on-volt:   #0A0D09;
+  --text-on-neon:   #0A0D09;
 
-  --accent:         #0014bd;
-  --accent-subtle:  rgba(0,20,189,0.10);
-  --accent-border:  rgba(0,20,189,0.30);
-  --accent-hover:   rgba(0,20,189,0.16);
+  /* Lime stays the same in light — it's dark-text only, contrast is fine */
+  --accent:         #96E832;          /* slightly deeper lime — better on white */
+  --accent-subtle:  rgba(150,232,50,0.12);
+  --accent-border:  rgba(150,232,50,0.35);
+  --accent-hover:   rgba(150,232,50,0.20);
+  --accent-text:    #0A0D09;
 
-  --neon:           #bcd600;         /* slightly darker so it's readable on light */
-  --neon-subtle:    rgba(188,214,0,0.14);
-  --neon-border:    rgba(188,214,0,0.35);
-  --neon-text:      #666600;         /* dark olive — legible on white/light surfaces */
+  --secondary:      #2A8754;
+  --secondary-subtle: rgba(42,135,84,0.10);
+  --secondary-border: rgba(42,135,84,0.28);
+  --secondary-hover:  rgba(42,135,84,0.18);
 
-  --status-success-bg:   rgba(0,20,189,0.10);
-  --status-success-text: #0a0a0a;
-  --status-warn-bg:      rgba(0,20,189,0.08);
-  --status-warn-text:    rgba(0,0,0,0.75);
-  --status-danger-bg:    rgba(188,214,0,0.12);
-  --status-danger-text:  #555500;
-  --status-info-bg:      rgba(0,0,0,0.05);
-  --status-info-text:    rgba(0,0,0,0.65);
+  --neon:           #96E832;
+  --neon-subtle:    rgba(150,232,50,0.12);
+  --neon-border:    rgba(150,232,50,0.30);
+  --neon-text:      #2A6020;          /* dark green — legible on light surfaces */
 
-  --destructive:         rgba(0,0,0,0.25);
-  --destructive-hover:   #990000;
+  --status-success-bg:   rgba(42,135,84,0.10);
+  --status-success-text: #1a5c35;
+  --status-warn-bg:      rgba(150,232,50,0.12);
+  --status-warn-text:    rgba(17,20,17,0.80);
+  --status-danger-bg:    rgba(200,50,50,0.08);
+  --status-danger-text:  #991111;
+  --status-info-bg:      rgba(0,0,0,0.045);
+  --status-info-text:    rgba(17,20,17,0.65);
 
-  --progress-track:      rgba(0,0,0,0.10);
+  --destructive:         rgba(0,0,0,0.22);
+  --destructive-hover:   #cc2222;
 
-  --shadow-card:    0 1px 8px  rgba(0,0,0,0.12);
-  --shadow-dropdown:0 8px 24px rgba(0,0,0,0.18);
-  --shadow-sm:      0 1px 4px  rgba(0,0,0,0.10);
+  --progress-track:      rgba(0,0,0,0.09);
+
+  --shadow-card:    0 1px 8px  rgba(0,0,0,0.10);
+  --shadow-dropdown:0 8px 24px rgba(0,0,0,0.15);
+  --shadow-sm:      0 1px 4px  rgba(0,0,0,0.08);
 
   /* legacy aliases */
   --color-volt-blue:   var(--accent);
@@ -158,9 +179,9 @@
   --color-muted:       var(--text-secondary);
   --color-muted-dim:   var(--text-muted);
   --color-light:       var(--bg-surface);
-  --color-beam-fade:   rgba(188,214,0,0.45);
+  --color-beam-fade:   rgba(150,232,50,0.40);
   --color-beam-fade-3: var(--accent-subtle);
-  --color-beam-fade-4: rgba(0,0,0,0.07);
+  --color-beam-fade-4: rgba(0,0,0,0.06);
 }
 
 /* ============================================================
@@ -412,10 +433,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .bg-void   { background-color: var(--bg-page)   !important; }
 .bg-cloud  { background-color: var(--text-primary) !important; }
 .bg-neon   { background-color: var(--neon)       !important; }
+.bg-lime   { background-color: var(--accent)    !important; }
+.bg-emerald{ background-color: var(--secondary) !important; }
+.bg-sand   { background-color: var(--brand-sand)!important; }
 .text-volt { color: var(--accent)    !important; }
 .text-void { color: var(--bg-page)   !important; }
 .text-cloud{ color: var(--text-primary) !important; }
 .text-neon { color: var(--neon-text)  !important; }
+.text-lime { color: var(--neon-text)  !important; }
+.text-emerald { color: var(--secondary) !important; }
+.text-on-lime { color: var(--text-on-lime) !important; }
 
 /* Show/hide helpers */
 .lg-hidden { display: flex; }

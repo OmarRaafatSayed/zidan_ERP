@@ -6,10 +6,11 @@ import type { CSSProperties } from 'react'
  * light and dark themes without any inline hardcoding.
  *
  * Brand palette (defined in :root, never changed):
- *   --brand-volt  #0014bd   Volt Blue
- *   --brand-ash   #e9e9e9   Cloud Ash
- *   --brand-void  #000000   Deep Void
- *   --brand-neon  #dbff00   Neon Beam
+ *   --brand-lime     #AFFE3D   Neon Lime   — primary CTA / active
+ *   --brand-emerald  #2A8754   Deep Emerald— secondary / success
+ *   --brand-sand     #C2BDAC   Warm Sand   — neutral accent
+ *   --brand-void     #0A0D09   Deep Black  — dark surface / text on lime
+ *   --brand-white    #FFFFFF   Pure White  — light surface
  */
 
 /* ── Inputs & Selects ── */
@@ -50,7 +51,7 @@ export const btnPrimary: CSSProperties = {
   justifyContent: 'center',
   gap: '0.4rem',
   backgroundColor: 'var(--accent)',
-  color: 'var(--text-on-volt)',
+  color: 'var(--text-on-lime)',        /* ALWAYS dark on lime — #0A0D09 */
   fontWeight: 700,
   fontSize: '0.875rem',
   letterSpacing: '0.01em',
@@ -84,8 +85,8 @@ export const btnNeon: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: '0.4rem',
-  backgroundColor: 'var(--neon)',
-  color: 'var(--text-on-neon)',
+  backgroundColor: 'var(--secondary)',  /* Deep Emerald CTA variant */
+  color: 'var(--text-on-emerald)',       /* White on emerald          */
   fontWeight: 700,
   fontSize: '0.875rem',
   borderRadius: '10px',

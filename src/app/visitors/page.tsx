@@ -1,6 +1,12 @@
 'use client'
-import { useState, useEffect } from 'react'
-import { Users, PlusCircle, Eye, CheckCircle, UserX, ChevronDown } from 'lucide-react'
+import {
+  useState, useEffect, useRef, useCallback, useId,
+} from 'react'
+import {
+  Users, PlusCircle, Eye, CheckCircle, UserX,
+  ChevronDown, ArrowRightLeft, X, ClipboardList,
+  Search, AlertCircle, Phone,
+} from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import StatCard from '@/components/StatCard'
@@ -11,47 +17,473 @@ import { fmtDate } from '@/lib/export'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
 import { useLocale } from '@/lib/LocaleContext'
 
+/* ════════════════════════════════════════════════════════════════════
+   TYPES
+   ════════════════════════════════════════════════════════════════════ */
 interface Visitor {
-  id: number; name: string; phone: string | null
-  source: string | null; referredBy: string | null
-  notes: string | null; visitDate: string; converted: boolean
+  id: number
+  name: string
+  phone: string | null
+  source: string | null
+  referredBy: string | null
+  referredByPlayerId: number | null
+  notes: string | null
+  visitDate: string
+  converted: boolean
+  branchId: number | null
+  ageGroupKey: string | null
 }
 
-const SOURCES = ['حملة تسويقية','دعوة عضو','تواصل اجتماعي','بحث مباشر','أخرى']
+interface Branch        { id: number; name: string; ageGroups: BranchAgeGroup[] }
+interface BranchAgeGroup{ ageGroupKey: string; label: string; labelEn: string }
+interface TrainingType  { id: number; key: string; label: string }
+interface AgeGroup      { id: number; key: string; label: string; labelEn: string }
+interface PlayerResult  { id: number; name: string; phone: string | null }
 
+/* Visitor add-form state */
+interface AddForm {
+  name: string
+  phone: string
+  source: string
+  referredBy: string
+  referredByPlayerId: string
+  notes: string
+  visitDate: string
+  branchId: string
+  ageGroupKey: string
+}
+
+/* Conversion modal form state */
+interface ConvertForm {
+  name: string; phone: string
+  branchId: string; ageGroupKey: string; trainingType: string
+  amount: string; duration: string; notes: string
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   CONSTANTS
+   ════════════════════════════════════════════════════════════════════ */
+/** Source options — keyed so the API stores stable English slugs */
+const SOURCE_OPTIONS = [
+  { value: 'walk_in',  label: 'زيارة مباشرة',      labelEn: 'Direct Walk-in'   },
+  { value: 'social',   label: 'إعلانات / سوشيال',  labelEn: 'Social Media'     },
+  { value: 'referral', label: 'ترشيح من عضو',       labelEn: 'Member Referral'  },
+  { value: 'call',     label: 'اتصال هاتفي',        labelEn: 'Phone Call'       },
+  { value: 'other',    label: 'أخرى',               labelEn: 'Other'            },
+]
+
+const DURATION_OPTIONS = [
+  { value: '30',  label: 'شهر (30 يوم)'    },
+  { value: '90',  label: '3 شهور (90 يوم)' },
+  { value: '180', label: '6 شهور (180 يوم)'},
+  { value: '365', label: 'سنة (365 يوم)'   },
+]
+
+/** Returns today as YYYY-MM-DD local string (safe on SSR too) */
+function todayISO(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+}
+
+function computeEndDate(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return d.toLocaleDateString('ar-EG')
+}
+
+/** Egyptian mobile: starts with 010/011/012/015, 11 digits total */
+const EG_PHONE_RE = /^01[0125]\d{8}$/
+function isValidEgPhone(v: string) { return v === '' || EG_PHONE_RE.test(v.replace(/\s/g, '')) }
+
+function sourceLabelAr(key: string | null): string {
+  return SOURCE_OPTIONS.find(s => s.value === key)?.label ?? key ?? '—'
+}
+
+const EMPTY_ADD_FORM: AddForm = {
+  name: '', phone: '', source: '', referredBy: '',
+  referredByPlayerId: '', notes: '', visitDate: '',
+  branchId: '', ageGroupKey: '',
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   REFERRAL PLAYER SEARCH  (inline autocomplete)
+   ════════════════════════════════════════════════════════════════════ */
+interface ReferralSearchProps {
+  value: string
+  onChange: (text: string, playerId: string) => void
+  onClear: () => void
+  confirmed: boolean
+}
+function ReferralSearch({ value, onChange, onClear, confirmed }: ReferralSearchProps) {
+  const [results,   setResults]   = useState<PlayerResult[]>([])
+  const [open,      setOpen]      = useState(false)
+  const [status,    setStatus]    = useState<'idle'|'loading'|'found'|'empty'>('idle')
+  const [activeIdx, setActiveIdx] = useState(-1)
+  const [dropStyle, setDropStyle] = useState<React.CSSProperties>({})
+
+  const wrapRef     = useRef<HTMLDivElement>(null)
+  const inputRef    = useRef<HTMLInputElement>(null)
+  const debounceRef = useRef<ReturnType<typeof setTimeout>|null>(null)
+  const listboxId   = useId()
+
+  const position = useCallback(() => {
+    if (!wrapRef.current) return
+    const r = wrapRef.current.getBoundingClientRect()
+    const below = window.innerHeight - r.bottom
+    const above = r.top
+    const goDown = below >= 180 || below >= above
+    setDropStyle({
+      position: 'fixed', left: r.left, width: r.width, zIndex: 9999,
+      ...(goDown
+        ? { top: r.bottom + 4, maxHeight: Math.min(below - 16, 280) }
+        : { bottom: window.innerHeight - r.top + 4, maxHeight: Math.min(above - 16, 280) }),
+    })
+  }, [])
+
+  useEffect(() => {
+    if (confirmed || value.length < 2) {
+      setResults([]); setStatus('idle'); setOpen(false); return
+    }
+    setStatus('loading')
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const url = new URL('/api/players', window.location.origin)
+        url.searchParams.set('q', value.trim())
+        const data = await fetch(url.toString()).then(r => r.json()) as PlayerResult[]
+        setResults(Array.isArray(data) ? data : [])
+        setStatus(Array.isArray(data) && data.length > 0 ? 'found' : 'empty')
+        setOpen(true); setActiveIdx(-1); position()
+      } catch { setStatus('idle') }
+    }, 260)
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
+  }, [value, confirmed, position])
+
+  useEffect(() => {
+    if (!open) return
+    const up = () => position()
+    window.addEventListener('scroll', up, { passive: true, capture: true })
+    window.addEventListener('resize', up, { passive: true })
+    return () => { window.removeEventListener('scroll', up, { capture: true }); window.removeEventListener('resize', up) }
+  }, [open, position])
+
+  useEffect(() => {
+    if (!open) return
+    const h = (e: MouseEvent) => { if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('mousedown', h)
+    return () => document.removeEventListener('mousedown', h)
+  }, [open])
+
+  function pick(p: PlayerResult) {
+    onChange(p.name + (p.phone ? '  ·  ' + p.phone : ''), String(p.id))
+    setOpen(false); setActiveIdx(-1)
+  }
+
+  function handleKey(e: React.KeyboardEvent) {
+    if (!open) return
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx(i => Math.min(i+1, results.length-1)) }
+    else if (e.key === 'ArrowUp')   { e.preventDefault(); setActiveIdx(i => Math.max(i-1, 0)) }
+    else if (e.key === 'Enter')     { e.preventDefault(); if (activeIdx >= 0 && results[activeIdx]) pick(results[activeIdx]) }
+    else if (e.key === 'Escape')    { setOpen(false) }
+  }
+
+  const showClear = value.length > 0 && !confirmed
+
+  return (
+    <div ref={wrapRef} style={{ position: 'relative' }}>
+      <div style={{ position: 'relative' }}>
+        <Search size={14} strokeWidth={2} style={{
+          position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)',
+          color: status === 'loading' ? 'var(--accent)' : confirmed ? 'var(--secondary)' : 'var(--text-muted)',
+          pointerEvents: 'none',
+        }} />
+        <input
+          ref={inputRef}
+          type="text" value={value}
+          onChange={e => { if (confirmed) onClear(); else onChange(e.target.value, '') }}
+          onKeyDown={handleKey}
+          onFocus={() => { if (results.length > 0 && !confirmed) { position(); setOpen(true) } }}
+          placeholder="ابحث بالاسم أو الموبايل..."
+          autoComplete="off" dir="rtl"
+          aria-autocomplete="list"
+          aria-controls={open ? listboxId : undefined}
+          style={{
+            ...inputStyle, minHeight: '44px',
+            paddingRight: '2.25rem',
+            paddingLeft: showClear ? '2.25rem' : '0.875rem',
+            borderColor: confirmed ? 'var(--secondary-border)' : undefined,
+          }}
+        />
+        {showClear && (
+          <button type="button" onClick={() => { onClear(); setTimeout(() => inputRef.current?.focus(), 40) }}
+            style={{
+              position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)',
+              background: 'none', border: 'none', cursor: 'pointer',
+              color: 'var(--text-muted)', padding: '4px', borderRadius: '6px',
+              display: 'flex', alignItems: 'center',
+            }}>
+            <X size={12} strokeWidth={2.5} />
+          </button>
+        )}
+      </div>
+
+      {open && !confirmed && (
+        <ul id={listboxId} role="listbox"
+          style={{
+            ...dropStyle, margin: 0, padding: '0.375rem',
+            backgroundColor: 'var(--bg-card)',
+            border: '1.5px solid var(--border-accent)',
+            borderRadius: '14px', boxShadow: 'var(--shadow-dropdown)',
+            overflowY: 'auto', listStyle: 'none',
+          }}
+        >
+          {status === 'empty' ? (
+            <li style={{ padding: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <AlertCircle size={14} color="var(--text-muted)" />
+              <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>لا يوجد عضو بهذا الاسم</span>
+            </li>
+          ) : results.map((p, i) => (
+            <li key={p.id} role="option" aria-selected={i === activeIdx}
+              onClick={() => pick(p)} onMouseEnter={() => setActiveIdx(i)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '0.625rem',
+                padding: '0.55rem 0.75rem', borderRadius: '10px', cursor: 'pointer',
+                backgroundColor: i === activeIdx ? 'var(--accent-hover)' : 'transparent',
+                minHeight: '44px',
+              }}>
+              <div style={{
+                width: '28px', height: '28px', borderRadius: '8px', flexShrink: 0,
+                backgroundColor: i === activeIdx ? 'var(--accent)' : 'var(--accent-subtle)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: '0.75rem', fontWeight: 900,
+                color: i === activeIdx ? 'var(--text-on-lime)' : 'var(--accent)',
+              }}>
+                {p.name.charAt(0)}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {p.name}
+                </p>
+                {p.phone && (
+                  <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', direction: 'ltr', textAlign: 'right', marginTop: '1px' }}>
+                    {p.phone}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   PHONE INPUT with Egyptian validation indicator
+   ════════════════════════════════════════════════════════════════════ */
+interface PhoneInputProps {
+  value: string
+  onChange: (v: string) => void
+  required?: boolean
+}
+function PhoneInput({ value, onChange, required = false }: PhoneInputProps) {
+  const invalid = value.length > 0 && !isValidEgPhone(value)
+  return (
+    <div style={{ position: 'relative' }}>
+      <Phone size={13} strokeWidth={2} style={{
+        position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)',
+        color: invalid ? 'var(--status-danger-text)' : 'var(--text-muted)',
+        pointerEvents: 'none',
+      }} />
+      <input
+        required={required}
+        type="tel"
+        value={value}
+        onChange={e => onChange(e.target.value.replace(/[^\d]/g, '').slice(0, 11))}
+        placeholder="01xxxxxxxxx"
+        inputMode="tel"
+        dir="ltr"
+        maxLength={11}
+        style={{
+          ...inputStyle, minHeight: '44px',
+          paddingRight: '2.25rem',
+          borderColor: invalid ? 'var(--status-danger-text)' : undefined,
+        }}
+      />
+      {invalid && (
+        <p style={{ fontSize: '0.7rem', color: 'var(--status-danger-text)', marginTop: '0.25rem' }}>
+          رقم غير صحيح — يجب أن يبدأ بـ 010/011/012/015 (11 رقم)
+        </p>
+      )}
+    </div>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   MAIN PAGE
+   ════════════════════════════════════════════════════════════════════ */
 export default function VisitorsPage() {
   const { t, dir } = useLocale()
-  // Lazy initialisers — evaluated client-side only, not during SSR render.
+
   const [month, setMonth] = useState(1)
   const [year,  setYear]  = useState(2025)
   const [ready, setReady] = useState(false)
-  const [data,  setData]  = useState<{ visitors: Visitor[]; total: number; converted: number; conversionRate: string } | null>(null)
-  const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ name:'', phone:'', source:'', referredBy:'', notes:'', visitDate:'' })
-  const [loading, setLoading] = useState(false)
 
+  const [data, setData] = useState<{
+    visitors: Visitor[]; total: number; converted: number; conversionRate: string
+  } | null>(null)
+
+  /* ── Add-visitor form ── */
+  const [showForm,  setShowForm]  = useState(false)
+  const [form,      setForm]      = useState<AddForm>(EMPTY_ADD_FORM)
+  const [loading,   setLoading]   = useState(false)
+  const [phoneErr,  setPhoneErr]  = useState(false)
+
+  /* Referral player search text (shown in input) + confirmed flag */
+  const [refSearch,    setRefSearch]    = useState('')
+  const [refConfirmed, setRefConfirmed] = useState(false)
+
+  /* ── Domain data ── */
+  const [branches,      setBranches]      = useState<Branch[]>([])
+  const [ageGroups,     setAgeGroups]     = useState<AgeGroup[]>([])
+  const [trainingTypes, setTrainingTypes] = useState<TrainingType[]>([])
+
+  /* ── Convert modal ── */
+  const [convertTarget,  setConvertTarget]  = useState<Visitor | null>(null)
+  const [convertLoading, setConvertLoading] = useState(false)
+  const [convertError,   setConvertError]   = useState<string | null>(null)
+  const [convertSuccess, setConvertSuccess] = useState(false)
+  const [cvForm, setCvForm] = useState<ConvertForm>({
+    name: '', phone: '', branchId: '', ageGroupKey: '',
+    trainingType: '', amount: '', duration: '30', notes: '',
+  })
+
+  const addFormBranchAgeGroups =
+    branches.find(b => String(b.id) === form.branchId)?.ageGroups ?? []
+
+  const convertBranchAgeGroups =
+    branches.find(b => String(b.id) === cvForm.branchId)?.ageGroups ?? []
+
+  /* ── Bootstrap ── */
   useEffect(() => {
     const d = new Date()
     setMonth(d.getMonth() + 1)
     setYear(d.getFullYear())
+    setForm(f => ({ ...f, visitDate: todayISO() }))
     setReady(true)
   }, [])
-  useEffect(() => { if (ready) load() }, [ready, month, year])
-  function load() {
-    fetch(`/api/visitors?month=${month}&year=${year}`).then(r => r.json()).then(setData)
-  }
-  async function submit(e: React.FormEvent) {
-    e.preventDefault(); setLoading(true)
-    await fetch('/api/visitors', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    })
-    setLoading(false); setShowForm(false)
-    setForm({ name:'', phone:'', source:'', referredBy:'', notes:'', visitDate:'' })
-    load()
+  useEffect(() => { if (ready) load(month, year) }, [ready, month, year])
+
+  useEffect(() => {
+    fetch('/api/branches').then(r => r.ok ? r.json() : []).then(setBranches).catch(() => {})
+    fetch('/api/age-groups').then(r => r.ok ? r.json() : [])
+      .then((d: AgeGroup[]) => setAgeGroups(Array.isArray(d) ? d : []))
+      .catch(() => {})
+    fetch('/api/training-types').then(r => r.ok ? r.json() : [])
+      .then((d: TrainingType[]) => setTrainingTypes(Array.isArray(d) ? d : []))
+      .catch(() => {})
+  }, [])
+
+  // Keep a ref that always holds the latest month/year so closures never go stale
+  const monthRef = useRef(month)
+  const yearRef  = useRef(year)
+  useEffect(() => { monthRef.current = month }, [month])
+  useEffect(() => { yearRef.current  = year  }, [year])
+
+  function load(m = monthRef.current, y = yearRef.current) {
+    fetch(`/api/visitors?month=${m}&year=${y}`).then(r => r.json()).then(setData)
   }
 
+  /* ── Add visitor submit ── */
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!isValidEgPhone(form.phone)) { setPhoneErr(true); return }
+    setPhoneErr(false)
+    setLoading(true)
+    const res = await fetch('/api/visitors', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...form,
+        referredByPlayerId: form.referredByPlayerId || null,
+        branchId:           form.branchId   || null,
+        ageGroupKey:        form.ageGroupKey || null,
+      }),
+    })
+    setLoading(false)
+    if (!res.ok) {
+      // Keep the form open so the user doesn't lose their data
+      return
+    }
+    setShowForm(false)
+    setForm({ ...EMPTY_ADD_FORM, visitDate: todayISO() })
+    setRefSearch(''); setRefConfirmed(false)
+    // Pass current month/year explicitly — bypasses any stale closure
+    load(monthRef.current, yearRef.current)
+  }
+
+  function resetAddForm() {
+    setForm({ ...EMPTY_ADD_FORM, visitDate: todayISO() })
+    setRefSearch(''); setRefConfirmed(false); setPhoneErr(false)
+  }
+
+  /* ── Open convert modal ── */
+  function openConvert(v: Visitor) {
+    setConvertTarget(v)
+    setConvertError(null)
+    setConvertSuccess(false)
+    setCvForm({
+      name:         v.name,
+      phone:        v.phone ?? '',
+      /* Pre-seed branch from visitor intake if available */
+      branchId:     v.branchId   ? String(v.branchId)   : '',
+      ageGroupKey:  v.ageGroupKey ?? '',
+      trainingType: '',
+      amount:       '',
+      duration:     '30',
+      notes:        v.notes ?? '',
+    })
+  }
+
+  function closeConvert() {
+    setConvertTarget(null); setConvertError(null); setConvertSuccess(false)
+  }
+
+  async function submitConvert(e: React.FormEvent) {
+    e.preventDefault()
+    if (!convertTarget) return
+    setConvertLoading(true); setConvertError(null)
+    try {
+      const res = await fetch('/api/visitors/convert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          visitorId:    convertTarget.id,
+          name:         cvForm.name,
+          phone:        cvForm.phone || null,
+          branchId:     cvForm.branchId,
+          ageGroupKey:  cvForm.ageGroupKey  || null,
+          trainingType: cvForm.trainingType || null,
+          amount:       cvForm.amount,
+          duration:     cvForm.duration,
+          notes:        cvForm.notes || null,
+        }),
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err?.error ?? `HTTP ${res.status}`)
+      }
+      setConvertSuccess(true)
+      load(monthRef.current, yearRef.current)
+      setTimeout(closeConvert, 1800)
+    } catch (err: unknown) {
+      setConvertError(err instanceof Error ? err.message : 'حدث خطأ غير متوقع')
+    } finally {
+      setConvertLoading(false)
+    }
+  }
+
+  /* ── Add button (header) ── */
   const AddBtn = (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
       {data && data.total > 0 && (
@@ -60,12 +492,14 @@ export default function VisitorsPage() {
           onCSV={() => ({
             sheets: [{
               name: 'الزوار',
-              headers: ['الاسم', 'الموبايل', 'المصدر', 'المُحيل', 'تاريخ الزيارة', 'الحالة'],
+              headers: ['الاسم','الموبايل','المصدر','المُحيل','الفرع','الفئة','تاريخ الزيارة','الحالة'],
               rows: (data?.visitors ?? []).map(v => [
                 v.name,
                 v.phone ?? '',
-                v.source ?? '',
+                sourceLabelAr(v.source),
                 v.referredBy ?? '',
+                branches.find(b => b.id === v.branchId)?.name ?? '',
+                v.ageGroupKey ?? '',
                 fmtDate(v.visitDate),
                 v.converted ? 'تحوّل لمشترك' : 'زيارة فقط',
               ]),
@@ -76,10 +510,9 @@ export default function VisitorsPage() {
             const visitors = data?.visitors ?? []
             const rows = visitors.map((v, i) => `
               <tr>
-                <td>${i + 1}</td>
-                <td>${v.name}</td>
+                <td>${i+1}</td><td>${v.name}</td>
                 <td dir="ltr" style="text-align:right">${v.phone ?? '—'}</td>
-                <td>${v.source ?? '—'}</td>
+                <td>${sourceLabelAr(v.source)}</td>
                 <td>${v.referredBy ?? '—'}</td>
                 <td dir="ltr" style="text-align:right">${fmtDate(v.visitDate)}</td>
                 <td>${v.converted ? 'مشترك' : 'زيارة'}</td>
@@ -104,7 +537,7 @@ export default function VisitorsPage() {
         />
       )}
       <button
-        onClick={() => setShowForm(!showForm)}
+        onClick={() => { setShowForm(v => !v); if (showForm) resetAddForm() }}
         style={{ ...btnPrimary, padding: '0.5rem 1rem', minHeight: '44px' }}
       >
         <PlusCircle size={15} strokeWidth={2.5} />
@@ -113,6 +546,9 @@ export default function VisitorsPage() {
     </div>
   )
 
+  /* ═══════════════════════════════════════════════════════════════════
+     RENDER
+     ═══════════════════════════════════════════════════════════════════ */
   return (
     <div className="animate-fade-in" dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
@@ -132,71 +568,164 @@ export default function VisitorsPage() {
         </div>
       )}
 
-      {/* Add form */}
+      {/* ══ ADD VISITOR FORM ══════════════════════════════════════════ */}
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>تسجيل زيارة جديدة</CardTitle>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+              <CardTitle>تسجيل زيارة جديدة</CardTitle>
+              <button type="button" onClick={() => { setShowForm(false); resetAddForm() }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '4px', display: 'flex', borderRadius: '6px' }}>
+                <X size={16} strokeWidth={2} />
+              </button>
+            </div>
           </CardHeader>
           <CardContent>
-            <form onSubmit={submit} className="form-grid">
-              <Field label="الاسم *">
-                <input
-                  required value={form.name}
-                  onChange={e => setForm({ ...form, name: e.target.value })}
-                  style={{ ...inputStyle, minHeight: '44px' }}
-                  placeholder="اسم الزائر"
-                />
-              </Field>
-              <Field label="رقم الموبايل">
-                <input
-                  value={form.phone}
-                  onChange={e => setForm({ ...form, phone: e.target.value })}
-                  style={{ ...inputStyle, minHeight: '44px' }}
-                  placeholder="01xxxxxxxxx"
-                  inputMode="tel"
-                  /* phone input stays LTR so digits don't reverse */
-                  dir="ltr"
-                />
-              </Field>
-              <Field label="المصدر">
-                <div style={{ position: 'relative' }}>
-                  <select
-                    value={form.source}
-                    onChange={e => setForm({ ...form, source: e.target.value })}
-                    style={{ ...inputStyle, minHeight: '44px', paddingLeft: '2rem' }}
-                  >
-                    <option value="">اختر المصدر...</option>
-                    {SOURCES.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                  <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-                </div>
-              </Field>
-              <Field label="مُحيل بواسطة">
-                <input
-                  value={form.referredBy}
-                  onChange={e => setForm({ ...form, referredBy: e.target.value })}
-                  style={{ ...inputStyle, minHeight: '44px' }}
-                  placeholder="اسم العضو الداعي"
-                />
-              </Field>
-              <Field label="تاريخ الزيارة">
-                <input
-                  type="date"
-                  value={form.visitDate}
-                  onChange={e => setForm({ ...form, visitDate: e.target.value })}
-                  style={{ ...inputStyle, minHeight: '44px' }}
-                />
-              </Field>
-              <Field label="ملاحظات">
-                <input
-                  value={form.notes}
-                  onChange={e => setForm({ ...form, notes: e.target.value })}
-                  style={{ ...inputStyle, minHeight: '44px' }}
-                  placeholder="ملاحظات..."
-                />
-              </Field>
-              <div style={{ gridColumn: '1/-1', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="form-grid">
+
+                {/* Name */}
+                <Field label="الاسم الكامل *">
+                  <input
+                    required value={form.name}
+                    onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                    style={{ ...inputStyle, minHeight: '44px' }}
+                    placeholder="اسم الزائر"
+                  />
+                </Field>
+
+                {/* Phone with Egyptian validation */}
+                <Field label="رقم الموبايل">
+                  <PhoneInput
+                    value={form.phone}
+                    onChange={v => { setForm(f => ({ ...f, phone: v })); setPhoneErr(false) }}
+                  />
+                  {phoneErr && (
+                    <p style={{ fontSize: '0.7rem', color: 'var(--status-danger-text)', marginTop: '0.2rem' }}>
+                      رقم الموبايل غير صحيح
+                    </p>
+                  )}
+                </Field>
+
+                {/* Branch — required, fed from /api/branches */}
+                <Field label="الفرع *">
+                  <div style={{ position: 'relative' }}>
+                    <select
+                      required value={form.branchId}
+                      onChange={e => setForm(f => ({ ...f, branchId: e.target.value, ageGroupKey: '' }))}
+                      style={{ ...inputStyle, minHeight: '44px', paddingLeft: '2rem' }}
+                    >
+                      <option value="">اختر الفرع...</option>
+                      {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                    </select>
+                    <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                  </div>
+                </Field>
+
+                {/* Age Group — optional, cascade from branch first; fallback to all age groups */}
+                <Field label="الفئة العمرية المهتم بها">
+                  <div style={{ position: 'relative' }}>
+                    <select
+                      value={form.ageGroupKey}
+                      onChange={e => setForm(f => ({ ...f, ageGroupKey: e.target.value }))}
+                      style={{ ...inputStyle, minHeight: '44px', paddingLeft: '2rem' }}
+                    >
+                      <option value="">اختر الفئة...</option>
+                      {/* If branch chosen, show branch-specific groups; else all */}
+                      {(addFormBranchAgeGroups.length > 0
+                        ? addFormBranchAgeGroups
+                        : ageGroups.map(ag => ({ ageGroupKey: ag.key, label: ag.label, labelEn: ag.labelEn }))
+                      ).map(ag => (
+                        <option key={ag.ageGroupKey} value={ag.ageGroupKey}>
+                          {ag.label}{ag.labelEn ? ` (${ag.labelEn})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                  </div>
+                </Field>
+
+                {/* Source — structured enum */}
+                <Field label="مصدر الزيارة">
+                  <div style={{ position: 'relative' }}>
+                    <select
+                      value={form.source}
+                      onChange={e => {
+                        const src = e.target.value
+                        setForm(f => ({ ...f, source: src, referredBy: '', referredByPlayerId: '' }))
+                        setRefSearch(''); setRefConfirmed(false)
+                      }}
+                      style={{ ...inputStyle, minHeight: '44px', paddingLeft: '2rem' }}
+                    >
+                      <option value="">اختر المصدر...</option>
+                      {SOURCE_OPTIONS.map(s => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                  </div>
+                </Field>
+
+                {/* Referral — conditional on source === 'referral' */}
+                {form.source === 'referral' ? (
+                  <Field label="بحث عن العضو المُحيل">
+                    <ReferralSearch
+                      value={refSearch}
+                      confirmed={refConfirmed}
+                      onChange={(text, pid) => {
+                        setRefSearch(text)
+                        if (pid) {
+                          setRefConfirmed(true)
+                          setForm(f => ({ ...f, referredByPlayerId: pid, referredBy: text.split('  ·  ')[0] }))
+                        }
+                      }}
+                      onClear={() => {
+                        setRefSearch(''); setRefConfirmed(false)
+                        setForm(f => ({ ...f, referredByPlayerId: '', referredBy: '' }))
+                      }}
+                    />
+                    {refConfirmed && (
+                      <p style={{ fontSize: '0.7rem', color: 'var(--secondary)', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <CheckCircle size={11} strokeWidth={2.5} /> تم تحديد العضو المُحيل
+                      </p>
+                    )}
+                  </Field>
+                ) : (
+                  /* Free-text referral for non-member sources */
+                  form.source && form.source !== 'walk_in' && form.source !== 'call' ? (
+                    <Field label="مُحيل بواسطة (اختياري)">
+                      <input
+                        value={form.referredBy}
+                        onChange={e => setForm(f => ({ ...f, referredBy: e.target.value }))}
+                        style={{ ...inputStyle, minHeight: '44px' }}
+                        placeholder="اسم الشخص أو الحساب..."
+                      />
+                    </Field>
+                  ) : <div /> /* empty grid cell to keep 2-col alignment */
+                )}
+
+                {/* Visit Date — defaults to today */}
+                <Field label="تاريخ الزيارة">
+                  <input
+                    type="date" value={form.visitDate}
+                    onChange={e => setForm(f => ({ ...f, visitDate: e.target.value }))}
+                    style={{ ...inputStyle, minHeight: '44px' }}
+                  />
+                </Field>
+
+                {/* Notes */}
+                <Field label="ملاحظات">
+                  <input
+                    value={form.notes}
+                    onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+                    style={{ ...inputStyle, minHeight: '44px' }}
+                    placeholder="ملاحظات..."
+                  />
+                </Field>
+
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button
                   type="submit" disabled={loading}
                   style={{ ...btnPrimary, minHeight: '44px', flex: '1 1 140px', opacity: loading ? 0.6 : 1 }}
@@ -204,7 +733,7 @@ export default function VisitorsPage() {
                   {loading ? 'جاري الحفظ...' : 'حفظ الزائر'}
                 </button>
                 <button
-                  type="button" onClick={() => setShowForm(false)}
+                  type="button" onClick={() => { setShowForm(false); resetAddForm() }}
                   style={{ ...btnSecondary, minHeight: '44px', flex: '0 0 auto' }}
                 >
                   إلغاء
@@ -215,19 +744,16 @@ export default function VisitorsPage() {
         </Card>
       )}
 
-      {/* Visitors list card */}
+      {/* ══ VISITORS LIST ════════════════════════════════════════════ */}
       <Card>
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-              <Users size={17} strokeWidth={2} style={{ color: 'var(--color-volt-blue)', flexShrink: 0 }} />
+              <Users size={17} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
               <CardTitle>قائمة الزوار</CardTitle>
             </div>
             {data && data.total > 0 && (
-              <span style={{
-                fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)',
-                fontVariantNumeric: 'tabular-nums', flexShrink: 0,
-              }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
                 {data.total} زيارة
               </span>
             )}
@@ -235,17 +761,8 @@ export default function VisitorsPage() {
         </CardHeader>
         <CardContent>
           {!data || data.visitors.length === 0 ? (
-            /* ── Upgraded empty state ── */
-            <div style={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center',
-              padding: '2.5rem 1rem', gap: '0.625rem', textAlign: 'center',
-            }}>
-              <div style={{
-                width: '52px', height: '52px', borderRadius: '16px',
-                backgroundColor: 'var(--bg-surface)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                marginBottom: '0.25rem',
-              }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2.5rem 1rem', gap: '0.625rem', textAlign: 'center' }}>
+              <div style={{ width: '52px', height: '52px', borderRadius: '16px', backgroundColor: 'var(--bg-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.25rem' }}>
                 <UserX size={24} strokeWidth={1.5} color="var(--text-disabled)" />
               </div>
               <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
@@ -257,29 +774,27 @@ export default function VisitorsPage() {
             </div>
           ) : (
             <>
-              {/* ── Mobile card list (< 640px) ── */}
+              {/* Mobile */}
               <div className="mobile-card-list">
                 {data.visitors.map(v => (
-                  <VisitorMobileCard key={v.id} visitor={v} />
+                  <VisitorMobileCard key={v.id} visitor={v} onConvert={openConvert} branches={branches} />
                 ))}
               </div>
 
-              {/* ── Desktop / tablet table (≥ 640px) ── */}
+              {/* Desktop */}
               <div className="table-desktop table-scroll">
-                <table style={{ width: '100%', minWidth: '520px', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+                <table style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
                   <thead>
                     <tr>
-                      {['الاسم','الموبايل','المصدر','المُحيل','التاريخ','الحالة'].map(h => (
-                        <th key={h} style={{
+                      {['الاسم','الموبايل','المصدر','الفرع','التاريخ','الحالة',''].map((h, i) => (
+                        <th key={i} style={{
                           padding: '0 0.5rem 0.75rem 0',
                           fontWeight: 700, fontSize: '0.7rem',
-                          letterSpacing: '0.05em', textTransform: 'uppercase',
-                          color: 'var(--text-muted)', textAlign: 'right',
+                          letterSpacing: '0.05em', textTransform: 'uppercase' as const,
+                          color: 'var(--text-muted)', textAlign: 'right' as const,
                           borderBottom: '1.5px solid var(--border-default)',
-                          whiteSpace: 'nowrap',
-                        }}>
-                          {h}
-                        </th>
+                          whiteSpace: 'nowrap' as const,
+                        }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -295,19 +810,27 @@ export default function VisitorsPage() {
                         <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', direction: 'ltr', textAlign: 'right' }}>
                           {v.phone || '—'}
                         </td>
-                        <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {v.source || '—'}
+                        <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {sourceLabelAr(v.source)}
+                          {v.referredBy && (
+                            <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                              ↳ {v.referredBy}
+                            </span>
+                          )}
                         </td>
-                        <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {v.referredBy || '—'}
+                        <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                          {branches.find(b => b.id === v.branchId)?.name ?? '—'}
                         </td>
                         <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', direction: 'ltr', textAlign: 'right' }}>
                           {new Date(v.visitDate).toLocaleDateString('ar-EG')}
                         </td>
-                        <td style={{ padding: '0.75rem 0' }}>
+                        <td style={{ padding: '0.75rem 0.5rem' }}>
                           <Badge variant={v.converted ? 'neon' : 'warning'}>
                             {v.converted ? 'مشترك' : 'زيارة فقط'}
                           </Badge>
+                        </td>
+                        <td style={{ padding: '0.75rem 0', textAlign: 'left', whiteSpace: 'nowrap' }}>
+                          {!v.converted && <ConvertButton onClick={() => openConvert(v)} />}
                         </td>
                       </tr>
                     ))}
@@ -318,12 +841,282 @@ export default function VisitorsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* ══ CONVERT MODAL ═══════════════════════════════════════════ */}
+      {convertTarget && (
+        <ConvertModal
+          visitor={convertTarget}
+          form={cvForm} setForm={setCvForm}
+          branches={branches}
+          trainingTypes={trainingTypes}
+          selectedBranchAgeGroups={convertBranchAgeGroups}
+          loading={convertLoading}
+          error={convertError}
+          success={convertSuccess}
+          onSubmit={submitConvert}
+          onClose={closeConvert}
+        />
+      )}
     </div>
   )
 }
 
-/* ── Mobile visitor card ── */
-function VisitorMobileCard({ visitor: v }: { visitor: Visitor }) {
+/* ════════════════════════════════════════════════════════════════════
+   CONVERT BUTTON
+   ════════════════════════════════════════════════════════════════════ */
+function ConvertButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button" onClick={onClick} title="تحويل إلى مشترك"
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
+        backgroundColor: 'var(--accent)', color: 'var(--text-on-lime)',
+        fontSize: '0.72rem', fontWeight: 700,
+        padding: '0.3rem 0.65rem', borderRadius: '8px', border: 'none',
+        cursor: 'pointer', whiteSpace: 'nowrap', minHeight: '32px',
+        transition: 'opacity 0.15s',
+      }}
+      onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.opacity = '0.82')}
+      onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.opacity = '1')}
+    >
+      <ArrowRightLeft size={11} strokeWidth={2.5} />
+      تحويل
+    </button>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   CONVERT MODAL
+   ════════════════════════════════════════════════════════════════════ */
+interface ConvertModalProps {
+  visitor: Visitor
+  form: ConvertForm
+  setForm: React.Dispatch<React.SetStateAction<ConvertForm>>
+  branches: Branch[]
+  trainingTypes: TrainingType[]
+  selectedBranchAgeGroups: BranchAgeGroup[]
+  loading: boolean; error: string | null; success: boolean
+  onSubmit: (e: React.FormEvent) => void
+  onClose: () => void
+}
+
+function ConvertModal({
+  visitor, form, setForm,
+  branches, trainingTypes, selectedBranchAgeGroups,
+  loading, error, success, onSubmit, onClose,
+}: ConvertModalProps) {
+
+  const endPreview = computeEndDate(parseInt(form.duration || '30'))
+
+  function handleBackdrop(e: React.MouseEvent<HTMLDivElement>) {
+    if ((e.target as HTMLDivElement).dataset.backdrop === 'true') onClose()
+  }
+
+  return (
+    <div data-backdrop="true" onClick={handleBackdrop} style={{
+      position: 'fixed', inset: 0, zIndex: 50,
+      backgroundColor: 'var(--bg-overlay)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: '1rem', animation: 'fadeIn 0.18s ease',
+    }}>
+      <div style={{
+        backgroundColor: 'var(--bg-card)',
+        border: '1.5px solid var(--border-default)',
+        borderRadius: '18px',
+        width: '100%', maxWidth: '560px',
+        maxHeight: '90dvh', overflowY: 'auto',
+        boxShadow: 'var(--shadow-dropdown)',
+        display: 'flex', flexDirection: 'column',
+      }}>
+        {/* Header */}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '1.125rem 1.375rem 1rem',
+          borderBottom: '1px solid var(--border-default)', flexShrink: 0,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <div style={{
+              width: '34px', height: '34px', borderRadius: '10px', flexShrink: 0,
+              backgroundColor: 'var(--accent)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <ArrowRightLeft size={16} strokeWidth={2.5} style={{ color: 'var(--text-on-lime)' }} />
+            </div>
+            <div>
+              <h2 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+                تحويل إلى مشترك
+              </h2>
+              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0 }}>{visitor.name}</p>
+            </div>
+          </div>
+          <button type="button" onClick={onClose} style={{
+            background: 'none', border: 'none', cursor: 'pointer',
+            color: 'var(--text-muted)', padding: '6px', borderRadius: '8px',
+            display: 'flex', alignItems: 'center', minWidth: '32px', minHeight: '32px',
+          }}>
+            <X size={18} strokeWidth={2} />
+          </button>
+        </div>
+
+        {/* Success */}
+        {success ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2.5rem 1.5rem', gap: '0.75rem', textAlign: 'center' }}>
+            <div style={{ width: '56px', height: '56px', borderRadius: '18px', backgroundColor: 'var(--status-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <CheckCircle size={28} strokeWidth={2} style={{ color: 'var(--accent)' }} />
+            </div>
+            <p style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>تم التحويل بنجاح!</p>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              تم تسجيل <strong>{visitor.name}</strong> كمشترك وإنشاء اشتراك نشط.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={onSubmit} style={{ padding: '1.25rem 1.375rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+
+            {/* Pre-fill banner */}
+            <div style={{
+              backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--accent-border)',
+              borderRadius: '10px', padding: '0.65rem 0.875rem',
+              fontSize: '0.78rem', lineHeight: 1.6, color: 'var(--text-secondary)',
+            }}>
+              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>بيانات مسبقة التعبئة </span>
+              من ملف الزائر — تحقق وأكمل الحقول المطلوبة.
+            </div>
+
+            <div className="form-grid">
+              <Field label="الاسم الكامل *">
+                <input required value={form.name}
+                  onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                  style={{ ...inputStyle, minHeight: '44px' }} placeholder="الاسم الكامل" />
+              </Field>
+
+              <Field label="رقم الموبايل">
+                <PhoneInput value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} />
+              </Field>
+
+              <Field label="الفرع *">
+                <div style={{ position: 'relative' }}>
+                  <select required value={form.branchId}
+                    onChange={e => setForm(f => ({ ...f, branchId: e.target.value, ageGroupKey: '' }))}
+                    style={{ ...inputStyle, minHeight: '44px', paddingLeft: '2rem' }}>
+                    <option value="">اختر الفرع...</option>
+                    {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                  <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                </div>
+              </Field>
+
+              <Field label="الفئة العمرية">
+                <div style={{ position: 'relative' }}>
+                  <select value={form.ageGroupKey}
+                    onChange={e => setForm(f => ({ ...f, ageGroupKey: e.target.value }))}
+                    style={{ ...inputStyle, minHeight: '44px', paddingLeft: '2rem' }}
+                    disabled={!form.branchId || selectedBranchAgeGroups.length === 0}>
+                    <option value="">
+                      {!form.branchId ? 'اختر الفرع أولاً...'
+                        : selectedBranchAgeGroups.length === 0 ? 'لا توجد فئات' : 'اختر الفئة...'}
+                    </option>
+                    {selectedBranchAgeGroups.map(ag => (
+                      <option key={ag.ageGroupKey} value={ag.ageGroupKey}>
+                        {ag.label}{ag.labelEn ? ` (${ag.labelEn})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                </div>
+              </Field>
+
+              <Field label="نوع التدريب">
+                <div style={{ position: 'relative' }}>
+                  <select value={form.trainingType}
+                    onChange={e => setForm(f => ({ ...f, trainingType: e.target.value }))}
+                    style={{ ...inputStyle, minHeight: '44px', paddingLeft: '2rem' }}>
+                    <option value="">اختر نوع التدريب...</option>
+                    {trainingTypes.map(tt => (
+                      <option key={tt.key} value={tt.key}>{tt.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                </div>
+              </Field>
+
+              <Field label="المبلغ (ج) *">
+                <input required type="number" min="0" value={form.amount}
+                  onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
+                  style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
+              </Field>
+
+              <div style={{ gridColumn: '1 / -1' }}>
+                <Field label="مدة الاشتراك">
+                  <div style={{ position: 'relative' }}>
+                    <select value={form.duration}
+                      onChange={e => setForm(f => ({ ...f, duration: e.target.value }))}
+                      style={{ ...inputStyle, minHeight: '44px', paddingLeft: '2rem' }}>
+                      {DURATION_OPTIONS.map(opt => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                  </div>
+                </Field>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.4rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  <ClipboardList size={12} strokeWidth={2} />
+                  <span>تاريخ الانتهاء المتوقع: <strong style={{ color: 'var(--text-secondary)' }}>{endPreview}</strong></span>
+                </div>
+              </div>
+
+              <div style={{ gridColumn: '1 / -1' }}>
+                <Field label="ملاحظات">
+                  <input value={form.notes}
+                    onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="ملاحظات إضافية..." />
+                </Field>
+              </div>
+            </div>
+
+            {error && (
+              <div style={{
+                backgroundColor: 'var(--status-danger-bg)',
+                border: '1px solid rgba(220,60,60,0.25)',
+                borderRadius: '10px', padding: '0.65rem 0.875rem',
+                fontSize: '0.8rem', color: 'var(--status-danger-text)', lineHeight: 1.5,
+              }}>
+                {error}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '0.75rem', paddingTop: '0.25rem' }}>
+              <button type="submit"
+                disabled={loading || !form.branchId || !form.amount}
+                style={{ ...btnPrimary, flex: '1 1 auto', minHeight: '48px', fontSize: '0.9rem',
+                  opacity: (loading || !form.branchId || !form.amount) ? 0.5 : 1 }}>
+                {loading
+                  ? 'جاري التحويل...'
+                  : <><ArrowRightLeft size={15} strokeWidth={2.5} /> تحويل إلى مشترك</>}
+              </button>
+              <button type="button" onClick={onClose}
+                style={{ ...btnSecondary, minHeight: '48px', flex: '0 0 auto' }}>
+                إلغاء
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   MOBILE VISITOR CARD
+   ════════════════════════════════════════════════════════════════════ */
+function VisitorMobileCard({
+  visitor: v, onConvert, branches,
+}: {
+  visitor: Visitor
+  onConvert: (v: Visitor) => void
+  branches: Branch[]
+}) {
+  const branchName = branches.find(b => b.id === v.branchId)?.name ?? null
+
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: '0.75rem',
@@ -335,7 +1128,7 @@ function VisitorMobileCard({ visitor: v }: { visitor: Visitor }) {
         width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0,
         backgroundColor: 'var(--accent)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: '0.875rem', fontWeight: 900, color: 'var(--text-on-volt)',
+        fontSize: '0.875rem', fontWeight: 900, color: 'var(--text-on-lime)',
       }}>
         {v.name.charAt(0)}
       </div>
@@ -350,22 +1143,43 @@ function VisitorMobileCard({ visitor: v }: { visitor: Visitor }) {
             </span>
           )}
           {v.source && (
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>· {v.source}</span>
+            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>· {sourceLabelAr(v.source)}</span>
+          )}
+          {branchName && (
+            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', backgroundColor: 'var(--bg-surface-hover)', padding: '0.1rem 0.4rem', borderRadius: '5px' }}>
+              {branchName}
+            </span>
           )}
         </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.25rem', flexShrink: 0 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.375rem', flexShrink: 0 }}>
         <Badge variant={v.converted ? 'neon' : 'warning'}>
           {v.converted ? 'مشترك' : 'زيارة'}
         </Badge>
         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', direction: 'ltr' }}>
           {new Date(v.visitDate).toLocaleDateString('ar-EG')}
         </span>
+        {!v.converted && (
+          <button type="button" onClick={() => onConvert(v)}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
+              backgroundColor: 'var(--accent)', color: 'var(--text-on-lime)',
+              fontSize: '0.68rem', fontWeight: 700,
+              padding: '0.25rem 0.5rem', borderRadius: '7px', border: 'none',
+              cursor: 'pointer', whiteSpace: 'nowrap',
+            }}>
+            <ArrowRightLeft size={10} strokeWidth={2.5} />
+            تحويل
+          </button>
+        )}
       </div>
     </div>
   )
 }
 
+/* ════════════════════════════════════════════════════════════════════
+   FIELD WRAPPER
+   ════════════════════════════════════════════════════════════════════ */
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>

@@ -17,7 +17,9 @@ export async function GET(req: Request) {
 
     const visitors = await prisma.visitor.findMany({
       where: { visitDate: { gte: startDate, lte: endDate } },
-      include: { subscription: true },
+      include: {
+        subscription: true,
+      },
       orderBy: { visitDate: 'desc' },
     })
 
@@ -42,12 +44,15 @@ export async function POST(req: Request) {
 
     const visitor = await prisma.visitor.create({
       data: {
-        name:       body.name.trim(),
-        phone:      body.phone?.trim()      || null,
-        source:     body.source?.trim()     || null,
-        referredBy: body.referredBy?.trim() || null,
-        notes:      body.notes?.trim()      || null,
-        visitDate:  body.visitDate ? new Date(body.visitDate) : new Date(),
+        name:                body.name.trim(),
+        phone:               body.phone?.trim()      || null,
+        source:              body.source?.trim()     || null,
+        referredBy:          body.referredBy?.trim() || null,
+        referredByPlayerId:  body.referredByPlayerId ? parseInt(body.referredByPlayerId) : null,
+        notes:               body.notes?.trim()      || null,
+        visitDate:           body.visitDate ? new Date(body.visitDate) : new Date(),
+        branchId:            body.branchId  ? parseInt(body.branchId)  : null,
+        ageGroupKey:         body.ageGroupKey?.trim() || null,
       },
     })
     return NextResponse.json(visitor, { status: 201 })
