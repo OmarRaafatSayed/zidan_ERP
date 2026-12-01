@@ -10,7 +10,8 @@ import ExportButtons from '@/components/ExportButtons'
 import { fmt, fmtDate } from '@/lib/export'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
 
-interface Branch { id: number; name: string; year: string | null }
+interface Branch { id: number; name: string; ageGroups: BranchAgeGroupItem[] }
+interface BranchAgeGroupItem { ageGroupKey: string; label: string; labelEn: string }
 interface Subscription {
   id: number
   player: { name: string; phone: string | null }
@@ -33,9 +34,12 @@ export default function SubscriptionsPage() {
   const [selectedPlayer, setSelectedPlayer] = useState<PlayerResult | null>(null)
   const [filterBranch,  setFilterBranch]  = useState('')
   const [form, setForm] = useState({
-    playerId:'', branchId:'', amount:'', startDate:'', endDate:'', sessionType:'', notes:''
+    playerId:'', branchId:'', ageGroupKey:'', amount:'', startDate:'', endDate:'', sessionType:'', notes:''
   })
   const [loading, setLoading] = useState(false)
+
+  // Age groups available in the currently-selected branch
+  const selectedBranchAgeGroups = branches.find(b => String(b.id) === form.branchId)?.ageGroups ?? []
 
   const loadBranches = useCallback(() => {
     fetch('/api/branches').then(r => r.ok ? r.json() : Promise.reject()).then(setBranches).catch(() => {})
@@ -71,7 +75,7 @@ export default function SubscriptionsPage() {
       body: JSON.stringify(form),
     })
     setLoading(false); setShowForm(false)
-    setForm({ playerId:'', branchId:'', amount:'', startDate:'', endDate:'', sessionType:'', notes:'' })
+    setForm({ playerId:'', branchId:'', ageGroupKey:'', amount:'', startDate:'', endDate:'', sessionType:'', notes:'' })
     setPlayerSearch(''); setSelectedPlayer(null); loadSubs()
   }
 
@@ -204,11 +208,35 @@ export default function SubscriptionsPage() {
                 <label style={labelStyle}>الفرع</label>
                 <select
                   required value={form.branchId}
-                  onChange={e => setForm({ ...form, branchId: e.target.value })}
+                  onChange={e => setForm({ ...form, branchId: e.target.value, ageGroupKey: '' })}
                   style={{ ...inputStyle, minHeight: '44px' }}
                 >
                   <option value="">اختر الفرع...</option>
-                  {branches.map(b => <option key={b.id} value={b.id}>{b.name}{b.year ? ` (${b.year})` : ''}</option>)}
+                  {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                </select>
+              </div>
+
+              {/* Age group — depends on selected branch */}
+              <div>
+                <label style={labelStyle}>الفئة العمرية</label>
+                <select
+                  value={form.ageGroupKey}
+                  onChange={e => setForm({ ...form, ageGroupKey: e.target.value })}
+                  style={{ ...inputStyle, minHeight: '44px' }}
+                  disabled={!form.branchId || selectedBranchAgeGroups.length === 0}
+                >
+                  <option value="">
+                    {!form.branchId
+                      ? 'اختر الفرع أولاً...'
+                      : selectedBranchAgeGroups.length === 0
+                        ? 'لا توجد فئات في هذا الفرع'
+                        : 'اختر الفئة...'}
+                  </option>
+                  {selectedBranchAgeGroups.map(ag => (
+                    <option key={ag.ageGroupKey} value={ag.ageGroupKey}>
+                      {ag.label}{ag.labelEn ? ` (${ag.labelEn})` : ''}
+                    </option>
+                  ))}
                 </select>
               </div>
 

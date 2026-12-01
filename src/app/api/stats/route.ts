@@ -33,7 +33,6 @@ export async function GET(req: Request) {
   const branchStats = branches.map(b => ({
     id: b.id,
     name: b.name,
-    year: b.year,
     activeSubscriptions: b.subscriptions.length,
   }))
 

@@ -10,14 +10,30 @@ datasource db {
 }
 
 model Branch {
-  id            Int            @id @default(autoincrement())
-  name          String         // e.g. "فرع 2006", "فرع 2007"
-  year          String?        // e.g. "2006"
-  createdAt     DateTime       @default(now())
+  id            Int               @id @default(autoincrement())
+  name          String
+  createdAt     DateTime          @default(now())
   subscriptions Subscription[]
   checkIns      CheckIn[]
   monthlyGoals  MonthlyGoal[]
-  players       Player[]       @relation("PlayerBranch")
+  players       Player[]          @relation("PlayerBranch")
+  ageGroups     BranchAgeGroup[]
+}
+
+/**
+ * BranchAgeGroup — which age groups are available in each branch,
+ * and the price override for that (branch × ageGroup) combination.
+ * If priceOverride is null the global PricingConfig price applies.
+ */
+model BranchAgeGroup {
+  id            Int      @id @default(autoincrement())
+  branch        Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  branchId      Int
+  ageGroupKey   String   // references AgeGroupConfig.key
+  priceOverride Float?   // optional per-branch price (null = use global PricingConfig)
+  createdAt     DateTime @default(now())
+
+  @@unique([branchId, ageGroupKey])
 }
 
 model Player {
@@ -51,20 +67,21 @@ model Visitor {
 }
 
 model Subscription {
-  id          Int       @id @default(autoincrement())
-  player      Player    @relation(fields: [playerId], references: [id])
-  playerId    Int
-  branch      Branch    @relation(fields: [branchId], references: [id])
-  branchId    Int
-  visitor     Visitor?  @relation(fields: [visitorId], references: [id])
-  visitorId   Int?      @unique
-  amount      Float
-  startDate   DateTime
-  endDate     DateTime
-  sessionType String?   // e.g. "صباحي", "مسائي"
-  status      String    @default("active") // active, expired, cancelled
-  notes       String?
-  createdAt   DateTime  @default(now())
+  id            Int       @id @default(autoincrement())
+  player        Player    @relation(fields: [playerId], references: [id])
+  playerId      Int
+  branch        Branch    @relation(fields: [branchId], references: [id])
+  branchId      Int
+  visitor       Visitor?  @relation(fields: [visitorId], references: [id])
+  visitorId     Int?      @unique
+  ageGroupKey   String?   // references AgeGroupConfig.key (which age group this sub is for)
+  amount        Float
+  startDate     DateTime
+  endDate       DateTime
+  sessionType   String?   // e.g. "صباحي", "مسائي"
+  status        String    @default("active") // active, expired, cancelled
+  notes         String?
+  createdAt     DateTime  @default(now())
 }
 
 model CheckIn {

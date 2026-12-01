@@ -5,21 +5,41 @@ export async function GET() {
   const branches = await prisma.branch.findMany({
     include: {
       _count: {
-        select: { subscriptions: true, checkIns: true }
-      }
+        select: { subscriptions: true, checkIns: true },
+      },
+      ageGroups: {
+        orderBy: { id: 'asc' },
+      },
     },
-    orderBy: { year: 'asc' }
+    orderBy: { id: 'asc' },
   })
-  return NextResponse.json(branches)
+
+  // Join ageGroup labels from AgeGroupConfig
+  const ageGroupConfigs = await prisma.ageGroupConfig.findMany({
+    orderBy: [{ order: 'asc' }, { id: 'asc' }],
+  })
+
+  const result = branches.map(b => ({
+    ...b,
+    ageGroups: b.ageGroups.map(ag => {
+      const cfg = ageGroupConfigs.find(c => c.key === ag.ageGroupKey)
+      return {
+        id:            ag.id,
+        ageGroupKey:   ag.ageGroupKey,
+        priceOverride: ag.priceOverride,
+        label:         cfg?.label   ?? ag.ageGroupKey,
+        labelEn:       cfg?.labelEn ?? '',
+      }
+    }),
+  }))
+
+  return NextResponse.json(result)
 }
 
 export async function POST(req: Request) {
   const body = await req.json()
   const branch = await prisma.branch.create({
-    data: {
-      name: body.name,
-      year: body.year || null,
-    }
+    data: { name: body.name },
   })
   return NextResponse.json(branch, { status: 201 })
 }
@@ -32,10 +52,7 @@ export async function PUT(req: Request) {
   const body = await req.json()
   const branch = await prisma.branch.update({
     where: { id: parseInt(id) },
-    data: {
-      name: body.name,
-      year: body.year || null,
-    }
+    data:  { name: body.name },
   })
   return NextResponse.json(branch)
 }
@@ -51,7 +68,7 @@ export async function DELETE(req: Request) {
   } catch {
     return NextResponse.json(
       { error: 'لا يمكن حذف الفرع لوجود بيانات مرتبطة به' },
-      { status: 409 }
+      { status: 409 },
     )
   }
 }

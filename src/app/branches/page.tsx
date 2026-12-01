@@ -2,30 +2,53 @@
 import { useState, useEffect } from 'react'
 import {
   Building2, PlusCircle, Pencil, Trash2,
-  ClipboardList, CheckSquare, FileX,
+  ClipboardList, CheckSquare, FileX, Tag,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import StatCard from '@/components/StatCard'
 import PageHeader from '@/components/PageHeader'
 import { inputStyle, labelStyle, btnPrimary, btnSecondary } from '@/lib/styles'
 
+/* ── Types ───────────────────────────────────────────────────────── */
+interface AgeGroupOption {
+  id: number; key: string; label: string; labelEn: string; order: number
+}
+interface BranchAgeGroup {
+  id: number; ageGroupKey: string; label: string; labelEn: string; priceOverride: number | null
+}
 interface Branch {
   id: number
   name: string
-  year: string | null
   createdAt: string
+  ageGroups: BranchAgeGroup[]
   _count: { subscriptions: number; checkIns: number }
 }
 
-export default function BranchesPage() {
-  const [branches, setBranches] = useState<Branch[]>([])
-  const [loading,  setLoading]  = useState(false)
-  const [showForm, setShowForm] = useState(false)
-  const [editId,   setEditId]   = useState<number | null>(null)
-  const [delId,    setDelId]    = useState<number | null>(null)
-  const [form, setForm] = useState({ name: '', year: '' })
+/* ── Helpers ─────────────────────────────────────────────────────── */
+const chip: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
+  padding: '0.15rem 0.5rem', borderRadius: '6px',
+  backgroundColor: 'var(--accent-subtle)',
+  fontSize: '0.7rem', fontWeight: 600, color: 'var(--accent)',
+  whiteSpace: 'nowrap',
+}
 
-  useEffect(() => { load() }, [])
+export default function BranchesPage() {
+  const [branches,   setBranches]   = useState<Branch[]>([])
+  const [ageGroups,  setAgeGroups]  = useState<AgeGroupOption[]>([])
+  const [loading,    setLoading]    = useState(false)
+  const [showForm,   setShowForm]   = useState(false)
+  const [editId,     setEditId]     = useState<number | null>(null)
+  const [delId,      setDelId]      = useState<number | null>(null)
+
+  // Form state
+  const [formName,     setFormName]     = useState('')
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([])
+
+  useEffect(() => {
+    load()
+    fetch('/api/age-groups').then(r => r.json()).then(setAgeGroups)
+  }, [])
 
   function load() {
     fetch('/api/branches').then(r => r.json()).then(setBranches)
@@ -33,47 +56,72 @@ export default function BranchesPage() {
 
   function startAdd() {
     setEditId(null)
-    setForm({ name: '', year: '' })
+    setFormName('')
+    setSelectedKeys([])
     setShowForm(true)
     setTimeout(() => document.getElementById('branch-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   }
 
   function startEdit(b: Branch) {
     setEditId(b.id)
-    setForm({ name: b.name, year: b.year ?? '' })
+    setFormName(b.name)
+    setSelectedKeys(b.ageGroups.map(ag => ag.ageGroupKey))
     setShowForm(true)
     setTimeout(() => document.getElementById('branch-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
+
+  function toggleKey(key: string) {
+    setSelectedKeys(prev =>
+      prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
+    )
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
+
     if (editId) {
       await fetch(`/api/branches?id=${editId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ name: formName }),
       })
     } else {
-      await fetch('/api/branches', {
+      const res = await fetch('/api/branches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ name: formName }),
       })
+      const created = await res.json()
+      // Use new branch id for saving age groups
+      if (created?.id) {
+        await fetch(`/api/branch-age-groups?branchId=${created.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ageGroups: selectedKeys.map(k => ({ ageGroupKey: k })) }),
+        })
+        setLoading(false); setShowForm(false); setEditId(null); setFormName(''); setSelectedKeys([])
+        load()
+        return
+      }
     }
-    setLoading(false)
-    setShowForm(false)
-    setEditId(null)
-    setForm({ name: '', year: '' })
+
+    // For edit: save age groups
+    const targetId = editId!
+    await fetch(`/api/branch-age-groups?branchId=${targetId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ageGroups: selectedKeys.map(k => ({ ageGroupKey: k })) }),
+    })
+
+    setLoading(false); setShowForm(false); setEditId(null); setFormName(''); setSelectedKeys([])
     load()
   }
 
   async function confirmDelete(id: number) {
     setLoading(true)
     await fetch(`/api/branches?id=${id}`, { method: 'DELETE' })
-    setLoading(false)
-    setDelId(null)
-    load()
+    setLoading(false); setDelId(null); load()
   }
 
   const totalSubs   = branches.reduce((s, b) => s + b._count.subscriptions, 0)
@@ -114,27 +162,70 @@ export default function BranchesPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <form onSubmit={submit} className="form-grid">
+              <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+
+                {/* Branch name */}
                 <div>
                   <label style={labelStyle}>اسم الفرع *</label>
                   <input
                     required
-                    value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
+                    value={formName}
+                    onChange={e => setFormName(e.target.value)}
                     style={{ ...inputStyle, minHeight: '44px' }}
-                    placeholder="مثال: فرع 2006، فرع المقطم..."
+                    placeholder="مثال: فرع المقطم، الفرع الرئيسي..."
                   />
                 </div>
+
+                {/* Age groups multi-select */}
                 <div>
-                  <label style={labelStyle}>السنة / الفئة العمرية</label>
-                  <input
-                    value={form.year}
-                    onChange={e => setForm({ ...form, year: e.target.value })}
-                    style={{ ...inputStyle, minHeight: '44px' }}
-                    placeholder="مثال: 2006، 2007، تحت 15..."
-                  />
+                  <label style={{ ...labelStyle, marginBottom: '0.5rem', display: 'block' }}>
+                    الفئات العمرية المتاحة في هذا الفرع
+                  </label>
+                  {ageGroups.length === 0 ? (
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      لا توجد فئات عمرية — أضفها أولاً من الإعدادات ← الأسعار
+                    </p>
+                  ) : (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      {ageGroups.map(ag => {
+                        const on = selectedKeys.includes(ag.key)
+                        return (
+                          <button
+                            key={ag.key}
+                            type="button"
+                            onClick={() => toggleKey(ag.key)}
+                            style={{
+                              padding: '0.5rem 1rem', borderRadius: '10px',
+                              border: '1.5px solid',
+                              borderColor:     on ? 'var(--accent-border)' : 'var(--border-default)',
+                              backgroundColor: on ? 'var(--accent-subtle)' : 'var(--bg-surface)',
+                              color:           on ? 'var(--accent)'        : 'var(--text-secondary)',
+                              fontWeight: 600, fontSize: '0.875rem',
+                              cursor: 'pointer',
+                              transition: 'all 0.12s',
+                              minHeight: '40px',
+                            }}
+                          >
+                            {ag.label}
+                            {ag.labelEn ? (
+                              <span style={{ fontSize: '0.72rem', marginRight: '0.3rem', opacity: 0.65 }}>
+                                {ag.labelEn}
+                              </span>
+                            ) : null}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                  {selectedKeys.length > 0 && (
+                    <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
+                      {selectedKeys.length} فئة مختارة
+                    </p>
+                  )}
                 </div>
-                <div style={{ gridColumn: '1/-1', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+
+                {/* Actions */}
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                   <button
                     type="submit" disabled={loading}
                     style={{ ...btnPrimary, minHeight: '44px', flex: '1 1 140px', opacity: loading ? 0.6 : 1 }}>
@@ -156,22 +247,17 @@ export default function BranchesPage() {
       {/* ── Delete confirmation modal ── */}
       {delId !== null && (
         <>
-          <div
-            onClick={() => setDelId(null)}
-            style={{
-              position: 'fixed', inset: 0,
-              backgroundColor: 'var(--bg-overlay)',
-              zIndex: 60, animation: 'fadeIn 0.18s ease both',
-            }}
-          />
+          <div onClick={() => setDelId(null)} style={{
+            position: 'fixed', inset: 0,
+            backgroundColor: 'var(--bg-overlay)', zIndex: 60,
+            animation: 'fadeIn 0.18s ease both',
+          }} />
           <div style={{
             position: 'fixed', top: '50%', left: '50%',
-            transform: 'translate(-50%,-50%)',
-            zIndex: 61,
+            transform: 'translate(-50%,-50%)', zIndex: 61,
             backgroundColor: 'var(--bg-card)',
             border: '1.5px solid var(--border-strong)',
-            borderRadius: '18px',
-            padding: '1.5rem',
+            borderRadius: '18px', padding: '1.5rem',
             width: 'min(90vw, 360px)',
             display: 'flex', flexDirection: 'column', gap: '1rem',
             boxShadow: 'var(--shadow-dropdown)',
@@ -208,9 +294,7 @@ export default function BranchesPage() {
                 }}>
                 {loading ? 'جاري الحذف...' : 'نعم، احذف'}
               </button>
-              <button
-                onClick={() => setDelId(null)}
-                style={{ ...btnSecondary, flex: 1, minHeight: '44px' }}>
+              <button onClick={() => setDelId(null)} style={{ ...btnSecondary, flex: 1, minHeight: '44px' }}>
                 إلغاء
               </button>
             </div>
@@ -287,12 +371,18 @@ export default function BranchesPage() {
                     }}>
                       {b.name}
                     </p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '4px', flexWrap: 'wrap' }}>
-                      {b.year && (
-                        <span style={{ fontSize: '0.72rem', color: idx === 0 ? 'rgba(255,255,255,0.65)' : 'var(--text-muted)' }}>
-                          فئة {b.year}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '5px', flexWrap: 'wrap' }}>
+                      {/* Age group chips */}
+                      {b.ageGroups.length > 0 && b.ageGroups.map(ag => (
+                        <span key={ag.ageGroupKey} style={{
+                          ...chip,
+                          backgroundColor: idx === 0 ? 'rgba(255,255,255,0.18)' : 'var(--accent-subtle)',
+                          color:           idx === 0 ? '#fff'                   : 'var(--accent)',
+                        }}>
+                          <Tag size={9} strokeWidth={2.5} />
+                          {ag.label}
                         </span>
-                      )}
+                      ))}
                       <span style={{
                         display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
                         fontSize: '0.72rem', color: idx === 0 ? 'rgba(255,255,255,0.65)' : 'var(--text-muted)',
@@ -313,8 +403,7 @@ export default function BranchesPage() {
                   {/* Action buttons */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flexShrink: 0 }}>
                     <button
-                      onClick={() => startEdit(b)}
-                      title="تعديل"
+                      onClick={() => startEdit(b)} title="تعديل"
                       style={{
                         background: 'none', border: 'none', cursor: 'pointer',
                         padding: '6px', borderRadius: '8px', display: 'flex',
@@ -338,8 +427,7 @@ export default function BranchesPage() {
                       <Pencil size={15} strokeWidth={2} />
                     </button>
                     <button
-                      onClick={() => setDelId(b.id)}
-                      title="حذف"
+                      onClick={() => setDelId(b.id)} title="حذف"
                       style={{
                         background: 'none', border: 'none', cursor: 'pointer',
                         padding: '6px', borderRadius: '8px', display: 'flex',
