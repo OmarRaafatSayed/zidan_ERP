@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
   ClipboardList, PlusCircle, ChevronDown, FileX,
-  Settings2, Check, Dumbbell, X, Pencil, Trash2, Plus,
+  Settings2, Check, Dumbbell, X, Pencil, Trash2, Plus, Users,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -18,6 +18,7 @@ import { loadSettings, saveSettings, type SystemSettings } from '@/lib/systemSet
 interface Branch { id: number; name: string; ageGroups: BranchAgeGroupItem[] }
 interface BranchAgeGroupItem { ageGroupKey: string; label: string; labelEn: string }
 interface TrainingType { id: number; key: string; label: string; order: number }
+interface AgeGroup { id: number; key: string; label: string; labelEn: string; order: number }
 interface Subscription {
   id: number
   player: { name: string; phone: string | null }
@@ -26,7 +27,7 @@ interface Subscription {
   amount: number; startDate: string; endDate: string; status: string
 }
 
-type PageTab = 'subscriptions' | 'training'
+type PageTab = 'subscriptions' | 'training' | 'ageGroups'
 type BadgeVar = 'neon' | 'danger' | 'default'
 const sv = (s: string): BadgeVar => s === 'active' ? 'neon' : s === 'expired' ? 'danger' : 'default'
 const sl = (s: string) => s === 'active' ? 'نشط' : s === 'expired' ? 'منتهي' : 'ملغي'
@@ -74,6 +75,14 @@ export default function SubscriptionsPage() {
   const [ttLabel,      setTtLabel]      = useState('')
   const [ttSubmitting, setTtSubmitting] = useState(false)
 
+  /* Age groups CRUD */
+  const [ageGroups,     setAgeGroups]     = useState<AgeGroup[]>([])
+  const [agShowForm,    setAgShowForm]    = useState(false)
+  const [agEditId,      setAgEditId]      = useState<number | null>(null)
+  const [agLabel,       setAgLabel]       = useState('')
+  const [agLabelEn,     setAgLabelEn]     = useState('')
+  const [agSubmitting,  setAgSubmitting]  = useState(false)
+
   /* Settings */
   const [settings,      setSettings]      = useState<SystemSettings>(loadSettings)
   const [settingsSaved, setSettingsSaved] = useState(false)
@@ -102,8 +111,14 @@ export default function SubscriptionsPage() {
       .catch(() => {})
   }
 
+  function loadAgeGroups() {
+    fetch('/api/age-groups').then(r => r.json())
+      .then((d: AgeGroup[]) => setAgeGroups(Array.isArray(d) ? d : []))
+      .catch(() => {})
+  }
+
   useEffect(() => {
-    loadBranches(); loadSubs(); loadTrainingTypes()
+    loadBranches(); loadSubs(); loadTrainingTypes(); loadAgeGroups()
   }, [loadBranches])
 
   useEffect(() => {
@@ -170,6 +185,37 @@ export default function SubscriptionsPage() {
     loadTrainingTypes()
   }
 
+  /* Age group handlers */
+  function startAddAg()  { setAgEditId(null); setAgLabel(''); setAgLabelEn(''); setAgShowForm(true) }
+  function startEditAg(ag: AgeGroup) { setAgEditId(ag.id); setAgLabel(ag.label); setAgLabelEn(ag.labelEn ?? ''); setAgShowForm(true) }
+  function resetAgForm() { setAgShowForm(false); setAgEditId(null); setAgLabel(''); setAgLabelEn('') }
+
+  async function submitAg() {
+    if (!agLabel.trim()) return
+    setAgSubmitting(true)
+    if (agEditId) {
+      await fetch('/api/age-groups', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: agEditId, label: agLabel, labelEn: agLabelEn }),
+      })
+    } else {
+      await fetch('/api/age-groups', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label: agLabel, labelEn: agLabelEn }),
+      })
+    }
+    setAgSubmitting(false); resetAgForm(); loadAgeGroups()
+  }
+
+  async function deleteAg(ag: AgeGroup) {
+    if (!confirm(`حذف "${ag.label}"؟`)) return
+    await fetch('/api/age-groups', {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: ag.id }),
+    })
+    loadAgeGroups()
+  }
+
   const exportBtn = subscriptions.length > 0 ? (
     <ExportButtons
       label="الاشتراكات"
@@ -201,6 +247,7 @@ export default function SubscriptionsPage() {
   const tabs: { key: PageTab; label: string; icon: React.ElementType }[] = [
     { key: 'subscriptions', label: 'الاشتراكات',    icon: ClipboardList },
     { key: 'training',      label: 'أنواع التدريب', icon: Dumbbell },
+    { key: 'ageGroups',     label: 'الفئات العمرية', icon: Users },
   ]
 
   return (
@@ -505,6 +552,101 @@ export default function SubscriptionsPage() {
                         <Pencil size={13} strokeWidth={2} /> تعديل
                       </button>
                       <button onClick={() => deleteTt(tt)} style={btnDestructive} title="حذف">
+                        <Trash2 size={14} strokeWidth={2} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ══════ TAB: الفئات العمرية ══════ */}
+      {pageTab === 'ageGroups' && (
+        <Card>
+          <CardHeader>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Users size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <CardTitle>الفئات العمرية</CardTitle>
+              </div>
+              {!agShowForm && (
+                <button onClick={startAddAg} style={{ ...btnPrimary, padding: '0.45rem 0.875rem', fontSize: '0.84rem' }}>
+                  <Plus size={14} strokeWidth={2.5} /> إضافة فئة
+                </button>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent>
+            {agShowForm && (
+              <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--border-default)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                  <div>
+                    <label style={labelStyle}>الاسم بالعربي *</label>
+                    <input
+                      value={agLabel}
+                      onChange={e => setAgLabel(e.target.value)}
+                      placeholder="مثال: ناشئين، شباب، كبار..."
+                      style={{ ...inputStyle, minHeight: '44px' }}
+                      dir="rtl"
+                      autoFocus
+                    />
+                  </div>
+                  <div>
+                    <label style={labelStyle}>الاسم بالإنجليزي</label>
+                    <input
+                      value={agLabelEn}
+                      onChange={e => setAgLabelEn(e.target.value)}
+                      placeholder="e.g. Juniors, Seniors..."
+                      style={{ ...inputStyle, minHeight: '44px' }}
+                      dir="ltr"
+                    />
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button onClick={submitAg} disabled={agSubmitting || !agLabel.trim()}
+                    style={{ ...btnPrimary, padding: '0.5rem 1rem', opacity: (agSubmitting || !agLabel.trim()) ? 0.6 : 1 }}>
+                    <Check size={14} strokeWidth={2.5} />
+                    {agSubmitting ? 'جاري الحفظ...' : agEditId ? 'حفظ التعديل' : 'إضافة'}
+                  </button>
+                  <button onClick={resetAgForm} style={{ ...btnSecondary, padding: '0.5rem 1rem' }}>
+                    <X size={14} strokeWidth={2} /> إلغاء
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {ageGroups.length === 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2.5rem 1rem', gap: '0.625rem', textAlign: 'center' }}>
+                <div style={{ width: '52px', height: '52px', borderRadius: '16px', backgroundColor: 'var(--bg-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Users size={24} strokeWidth={1.5} color="var(--text-disabled)" />
+                </div>
+                <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>لا توجد فئات عمرية</p>
+                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '240px', lineHeight: 1.5 }}>أضف الفئات العمرية المتاحة في الأكاديمية</p>
+                <button onClick={startAddAg} style={{ ...btnPrimary, marginTop: '0.5rem', minHeight: '44px' }}>
+                  <Plus size={14} strokeWidth={2.5} /> إضافة فئة عمرية
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                {ageGroups.map(ag => (
+                  <div key={ag.id} style={{
+                    display: 'flex', alignItems: 'center', gap: '1rem',
+                    padding: '0.875rem 1rem', borderRadius: '12px',
+                    backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)',
+                  }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-primary)' }}>{ag.label}</p>
+                      {ag.labelEn && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', direction: 'ltr', textAlign: 'right' }}>{ag.labelEn}</p>}
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.375rem', flexShrink: 0 }}>
+                      <button onClick={() => startEditAg(ag)}
+                        style={{ ...btnSecondary, padding: '0.4rem 0.75rem', fontSize: '0.78rem' }}>
+                        <Pencil size={13} strokeWidth={2} /> تعديل
+                      </button>
+                      <button onClick={() => deleteAg(ag)} style={btnDestructive} title="حذف">
                         <Trash2 size={14} strokeWidth={2} />
                       </button>
                     </div>
