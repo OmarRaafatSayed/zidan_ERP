@@ -22,7 +22,7 @@ export const TRAINING_TYPES = ['fitness', 'football', 'pro'] as const
 export type TrainingType = typeof TRAINING_TYPES[number]
 const SESSION_TYPES = ['صباحي', 'مسائي', 'صباحي ومسائي']
 
-export interface AgeGroupOption { id: number; key: string; label: string; order: number }
+export interface AgeGroupOption { id: number; key: string; label: string; labelEn: string; order: number }
 export interface PricingRow { ageGroup: string; trainingType: TrainingType; price: number }
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -211,7 +211,12 @@ export default function PlayersPage() {
 
   // ── Derived ───────────────────────────────────────────────────────────────
   const activeCount = players.filter(p => p.subscriptions.some(s => s.status === 'active')).length
-  const ageLabel    = (ag: string | null) => ag ? (ageGroups.find(g => g.key === ag)?.label ?? ag) : null
+  const ageLabel    = (ag: string | null) => {
+    if (!ag) return null
+    const found = ageGroups.find(g => g.key === ag)
+    if (!found) return ag
+    return (dir === 'ltr' && found.labelEn) ? found.labelEn : found.label
+  }
   const trainLabel  = (tt: string | null) =>
     tt === 'fitness' ? t('players_train_fitness')
     : tt === 'football' ? t('players_train_football')

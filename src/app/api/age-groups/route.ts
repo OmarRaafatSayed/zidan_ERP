@@ -7,15 +7,14 @@ async function ensureDefaults() {
   if (count === 0) {
     await prisma.ageGroupConfig.createMany({
       data: [
-        { key: 'junior', label: 'ناشئين', order: 0 },
-        { key: 'senior', label: 'كبار',   order: 1 },
+        { key: 'junior', label: 'ناشئين', labelEn: 'Juniors', order: 0 },
+        { key: 'senior', label: 'كبار',   labelEn: 'Seniors', order: 1 },
       ],
     })
   }
 }
 
-/** Turn any label into a valid unique slug.
- *  Arabic-only labels get a timestamp suffix so the key is always ASCII. */
+/** Turn any string into a valid ASCII slug. Falls back to timestamp. */
 function toSlug(raw: string): string {
   const ascii = raw.trim().toLowerCase()
     .replace(/\s+/g, '_')
@@ -33,18 +32,17 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const { key, label, order } = await req.json() as {
-      key?: string; label?: string; order?: number
+    const { key, label, labelEn, order } = await req.json() as {
+      key?: string; label?: string; labelEn?: string; order?: number
     }
-
     if (!label) {
       return NextResponse.json({ error: 'label is required' }, { status: 400 })
     }
 
-    // key may come from client (auto-generated from label) or we generate it here
-    let slug = toSlug(key || label)
+    // Generate slug from English name if provided, otherwise from Arabic label
+    let slug = toSlug(key || labelEn || label)
 
-    // If the slug already exists, append timestamp to guarantee uniqueness
+    // Guarantee uniqueness
     const existing = await prisma.ageGroupConfig.findUnique({ where: { key: slug } })
     if (existing) slug = `${slug}_${Date.now()}`
 
@@ -52,7 +50,12 @@ export async function POST(req: Request) {
     const nextOrder = (maxOrder._max.order ?? -1) + 1
 
     const created = await prisma.ageGroupConfig.create({
-      data: { key: slug, label: label.trim(), order: order ?? nextOrder },
+      data: {
+        key:     slug,
+        label:   label.trim(),
+        labelEn: (labelEn || '').trim(),
+        order:   order ?? nextOrder,
+      },
     })
     return NextResponse.json(created, { status: 201 })
   } catch (err) {
@@ -63,14 +66,15 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const { id, label, order } = await req.json() as {
-      id?: number; label?: string; order?: number
+    const { id, label, labelEn, order } = await req.json() as {
+      id?: number; label?: string; labelEn?: string; order?: number
     }
     if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 })
 
-    const data: { label?: string; order?: number } = {}
-    if (label !== undefined) data.label = label.trim()
-    if (order !== undefined) data.order = order
+    const data: { label?: string; labelEn?: string; order?: number } = {}
+    if (label   !== undefined) data.label   = label.trim()
+    if (labelEn !== undefined) data.labelEn = labelEn.trim()
+    if (order   !== undefined) data.order   = order
 
     const updated = await prisma.ageGroupConfig.update({ where: { id }, data })
     return NextResponse.json(updated)

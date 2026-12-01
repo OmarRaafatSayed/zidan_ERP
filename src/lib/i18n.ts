@@ -242,7 +242,7 @@ const AR = {
   players_training_type:   'نوع التدريب',
   players_train_fitness:   'فتنس',
   players_train_football:  'كورة',
-  players_train_pro:       'Pro',
+  players_train_pro:       'احترافي',
   players_suggested_price: 'السعر المقترح',
   players_no_price:        'السعر غير محدد — راجع الإعدادات',
   // Pricing settings
@@ -252,7 +252,7 @@ const AR = {
   pricing_senior:          'الكبار',
   pricing_fitness:         'فتنس',
   pricing_football:        'كورة',
-  pricing_pro:             'Pro',
+  pricing_pro:             'احترافي',
   pricing_save:            'حفظ الأسعار',
   pricing_saved:           'تم حفظ الأسعار',
   sec_pricing:             'أسعار الاشتراكات',

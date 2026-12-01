@@ -21,10 +21,11 @@ export interface PricingRow {
 }
 
 export interface AgeGroupOption {
-  id:    number
-  key:   string
-  label: string
-  order: number
+  id:      number
+  key:     string
+  label:   string
+  labelEn: string
+  order:   number
 }
 
 /** Seed default age groups if none exist */
@@ -36,8 +37,8 @@ async function ensureAgeGroups(): Promise<AgeGroupOption[]> {
 
   await prisma.ageGroupConfig.createMany({
     data: [
-      { key: 'junior', label: 'ناشئين', order: 0 },
-      { key: 'senior', label: 'كبار',   order: 1 },
+      { key: 'junior', label: 'ناشئين', labelEn: 'Juniors', order: 0 },
+      { key: 'senior', label: 'كبار',   labelEn: 'Seniors', order: 1 },
     ],
   })
   return prisma.ageGroupConfig.findMany({

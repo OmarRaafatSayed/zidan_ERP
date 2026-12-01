@@ -624,7 +624,7 @@ function FinanceSection() {
 const TRAINING_TYPES_CFG = ['fitness', 'football', 'pro'] as const
 type TrainingTypeCfg = typeof TRAINING_TYPES_CFG[number]
 
-interface AgeGroupCfg { id: number; key: string; label: string; order: number }
+interface AgeGroupCfg { id: number; key: string; label: string; labelEn: string; order: number }
 interface PricingRowCfg { ageGroup: string; trainingType: TrainingTypeCfg; price: number }
 
 function PricingSection() {
@@ -643,6 +643,7 @@ function PricingSection() {
   const [agEditId,    setAgEditId]    = useState<number | null>(null)
   const [agKey,       setAgKey]       = useState('')
   const [agLabel,     setAgLabel]     = useState('')
+  const [agLabelEn,   setAgLabelEn]   = useState('')
   const [agError,     setAgError]     = useState('')
   const [agSubmitting,setAgSubmitting]= useState(false)
 
@@ -694,37 +695,32 @@ function PricingSection() {
 
   // ── Age-group handlers ─────────────────────────────────────────────
   function resetAgForm() {
-    setAgLabel(''); setAgError('')
+    setAgLabel(''); setAgLabelEn(''); setAgError('')
     setAgEditId(null); setAgShowForm(false)
   }
 
   function startEditAg(ag: AgeGroupCfg) {
-    setAgEditId(ag.id); setAgKey(ag.key); setAgLabel(ag.label)
+    setAgEditId(ag.id); setAgKey(ag.key)
+    setAgLabel(ag.label); setAgLabelEn(ag.labelEn || '')
     setAgError(''); setAgShowForm(true)
   }
 
   async function handleAgSubmit() {
+    if (!agLabel.trim()) { setAgError('الاسم بالعربي مطلوب'); return }
     setAgError(''); setAgSubmitting(true)
     try {
       if (agEditId) {
         const res = await fetch('/api/age-groups', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: agEditId, label: agLabel }),
+          body: JSON.stringify({ id: agEditId, label: agLabel, labelEn: agLabelEn }),
         })
         if (!res.ok) { setAgError((await res.json()).error || t('error_save')); setAgSubmitting(false); return }
       } else {
-        // Auto-generate key from label: Arabic/any → slugified or timestamp fallback
-        const autoKey = agLabel
-          .trim()
-          .toLowerCase()
-          .replace(/\s+/g, '_')
-          .replace(/[^a-z0-9_\u0600-\u06ff]/g, '')
-          || `ag_${Date.now()}`
         const res = await fetch('/api/age-groups', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ key: autoKey, label: agLabel }),
+          body: JSON.stringify({ label: agLabel, labelEn: agLabelEn }),
         })
         if (!res.ok) { setAgError((await res.json()).error || t('error_save')); setAgSubmitting(false); return }
       }
@@ -745,7 +741,13 @@ function PricingSection() {
   }
 
   const trainLabel = (tt: string) =>
-    tt === 'fitness' ? t('pricing_fitness') : tt === 'football' ? t('pricing_football') : t('pricing_pro')
+    tt === 'fitness'  ? t('pricing_fitness')
+    : tt === 'football' ? t('pricing_football')
+    : t('pricing_pro')
+
+  // Show localized age group name based on active locale
+  const agDisplayLabel = (ag: AgeGroupCfg) =>
+    (dir === 'ltr' && ag.labelEn) ? ag.labelEn : ag.label
 
   if (loading) return <div style={{ padding: '2rem', color: 'var(--text-muted)', textAlign: 'center', fontSize: '0.875rem' }}>{t('loading')}</div>
 
@@ -759,7 +761,7 @@ function PricingSection() {
             <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>{t('age_groups_subtitle')}</p>
           </div>
           {!agShowForm && (
-            <button onClick={() => { setAgShowForm(true); setAgEditId(null); setAgKey(''); setAgLabel(''); setAgError('') }}
+            <button onClick={() => { setAgShowForm(true); setAgEditId(null); setAgKey(''); setAgLabel(''); setAgLabelEn(''); setAgError('') }}
               style={{ ...btnPrimary, padding: '0.45rem 0.875rem', fontSize: '0.84rem' }}>
               <Plus size={14} strokeWidth={2.5} /> {t('age_groups_add')}
             </button>
@@ -770,13 +772,23 @@ function PricingSection() {
         {agShowForm && (
           <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '10px', padding: '0.875rem 1rem', marginBottom: '0.875rem', border: '1px solid var(--border-default)' }}>
             {agError && <Msg type="error" text={agError} />}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.625rem', marginBottom: '0.75rem' }}>
-              <Field label={t('age_groups_label')}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem', marginBottom: '0.75rem' }}>
+              <Field label="الاسم بالعربي *">
                 <input
                   value={agLabel}
                   onChange={e => setAgLabel(e.target.value)}
-                  placeholder={dir === 'rtl' ? 'مثال: ناشئين' : 'e.g. Juniors'}
+                  placeholder="مثال: ناشئين"
                   style={inputStyle}
+                  dir="rtl"
+                />
+              </Field>
+              <Field label="الاسم بالإنجليزي">
+                <input
+                  value={agLabelEn}
+                  onChange={e => setAgLabelEn(e.target.value)}
+                  placeholder="e.g. Juniors"
+                  style={inputStyle}
+                  dir="ltr"
                 />
               </Field>
             </div>
@@ -808,10 +820,14 @@ function PricingSection() {
                 gap: '0.5rem',
               }}>
                 <div>
-                  <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>{ag.label}</span>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginInlineStart: '0.5rem', fontFamily: 'monospace', direction: 'ltr', display: 'inline-block' }}>
-                    {ag.key}
+                  <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    {ag.label}
                   </span>
+                  {ag.labelEn && (
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginInlineStart: '0.5rem' }}>
+                      {ag.labelEn}
+                    </span>
+                  )}
                 </div>
                 <div style={{ display: 'flex', gap: '0.375rem', flexShrink: 0 }}>
                   <button onClick={() => startEditAg(ag)} style={{ ...btnSecondary, padding: '0.3rem 0.75rem', fontSize: '0.78rem' }}>
@@ -855,7 +871,7 @@ function PricingSection() {
                     </th>
                     {ageGroups.map(ag => (
                       <th key={ag.key} style={{ padding: '0.5rem 0.75rem', textAlign: 'center', fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-primary)', borderBottom: '1.5px solid var(--border-default)', whiteSpace: 'nowrap' }}>
-                        {ag.label}
+                        {agDisplayLabel(ag)}
                       </th>
                     ))}
                   </tr>
