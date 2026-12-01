@@ -1,44 +1,61 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { Prisma } from '@prisma/client'
 
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url)
-  const month = searchParams.get('month')
-  const year = searchParams.get('year')
+  try {
+    const { searchParams } = new URL(req.url)
+    const month = searchParams.get('month')
+    const year  = searchParams.get('year')
 
-  const now = new Date()
-  const m = month ? parseInt(month) : now.getMonth() + 1
-  const y = year ? parseInt(year) : now.getFullYear()
+    const now = new Date()
+    const m = month ? parseInt(month) : now.getMonth() + 1
+    const y = year  ? parseInt(year)  : now.getFullYear()
 
-  const startDate = new Date(y, m - 1, 1)
-  const endDate = new Date(y, m, 0, 23, 59, 59)
+    const startDate = new Date(y, m - 1, 1)
+    const endDate   = new Date(y, m, 0, 23, 59, 59)
 
-  const visitors = await prisma.visitor.findMany({
-    where: {
-      visitDate: { gte: startDate, lte: endDate }
-    },
-    include: { subscription: true },
-    orderBy: { visitDate: 'desc' }
-  })
+    const visitors = await prisma.visitor.findMany({
+      where: { visitDate: { gte: startDate, lte: endDate } },
+      include: { subscription: true },
+      orderBy: { visitDate: 'desc' },
+    })
 
-  const total = visitors.length
-  const converted = visitors.filter(v => v.converted).length
-  const conversionRate = total > 0 ? ((converted / total) * 100).toFixed(1) : '0'
+    const total          = visitors.length
+    const converted      = visitors.filter(v => v.converted).length
+    const conversionRate = total > 0 ? ((converted / total) * 100).toFixed(1) : '0'
 
-  return NextResponse.json({ visitors, total, converted, conversionRate })
+    return NextResponse.json({ visitors, total, converted, conversionRate })
+  } catch (err) {
+    console.error('GET /api/visitors error:', err)
+    return NextResponse.json({ error: 'Failed to fetch visitors' }, { status: 500 })
+  }
 }
 
 export async function POST(req: Request) {
-  const body = await req.json()
-  const visitor = await prisma.visitor.create({
-    data: {
-      name: body.name,
-      phone: body.phone,
-      source: body.source,
-      referredBy: body.referredBy,
-      notes: body.notes,
-      visitDate: body.visitDate ? new Date(body.visitDate) : new Date(),
+  try {
+    const body = await req.json()
+
+    if (!body.name?.trim()) {
+      return NextResponse.json({ error: 'name is required' }, { status: 400 })
     }
-  })
-  return NextResponse.json(visitor, { status: 201 })
+
+    const visitor = await prisma.visitor.create({
+      data: {
+        name:       body.name.trim(),
+        phone:      body.phone?.trim()      || null,
+        source:     body.source?.trim()     || null,
+        referredBy: body.referredBy?.trim() || null,
+        notes:      body.notes?.trim()      || null,
+        visitDate:  body.visitDate ? new Date(body.visitDate) : new Date(),
+      },
+    })
+    return NextResponse.json(visitor, { status: 201 })
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      return NextResponse.json({ error: 'Duplicate entry' }, { status: 409 })
+    }
+    console.error('POST /api/visitors error:', err)
+    return NextResponse.json({ error: 'Failed to create visitor' }, { status: 500 })
+  }
 }
