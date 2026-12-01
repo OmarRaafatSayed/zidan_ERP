@@ -65,15 +65,8 @@ export default function SubscriptionsPage() {
   const [filterBranch,  setFilterBranch]  = useState('')
   const [loading,       setLoading]       = useState(false)
   const [form, setForm] = useState({
-    playerId: '', branchId: '', ageGroupKey: '', amount: '', startDate: '', duration: '30', notes: '',
+    playerId: '', branchId: '', ageGroupKey: '', amount: '', duration: '30', notes: '',
   })
-
-  const computedEndDate = (() => {
-    if (!form.startDate) return ''
-    const d = new Date(form.startDate)
-    d.setDate(d.getDate() + parseInt(form.duration || '30'))
-    return d.toLocaleDateString('ar-EG')
-  })()
 
   /* Training types CRUD */
   const [ttShowForm,   setTtShowForm]   = useState(false)
@@ -126,17 +119,22 @@ export default function SubscriptionsPage() {
   }, [filterBranch])
 
   const resetForm = () => {
-    setForm({ playerId: '', branchId: '', ageGroupKey: '', amount: '', startDate: '', duration: '30', notes: '' })
+    setForm({ playerId: '', branchId: '', ageGroupKey: '', amount: '', duration: '30', notes: '' })
     setPlayerSearch(''); setSelectedPlayer(null)
   }
 
   async function submitSub(e: React.FormEvent) {
     e.preventDefault(); setLoading(true)
-    const end = new Date(form.startDate)
+    const start = new Date()
+    const end   = new Date(start)
     end.setDate(end.getDate() + parseInt(form.duration || '30'))
     await fetch('/api/subscriptions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, endDate: end.toISOString().split('T')[0] }),
+      body: JSON.stringify({
+        ...form,
+        startDate: start.toISOString().split('T')[0],
+        endDate:   end.toISOString().split('T')[0],
+      }),
     })
     setLoading(false); setShowForm(false); resetForm(); loadSubs()
   }
@@ -308,12 +306,6 @@ export default function SubscriptionsPage() {
                         style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
                     </div>
                     <div>
-                      <label style={labelStyle}>تاريخ البداية</label>
-                      <input required type="date" value={form.startDate}
-                        onChange={e => setForm({ ...form, startDate: e.target.value })}
-                        style={{ ...inputStyle, minHeight: '44px' }} />
-                    </div>
-                    <div>
                       <label style={labelStyle}>مدة الاشتراك</label>
                       <select value={form.duration} onChange={e => setForm({ ...form, duration: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }}>
@@ -322,20 +314,6 @@ export default function SubscriptionsPage() {
                         <option value="365">سنة (365 يوم)</option>
                       </select>
                     </div>
-                    {computedEndDate && (
-                      <div>
-                        <label style={labelStyle}>تاريخ الانتهاء</label>
-                        <div style={{
-                          ...inputStyle, minHeight: '44px',
-                          display: 'flex', alignItems: 'center',
-                          backgroundColor: 'var(--bg-surface-2)',
-                          color: 'var(--text-secondary)',
-                          fontVariantNumeric: 'tabular-nums',
-                        }}>
-                          {computedEndDate}
-                        </div>
-                      </div>
-                    )}
                     <div style={{ gridColumn: '1/-1' }}>
                       <label style={labelStyle}>ملاحظات</label>
                       <input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}
