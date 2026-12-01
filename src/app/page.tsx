@@ -62,9 +62,9 @@ export default function Dashboard() {
     if (!ready) return
     setLoading(true)
     fetch(`/api/stats?month=${month}&year=${year}`)
-      .then(r => r.json())
-      .then(d => { setStats(d); setLoading(false) })
-      .catch(() => setLoading(false))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { setStats(d && typeof d === 'object' && 'report' in d ? d : null); setLoading(false) })
+      .catch(() => { setStats(null); setLoading(false) })
   }, [ready, month, year])
 
   return (

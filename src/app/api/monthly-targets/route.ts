@@ -25,20 +25,25 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'month and year are required' }, { status: 400 })
   }
 
-  const rows = await prisma.monthlyTarget.findMany({
-    where: { month, year },
-    select: { metricKey: true, target: true },
-  })
+  try {
+    const rows = await prisma.monthlyTarget.findMany({
+      where: { month, year },
+      select: { metricKey: true, target: true },
+    })
 
-  // Merge DB rows into a full map (defaults 0 for missing keys)
-  const targets = emptyTargetMap()
-  for (const row of rows) {
-    if (ALL_METRIC_KEYS.has(row.metricKey)) {
-      targets[row.metricKey] = row.target
+    // Merge DB rows into a full map (defaults 0 for missing keys)
+    const targets = emptyTargetMap()
+    for (const row of rows) {
+      if (ALL_METRIC_KEYS.has(row.metricKey)) {
+        targets[row.metricKey] = row.target
+      }
     }
-  }
 
-  return NextResponse.json({ month, year, targets })
+    return NextResponse.json({ month, year, targets })
+  } catch (err) {
+    console.error('[API ERROR] GET /api/monthly-targets', err)
+    return NextResponse.json({ month, year, targets: emptyTargetMap() })
+  }
 }
 
 export async function PUT(req: Request) {
@@ -69,7 +74,7 @@ export async function PUT(req: Request) {
 
     return NextResponse.json({ ok: true, month, year, saved: ops.length })
   } catch (err) {
-    console.error('PUT /api/monthly-targets error:', err)
+    console.error('[API ERROR] PUT /api/monthly-targets', err)
     return NextResponse.json({ error: 'Failed to save targets' }, { status: 500 })
   }
 }
@@ -87,7 +92,7 @@ export async function DELETE(req: Request) {
     const { count } = await prisma.monthlyTarget.deleteMany({ where: { month, year } })
     return NextResponse.json({ ok: true, deleted: count })
   } catch (err) {
-    console.error('DELETE /api/monthly-targets error:', err)
+    console.error('[API ERROR] DELETE /api/monthly-targets', err)
     return NextResponse.json({ error: 'Failed to delete targets' }, { status: 500 })
   }
 }

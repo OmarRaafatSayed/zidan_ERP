@@ -9,8 +9,8 @@ export async function GET() {
     })
     return NextResponse.json(coaches)
   } catch (err) {
-    console.error('GET /api/coaches error:', err)
-    return NextResponse.json({ error: 'Failed to fetch coaches' }, { status: 500 })
+    console.error('[API ERROR] GET /api/coaches', err)
+    return NextResponse.json([]) // graceful fallback — render empty state
   }
 }
 
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     })
     return NextResponse.json(coach, { status: 201 })
   } catch (err) {
-    console.error('POST /api/coaches error:', err)
+    console.error('[API ERROR] POST /api/coaches', err)
     return NextResponse.json({ error: 'Failed to create coach' }, { status: 500 })
   }
 }

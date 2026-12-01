@@ -27,8 +27,8 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ visitors, total, converted, conversionRate })
   } catch (err) {
-    console.error('GET /api/visitors error:', err)
-    return NextResponse.json({ error: 'Failed to fetch visitors' }, { status: 500 })
+    console.error('[API ERROR] GET /api/visitors', err)
+    return NextResponse.json({ visitors: [], total: 0, converted: 0, conversionRate: '0' })
   }
 }
 
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       return NextResponse.json({ error: 'Duplicate entry' }, { status: 409 })
     }
-    console.error('POST /api/visitors error:', err)
+    console.error('[API ERROR] POST /api/visitors', err)
     return NextResponse.json({ error: 'Failed to create visitor' }, { status: 500 })
   }
 }

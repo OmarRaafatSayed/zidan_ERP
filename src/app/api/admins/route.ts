@@ -18,8 +18,8 @@ export async function GET() {
     
     return NextResponse.json(parsed)
   } catch (error) {
-    console.error('GET /api/admins error:', error)
-    return NextResponse.json({ error: 'Failed to fetch admins' }, { status: 500 })
+    console.error('[API ERROR] GET /api/admins', error)
+    return NextResponse.json([]) // graceful fallback — render empty state
   }
 }
 
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
       allowedTabs: JSON.parse(admin.allowedTabs) as string[],
     })
   } catch (error) {
-    console.error('POST /api/admins error:', error)
+    console.error('[API ERROR] POST /api/admins', error)
     return NextResponse.json({ error: 'Failed to create admin' }, { status: 500 })
   }
 }

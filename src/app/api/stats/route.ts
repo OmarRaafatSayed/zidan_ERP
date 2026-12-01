@@ -15,6 +15,7 @@ export async function GET(req: Request) {
   const m = searchParams.get('month') ? parseInt(searchParams.get('month')!) : now.getMonth() + 1
   const y = searchParams.get('year')  ? parseInt(searchParams.get('year')!)  : now.getFullYear()
 
+  try {
   const startDate = new Date(y, m - 1, 1)
   const endDate   = new Date(y, m, 0, 23, 59, 59, 999)
 
@@ -170,4 +171,41 @@ export async function GET(req: Request) {
     // ── New report metrics (all new consumers should use these) ──
     report,
   })
+  } catch (error) {
+    console.error('[API ERROR] GET /api/stats', error)
+    // DB unreachable / schema mismatch: return a valid zeroed payload so the
+    // dashboard renders empty state instead of crashing on a 500 body.
+    const emptyReport = computeMonthlyReport({
+      month: m,
+      year:  y,
+      currentMonthSubscriptions: [],
+      previousMonthSubscriptions: [],
+      renewedPlayerIds: [],
+      previousMonthPlayerIds: [],
+      playersCount: 0,
+      sideIncomeTotal: 0,
+      expenses: [],
+      salaries: [],
+      visitors: [],
+    })
+    return NextResponse.json({
+      month: m,
+      year:  y,
+      branchStats: [],
+      totalPlayers: 0,
+      subscriptionIncome: 0,
+      totalSubscriptions: 0,
+      sideIncomeTotal: 0,
+      totalIncome: 0,
+      expensesBreakdown: [],
+      totalExpenses: 0,
+      salaries: [],
+      totalSalaries: 0,
+      netProfit: 0,
+      visitors: { total: 0, converted: 0, conversionRate: '0' },
+      goals: [],
+      report: emptyReport,
+      _degraded: true,
+    })
+  }
 }

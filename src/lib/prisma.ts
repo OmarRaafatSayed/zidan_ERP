@@ -7,7 +7,9 @@ const globalForPrisma = globalThis as unknown as {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: ['query'],
+    log: ['error', 'warn'],
   })
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+// Cache on globalThis in ALL environments (dev and Vercel prod lambdas)
+// to prevent multiple PrismaClient instances per hot reload / cold start.
+globalForPrisma.prisma = prisma

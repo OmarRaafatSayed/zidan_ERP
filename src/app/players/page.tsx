@@ -18,15 +18,15 @@ import { useAuth } from '@/lib/AuthContext'
 import { isSuperAdmin } from '@/lib/permissions'
 
 // ── Constants ──────────────────────────────────────────────────────────────
-export const TRAINING_TYPES = ['fitness', 'football', 'pro'] as const
-export type TrainingType = typeof TRAINING_TYPES[number]
-const SESSION_TYPES = ['صباحي', 'مسائي', 'صباحي ومسائي']
-
-export interface AgeGroupOption { id: number; key: string; label: string; labelEn: string; order: number }
-export interface PricingRow { ageGroup: string; trainingType: TrainingType; price: number }
+export interface AgeGroupOption  { id: number; key: string; label: string; labelEn: string; order: number }
+export interface TrainingTypeOption { id: number; key: string; label: string; order: number }
+export interface PricingRow      { ageGroup: string; trainingType: string; price: number }
 
 // ── Types ──────────────────────────────────────────────────────────────────
-interface Branch { id: number; name: string; year: string | null }
+interface Branch { id: number; name: string; year?: number }
+
+// Session type options (must match Subscription.sessionType in schema.prisma)
+const SESSION_TYPES = ['صباحي', 'مسائي']
 
 interface Subscription {
   id: number
@@ -58,7 +58,7 @@ const statusLabel   = (s: string) => s === 'active' ? 'نشط' : s === 'expired'
 const statusVariant = (s: string): 'neon' | 'danger' | 'default' =>
   s === 'active' ? 'neon' : s === 'expired' ? 'danger' : 'default'
 
-function lookupPrice(pricing: PricingRow[], ag: string, tt: TrainingType | ''): number | null {
+function lookupPrice(pricing: PricingRow[], ag: string, tt: string): number | null {
   if (!ag || !tt) return null
   return pricing.find(r => r.ageGroup === ag && r.trainingType === tt)?.price ?? null
 }
@@ -69,11 +69,12 @@ export default function PlayersPage() {
   const { admin }  = useAuth()
   const superAdmin = isSuperAdmin(admin)
 
-  const [players,   setPlayers]   = useState<Player[]>([])
-  const [total,     setTotal]     = useState(0)
-  const [branches,  setBranches]  = useState<Branch[]>([])
-  const [ageGroups, setAgeGroups] = useState<AgeGroupOption[]>([])
-  const [pricing,   setPricing]   = useState<PricingRow[]>([])
+  const [players,       setPlayers]       = useState<Player[]>([])
+  const [total,         setTotal]         = useState(0)
+  const [branches,      setBranches]      = useState<Branch[]>([])
+  const [ageGroups,     setAgeGroups]     = useState<AgeGroupOption[]>([])
+  const [trainingTypes, setTrainingTypes] = useState<TrainingTypeOption[]>([])
+  const [pricing,       setPricing]       = useState<PricingRow[]>([])
   const [query,     setQuery]     = useState('')
   const [showForm,  setShowForm]  = useState(false)
   const [loading,   setLoading]   = useState(false)
@@ -89,12 +90,12 @@ export default function PlayersPage() {
   const emptyForm = () => ({
     name: '', phone: '', email: '', birthDate: '', notes: '',
     branchId: '', ageGroup: '' as string,
-    trainingType: '' as TrainingType | '',
+    trainingType: '' as string,
   })
   const [form, setForm] = useState(emptyForm())
 
   const emptySubForm = () => ({
-    branchId: '', amount: '', startDate: '', endDate: '', sessionType: '',
+    branchId: '', amount: '', duration: '30',
   })
   const [subForm, setSubForm] = useState(emptySubForm())
 
@@ -124,9 +125,12 @@ export default function PlayersPage() {
         setPricing(d.pricing ?? [])
       })
       .catch(() => {})
+    fetch('/api/training-types')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((d: TrainingTypeOption[]) => setTrainingTypes(Array.isArray(d) ? d : []))
+      .catch(() => {})
   }, [loadBranches])
 
-  // Re-fetch branches when user returns to this tab (e.g. after adding one)
   useEffect(() => {
     const onFocus = () => loadBranches()
     window.addEventListener('focus', onFocus)
@@ -156,7 +160,7 @@ export default function PlayersPage() {
       notes: p.notes ?? '',
       branchId: p.branchId ? String(p.branchId) : '',
       ageGroup: p.ageGroup || '',
-      trainingType: (p.trainingType as TrainingType) || '',
+      trainingType: p.trainingType || '',
     })
     setEditId(p.id); setShowForm(true); setExpanded(null)
   }
@@ -171,11 +175,20 @@ export default function PlayersPage() {
 
   // ── Subscription helpers ─────────────────────────────────────────────────
   async function addSubscription(playerId: number) {
-    if (!subForm.branchId || !subForm.amount || !subForm.startDate || !subForm.endDate) return
+    if (!subForm.branchId || !subForm.amount) return
     setLoading(true)
+    const start = new Date()
+    const end   = new Date(start)
+    end.setDate(end.getDate() + parseInt(subForm.duration || '30'))
     await fetch('/api/subscriptions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ playerId, ...subForm }),
+      body: JSON.stringify({
+        playerId,
+        branchId:  subForm.branchId,
+        amount:    subForm.amount,
+        startDate: start.toISOString().split('T')[0],
+        endDate:   end.toISOString().split('T')[0],
+      }),
     })
     setLoading(false); setSubFormFor(null); setSubForm(emptySubForm())
     load(query)
@@ -185,7 +198,7 @@ export default function PlayersPage() {
     setEditingSub(s.id)
     setSubEdit({
       amount:      String(s.amount),
-      sessionType: s.sessionType ?? '',
+      sessionType: '',
       status:      s.status,
       branchId:    String(s.branchId),
       startDate:   s.startDate.slice(0, 10),
@@ -211,16 +224,16 @@ export default function PlayersPage() {
 
   // ── Derived ───────────────────────────────────────────────────────────────
   const activeCount = players.filter(p => p.subscriptions.some(s => s.status === 'active')).length
-  const ageLabel    = (ag: string | null) => {
+  const ageLabel = (ag: string | null) => {
     if (!ag) return null
     const found = ageGroups.find(g => g.key === ag)
     if (!found) return ag
     return (dir === 'ltr' && found.labelEn) ? found.labelEn : found.label
   }
-  const trainLabel  = (tt: string | null) =>
-    tt === 'fitness' ? t('players_train_fitness')
-    : tt === 'football' ? t('players_train_football')
-    : tt === 'pro' ? t('players_train_pro') : null
+  const trainLabel = (tt: string | null) => {
+    if (!tt) return null
+    return trainingTypes.find(t => t.key === tt)?.label ?? tt
+  }
 
   // ── Export ────────────────────────────────────────────────────────────────
   function buildCSV(): { sheets: CsvSheet[]; filename: string } {
@@ -308,7 +321,7 @@ export default function PlayersPage() {
                   style={{ ...inputStyle, minHeight: '44px' }}>
                   <option value="">اختر الفرع...</option>
                   {branches.map(b => (
-                    <option key={b.id} value={b.id}>{b.name}{b.year ? ` (${b.year})` : ''}</option>
+                    <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
                 </select>
               </Field>
@@ -338,12 +351,12 @@ export default function PlayersPage() {
               <div>
                 <label style={labelStyle}>{t('players_training_type')}</label>
                 <div style={{ display: 'flex', gap: '0.625rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
-                  {TRAINING_TYPES.map(tt => {
-                    const active = form.trainingType === tt
-                    const price  = lookupPrice(pricing, form.ageGroup, tt)
+                  {trainingTypes.map(tt => {
+                    const active = form.trainingType === tt.key
+                    const price  = lookupPrice(pricing, form.ageGroup, tt.key)
                     return (
-                      <button key={tt} type="button"
-                        onClick={() => setForm({ ...form, trainingType: active ? '' : tt })}
+                      <button key={tt.key} type="button"
+                        onClick={() => setForm({ ...form, trainingType: active ? '' : tt.key })}
                         style={{
                           flex: '1 1 100px', minHeight: '54px', borderRadius: '10px',
                           border: `1.5px solid ${active ? 'var(--accent)' : 'var(--border-strong)'}`,
@@ -352,7 +365,7 @@ export default function PlayersPage() {
                           fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer', transition: 'all 0.15s',
                           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px',
                         }}>
-                        <span>{tt === 'fitness' ? t('players_train_fitness') : tt === 'football' ? t('players_train_football') : t('players_train_pro')}</span>
+                        <span>{tt.label}</span>
                         {price !== null && price > 0 && form.ageGroup && (
                           <span style={{ fontSize: '0.7rem', fontWeight: 600, opacity: active ? 0.9 : 0.6 }}>
                             {price.toLocaleString()} ج
@@ -549,7 +562,7 @@ export default function PlayersPage() {
                                     onChange={e => setSubForm({ ...subForm, branchId: e.target.value })}
                                     style={{ ...inputStyle, minHeight: '40px' }}>
                                     <option value="">اختر...</option>
-                                    {branches.map(b => <option key={b.id} value={b.id}>{b.name}{b.year ? ` (${b.year})` : ''}</option>)}
+                                    {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                                   </select>
                                 </div>
                                 <div>
@@ -558,28 +571,18 @@ export default function PlayersPage() {
                                     onChange={e => setSubForm({ ...subForm, amount: e.target.value })}
                                     style={{ ...inputStyle, minHeight: '40px' }} placeholder="0" inputMode="numeric" />
                                 </div>
-                                <div>
-                                  <label style={labelStyle}>تاريخ البداية *</label>
-                                  <input type="date" required value={subForm.startDate}
-                                    onChange={e => setSubForm({ ...subForm, startDate: e.target.value })}
-                                    style={{ ...inputStyle, minHeight: '40px' }} />
-                                </div>
-                                <div>
-                                  <label style={labelStyle}>تاريخ الانتهاء *</label>
-                                  <input type="date" required value={subForm.endDate}
-                                    onChange={e => setSubForm({ ...subForm, endDate: e.target.value })}
-                                    style={{ ...inputStyle, minHeight: '40px' }} />
-                                </div>
                                 <div style={{ gridColumn: '1/-1' }}>
-                                  <label style={labelStyle}>نوع السيشن</label>
-                                  <select value={subForm.sessionType}
-                                    onChange={e => setSubForm({ ...subForm, sessionType: e.target.value })}
+                                  <label style={labelStyle}>مدة الاشتراك</label>
+                                  <select value={subForm.duration}
+                                    onChange={e => setSubForm({ ...subForm, duration: e.target.value })}
                                     style={{ ...inputStyle, minHeight: '40px' }}>
-                                    <option value="">اختر...</option>
-                                    {SESSION_TYPES.map(s => <option key={s} value={s}>{s}</option>)}
+                                    <option value="30">شهر (30 يوم)</option>
+                                    <option value="90">3 شهور (90 يوم)</option>
+                                    <option value="365">سنة (365 يوم)</option>
                                   </select>
                                 </div>
                               </div>
+                              <div style={{ display: 'flex', gap: '0.5rem' }}>                              </div>
                               <div style={{ display: 'flex', gap: '0.5rem' }}>
                                 <button onClick={() => addSubscription(p.id)} disabled={loading}
                                   style={{ ...btnPrimary, minHeight: '40px', flex: 1, fontSize: '0.84rem', opacity: loading ? 0.6 : 1 }}>

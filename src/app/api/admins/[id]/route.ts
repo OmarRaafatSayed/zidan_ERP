@@ -23,7 +23,7 @@ export async function GET(
       allowedTabs: JSON.parse(admin.allowedTabs) as string[],
     })
   } catch (error) {
-    console.error('GET /api/admins/:id error:', error)
+    console.error('[API ERROR] GET /api/admins/:id', error)
     return NextResponse.json({ error: 'Failed to fetch admin' }, { status: 500 })
   }
 }
@@ -57,7 +57,7 @@ export async function PATCH(
       allowedTabs: JSON.parse(admin.allowedTabs) as string[],
     })
   } catch (error) {
-    console.error('PATCH /api/admins/:id error:', error)
+    console.error('[API ERROR] PATCH /api/admins/:id', error)
     return NextResponse.json({ error: 'Failed to update admin' }, { status: 500 })
   }
 }
@@ -77,7 +77,7 @@ export async function DELETE(
     
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('DELETE /api/admins/:id error:', error)
+    console.error('[API ERROR] DELETE /api/admins/:id', error)
     return NextResponse.json({ error: 'Failed to delete admin' }, { status: 500 })
   }
 }

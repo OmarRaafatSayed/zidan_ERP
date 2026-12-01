@@ -23,11 +23,16 @@ function toSlug(raw: string): string {
 }
 
 export async function GET() {
-  await ensureDefaults()
-  const groups = await prisma.ageGroupConfig.findMany({
-    orderBy: [{ order: 'asc' }, { id: 'asc' }],
-  })
-  return NextResponse.json(groups)
+  try {
+    await ensureDefaults()
+    const groups = await prisma.ageGroupConfig.findMany({
+      orderBy: [{ order: 'asc' }, { id: 'asc' }],
+    })
+    return NextResponse.json(groups)
+  } catch (err) {
+    console.error('[API ERROR] GET /api/age-groups', err)
+    return NextResponse.json([]) // graceful fallback — render empty state
+  }
 }
 
 export async function POST(req: Request) {
@@ -59,7 +64,7 @@ export async function POST(req: Request) {
     })
     return NextResponse.json(created, { status: 201 })
   } catch (err) {
-    console.error('POST /api/age-groups error:', err)
+    console.error('[API ERROR] POST /api/age-groups', err)
     return NextResponse.json({ error: 'Failed to create age group' }, { status: 500 })
   }
 }
@@ -79,7 +84,7 @@ export async function PATCH(req: Request) {
     const updated = await prisma.ageGroupConfig.update({ where: { id }, data })
     return NextResponse.json(updated)
   } catch (err) {
-    console.error('PATCH /api/age-groups error:', err)
+    console.error('[API ERROR] PATCH /api/age-groups', err)
     return NextResponse.json({ error: 'Failed to update age group' }, { status: 500 })
   }
 }
@@ -97,7 +102,7 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json({ ok: true })
   } catch (err) {
-    console.error('DELETE /api/age-groups error:', err)
+    console.error('[API ERROR] DELETE /api/age-groups', err)
     return NextResponse.json({ error: 'Failed to delete age group' }, { status: 500 })
   }
 }

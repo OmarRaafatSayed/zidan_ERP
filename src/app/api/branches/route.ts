@@ -32,8 +32,8 @@ export async function GET() {
 
     return NextResponse.json(result)
   } catch (err) {
-    console.error('GET /api/branches error:', err)
-    return NextResponse.json({ error: 'Failed to fetch branches' }, { status: 500 })
+    console.error('[API ERROR] GET /api/branches', err)
+    return NextResponse.json([]) // graceful fallback — render empty state
   }
 }
 
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     })
     return NextResponse.json(branch, { status: 201 })
   } catch (err) {
-    console.error('POST /api/branches error:', err)
+    console.error('[API ERROR] POST /api/branches', err)
     return NextResponse.json({ error: 'Failed to create branch' }, { status: 500 })
   }
 }
@@ -73,7 +73,7 @@ export async function PUT(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
       return NextResponse.json({ error: 'Branch not found' }, { status: 404 })
     }
-    console.error('PUT /api/branches error:', err)
+    console.error('[API ERROR] PUT /api/branches', err)
     return NextResponse.json({ error: 'Failed to update branch' }, { status: 500 })
   }
 }
@@ -98,7 +98,7 @@ export async function DELETE(req: Request) {
         )
       }
     }
-    console.error('DELETE /api/branches error:', err)
+    console.error('[API ERROR] DELETE /api/branches', err)
     return NextResponse.json({ error: 'Failed to delete branch' }, { status: 500 })
   }
 }

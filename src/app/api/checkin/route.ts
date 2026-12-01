@@ -23,8 +23,8 @@ export async function GET(req: Request) {
     })
     return NextResponse.json(checkIns)
   } catch (err) {
-    console.error('GET /api/checkin error:', err)
-    return NextResponse.json({ error: 'Failed to fetch check-ins' }, { status: 500 })
+    console.error('[API ERROR] GET /api/checkin', err)
+    return NextResponse.json([]) // graceful fallback — render empty state
   }
 }
 
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
       return NextResponse.json({ error: 'Branch or player not found' }, { status: 404 })
     }
-    console.error('POST /api/checkin error:', err)
+    console.error('[API ERROR] POST /api/checkin', err)
     return NextResponse.json({ error: 'Failed to create check-in' }, { status: 500 })
   }
 }

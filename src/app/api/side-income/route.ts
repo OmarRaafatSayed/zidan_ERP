@@ -19,8 +19,8 @@ export async function GET(req: Request) {
     const total = items.reduce((sum, i) => sum + i.amount, 0)
     return NextResponse.json({ items, total })
   } catch (err) {
-    console.error('GET /api/side-income error:', err)
-    return NextResponse.json({ error: 'Failed to fetch side income' }, { status: 500 })
+    console.error('[API ERROR] GET /api/side-income', err)
+    return NextResponse.json({ items: [], total: 0 })
   }
 }
 
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     })
     return NextResponse.json(item, { status: 201 })
   } catch (err) {
-    console.error('POST /api/side-income error:', err)
+    console.error('[API ERROR] POST /api/side-income', err)
     return NextResponse.json({ error: 'Failed to create side income entry' }, { status: 500 })
   }
 }
@@ -68,7 +68,7 @@ export async function DELETE(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
       return NextResponse.json({ error: 'Entry not found' }, { status: 404 })
     }
-    console.error('DELETE /api/side-income error:', err)
+    console.error('[API ERROR] DELETE /api/side-income', err)
     return NextResponse.json({ error: 'Failed to delete entry' }, { status: 500 })
   }
 }

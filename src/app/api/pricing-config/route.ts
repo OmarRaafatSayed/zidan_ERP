@@ -86,8 +86,8 @@ export async function GET() {
       pricing: buildMatrix(ageGroups, trainingTypes, rows),
     })
   } catch (err) {
-    console.error('GET /api/pricing-config error:', err)
-    return NextResponse.json({ error: 'Failed to fetch pricing' }, { status: 500 })
+    console.error('[API ERROR] GET /api/pricing-config', err)
+    return NextResponse.json({ ageGroups: [], trainingTypes: [], pricing: [] })
   }
 }
 
@@ -130,7 +130,7 @@ export async function PUT(req: Request) {
       pricing: buildMatrix(ageGroups, trainingTypes, updated),
     })
   } catch (err) {
-    console.error('PUT /api/pricing-config error:', err)
+    console.error('[API ERROR] PUT /api/pricing-config', err)
     return NextResponse.json({ error: 'Failed to save pricing' }, { status: 500 })
   }
 }

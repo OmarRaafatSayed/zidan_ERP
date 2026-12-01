@@ -17,8 +17,8 @@ export async function GET(req: Request) {
     })
     return NextResponse.json(subs)
   } catch (err) {
-    console.error('GET /api/subscriptions error:', err)
-    return NextResponse.json({ error: 'Failed to fetch subscriptions' }, { status: 500 })
+    console.error('[API ERROR] GET /api/subscriptions', err)
+    return NextResponse.json([]) // graceful fallback — render empty state
   }
 }
 
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Player or branch not found' }, { status: 404 })
       }
     }
-    console.error('POST /api/subscriptions error:', err)
+    console.error('[API ERROR] POST /api/subscriptions', err)
     return NextResponse.json({ error: 'Failed to create subscription' }, { status: 500 })
   }
 }
@@ -94,7 +94,7 @@ export async function PATCH(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
       return NextResponse.json({ error: 'Subscription not found' }, { status: 404 })
     }
-    console.error('PATCH /api/subscriptions error:', err)
+    console.error('[API ERROR] PATCH /api/subscriptions', err)
     return NextResponse.json({ error: 'Failed to update subscription' }, { status: 500 })
   }
 }
@@ -111,7 +111,7 @@ export async function DELETE(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
       return NextResponse.json({ error: 'Subscription not found' }, { status: 404 })
     }
-    console.error('DELETE /api/subscriptions error:', err)
+    console.error('[API ERROR] DELETE /api/subscriptions', err)
     return NextResponse.json({ error: 'Failed to delete subscription' }, { status: 500 })
   }
 }

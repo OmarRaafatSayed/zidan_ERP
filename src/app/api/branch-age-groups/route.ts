@@ -37,8 +37,8 @@ export async function GET(req: Request) {
 
     return NextResponse.json(result)
   } catch (err) {
-    console.error('GET /api/branch-age-groups error:', err)
-    return NextResponse.json({ error: 'Failed to fetch branch age groups' }, { status: 500 })
+    console.error('[API ERROR] GET /api/branch-age-groups', err)
+    return NextResponse.json([]) // graceful fallback — render empty state
   }
 }
 
@@ -107,7 +107,7 @@ export async function PUT(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       return NextResponse.json({ error: 'Duplicate ageGroupKey in request' }, { status: 409 })
     }
-    console.error('PUT /api/branch-age-groups error:', err)
+    console.error('[API ERROR] PUT /api/branch-age-groups', err)
     return NextResponse.json({ error: 'Failed to save branch age groups' }, { status: 500 })
   }
 }

@@ -18,8 +18,8 @@ export async function GET(req: Request) {
     })
     return NextResponse.json(goals)
   } catch (err) {
-    console.error('GET /api/goals error:', err)
-    return NextResponse.json({ error: 'Failed to fetch goals' }, { status: 500 })
+    console.error('[API ERROR] GET /api/goals', err)
+    return NextResponse.json([]) // graceful fallback — render empty state
   }
 }
 
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
       return NextResponse.json({ error: 'Branch not found' }, { status: 404 })
     }
-    console.error('POST /api/goals error:', err)
+    console.error('[API ERROR] POST /api/goals', err)
     return NextResponse.json({ error: 'Failed to save goal' }, { status: 500 })
   }
 }

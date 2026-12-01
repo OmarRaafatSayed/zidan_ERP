@@ -16,6 +16,7 @@ export async function GET(req: Request) {
   const m = searchParams.get('month') ? parseInt(searchParams.get('month')!) : now.getMonth() + 1
   const y = searchParams.get('year')  ? parseInt(searchParams.get('year')!)  : now.getFullYear()
 
+  try {
   // ── Date windows ──────────────────────────────────────────
   const startCurrent  = new Date(y, m - 1, 1)
   const endCurrent    = new Date(y, m, 0, 23, 59, 59, 999)
@@ -116,4 +117,21 @@ export async function GET(req: Request) {
   })
 
   return NextResponse.json(report)
+  } catch (error) {
+    console.error('[API ERROR] GET /api/report', error)
+    const emptyReport = computeMonthlyReport({
+      month: m,
+      year:  y,
+      currentMonthSubscriptions: [],
+      previousMonthSubscriptions: [],
+      renewedPlayerIds: [],
+      previousMonthPlayerIds: [],
+      playersCount: 0,
+      sideIncomeTotal: 0,
+      expenses: [],
+      salaries: [],
+      visitors: [],
+    })
+    return NextResponse.json(emptyReport)
+  }
 }

@@ -23,11 +23,16 @@ async function ensureDefaults() {
 }
 
 export async function GET() {
-  await ensureDefaults()
-  const types = await prisma.trainingTypeConfig.findMany({
-    orderBy: [{ order: 'asc' }, { id: 'asc' }],
-  })
-  return NextResponse.json(types)
+  try {
+    await ensureDefaults()
+    const types = await prisma.trainingTypeConfig.findMany({
+      orderBy: [{ order: 'asc' }, { id: 'asc' }],
+    })
+    return NextResponse.json(types)
+  } catch (err) {
+    console.error('[API ERROR] GET /api/training-types', err)
+    return NextResponse.json([]) // graceful fallback — render empty state
+  }
 }
 
 export async function POST(req: Request) {
@@ -56,7 +61,7 @@ export async function POST(req: Request) {
     })
     return NextResponse.json(created, { status: 201 })
   } catch (err) {
-    console.error('POST /api/training-types error:', err)
+    console.error('[API ERROR] POST /api/training-types', err)
     return NextResponse.json({ error: 'Failed to create training type' }, { status: 500 })
   }
 }
@@ -79,7 +84,7 @@ export async function PATCH(req: Request) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
-    console.error('PATCH /api/training-types error:', err)
+    console.error('[API ERROR] PATCH /api/training-types', err)
     return NextResponse.json({ error: 'Failed to update training type' }, { status: 500 })
   }
 }
@@ -98,7 +103,7 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json({ ok: true })
   } catch (err) {
-    console.error('DELETE /api/training-types error:', err)
+    console.error('[API ERROR] DELETE /api/training-types', err)
     return NextResponse.json({ error: 'Failed to delete training type' }, { status: 500 })
   }
 }
