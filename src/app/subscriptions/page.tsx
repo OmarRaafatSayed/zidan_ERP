@@ -108,15 +108,20 @@ export default function SubscriptionsPage() {
     fetch('/api/subscriptions').then(r => r.json()).then(setSubscriptions)
   }
 
+  function loadTrainingTypes() {
+    fetch('/api/training-types')
+      .then(r => r.json())
+      .then((d: TrainingType[]) => setTrainingTypes(Array.isArray(d) ? d : []))
+      .catch(() => {})
+  }
+
   useEffect(() => {
     loadBranches()
     loadSubs()
+    loadTrainingTypes()
     fetch('/api/pricing-config')
       .then(r => r.json())
-      .then((d: { pricing: PricingRow[]; trainingTypes: TrainingType[] }) => {
-        setPricing(d.pricing ?? [])
-        setTrainingTypes(d.trainingTypes ?? [])
-      })
+      .then((d: { pricing: PricingRow[] }) => setPricing(d.pricing ?? []))
   }, [loadBranches])
 
   useEffect(() => {
