@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
-import { ClipboardList, PlusCircle, ChevronDown, FileX } from 'lucide-react'
+import { ClipboardList, PlusCircle, ChevronDown, FileX, Settings2, Check } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import PageHeader from '@/components/PageHeader'
@@ -9,6 +9,7 @@ import { inputStyle, labelStyle, btnPrimary, btnSecondary, selectStyle } from '@
 import ExportButtons from '@/components/ExportButtons'
 import { fmt, fmtDate } from '@/lib/export'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
+import { loadSettings, saveSettings, type SystemSettings } from '@/lib/systemSettings'
 
 interface Branch { id: number; name: string; ageGroups: BranchAgeGroupItem[] }
 interface BranchAgeGroupItem { ageGroupKey: string; label: string; labelEn: string }
@@ -26,6 +27,30 @@ type BadgeVar = 'neon' | 'danger' | 'default'
 const sv = (s: string): BadgeVar => s === 'active' ? 'neon' : s === 'expired' ? 'danger' : 'default'
 const sl = (s: string) => s === 'active' ? 'نشط' : s === 'expired' ? 'منتهي' : 'ملغي'
 
+function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(!on)}
+      style={{
+        width: '40px', height: '22px', borderRadius: '99px',
+        border: 'none', cursor: 'pointer', flexShrink: 0,
+        backgroundColor: on ? 'var(--accent)' : 'var(--border-strong)',
+        position: 'relative', transition: 'background-color 0.2s',
+      }}
+    >
+      <span style={{
+        position: 'absolute', top: '3px',
+        left: on ? '21px' : '3px',
+        width: '16px', height: '16px', borderRadius: '99px',
+        backgroundColor: 'var(--bg-card)',
+        transition: 'left 0.2s cubic-bezier(0.4,0,0.2,1)',
+        display: 'block',
+      }} />
+    </button>
+  )
+}
+
 export default function SubscriptionsPage() {
   const [branches,      setBranches]      = useState<Branch[]>([])
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
@@ -40,6 +65,20 @@ export default function SubscriptionsPage() {
 
   // Age groups available in the currently-selected branch
   const selectedBranchAgeGroups = branches.find(b => String(b.id) === form.branchId)?.ageGroups ?? []
+
+  // ── Subscription settings (from localStorage) ──
+  const [settings,     setSettings]     = useState<SystemSettings>(loadSettings)
+  const [settingsSaved, setSettingsSaved] = useState(false)
+
+  function updateSetting<K extends keyof SystemSettings>(key: K, val: SystemSettings[K]) {
+    setSettings(s => ({ ...s, [key]: val }))
+    setSettingsSaved(false)
+  }
+  function handleSettingsSave() {
+    saveSettings(settings)
+    setSettingsSaved(true)
+    setTimeout(() => setSettingsSaved(false), 2500)
+  }
 
   const loadBranches = useCallback(() => {
     fetch('/api/branches').then(r => r.ok ? r.json() : Promise.reject()).then(setBranches).catch(() => {})
@@ -415,6 +454,87 @@ export default function SubscriptionsPage() {
               </div>
             </>
           )}
+        </CardContent>
+      </Card>
+
+      {/* ── Subscription Settings Panel ── */}
+      <Card>
+        <CardHeader>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Settings2 size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+            <CardTitle>إعدادات الاشتراكات</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
+            <div>
+              <label style={labelStyle}>مدة الاشتراك الافتراضية (أيام)</label>
+              <input
+                type="number" min={1}
+                value={settings.defaultSubDays}
+                onChange={e => updateSetting('defaultSubDays', parseInt(e.target.value) || 30)}
+                style={{ ...inputStyle, minHeight: '44px' }}
+                dir="ltr"
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>تحذير قرب الانتهاء (أيام)</label>
+              <input
+                type="number" min={0}
+                value={settings.expiryWarnDays}
+                onChange={e => updateSetting('expiryWarnDays', parseInt(e.target.value) || 7)}
+                style={{ ...inputStyle, minHeight: '44px' }}
+                dir="ltr"
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>أيام السماح بعد الانتهاء</label>
+              <input
+                type="number" min={0}
+                value={settings.graceDays}
+                onChange={e => updateSetting('graceDays', parseInt(e.target.value) || 0)}
+                style={{ ...inputStyle, minHeight: '44px' }}
+                dir="ltr"
+              />
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1rem' }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-surface)',
+            }}>
+              <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                تفعيل QR Code للحضور
+              </span>
+              <Toggle on={settings.enableQR} onChange={v => updateSetting('enableQR', v)} />
+            </div>
+            <div style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-surface)',
+            }}>
+              <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                تفعيل نظام الإحالة للزوار
+              </span>
+              <Toggle on={settings.enableReferral} onChange={v => updateSetting('enableReferral', v)} />
+            </div>
+          </div>
+
+          <button
+            onClick={handleSettingsSave}
+            style={{
+              ...btnPrimary, minHeight: '44px',
+              ...(settingsSaved ? {
+                backgroundColor: 'var(--status-success-bg)',
+                color: 'var(--status-success-text)',
+                border: '1.5px solid var(--status-success-text)',
+              } : {}),
+            }}
+          >
+            {settingsSaved
+              ? <><Check size={15} strokeWidth={2.5} style={{ marginLeft: '0.25rem' }} /> تم الحفظ</>
+              : 'حفظ الإعدادات'}
+          </button>
         </CardContent>
       </Card>
     </div>

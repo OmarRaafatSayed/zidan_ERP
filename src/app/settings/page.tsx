@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Users, Palette, Building2, ClipboardList,
+  Users, Palette, Building2,
   Wallet, Database, Plus, Trash2, Check, X,
   Shield, User, ChevronDown, AlertTriangle, Target, DollarSign,
 } from 'lucide-react'
@@ -31,7 +31,7 @@ interface AdminData {
   isActive: boolean; createdAt: string
 }
 
-type Section = 'admins' | 'lang' | 'academy' | 'subs' | 'finance' | 'pricing' | 'system'
+type Section = 'admins' | 'lang' | 'academy' | 'finance' | 'pricing' | 'system'
 
 /* ── Helpers ─────────────────────────────────────────────────────────── */
 const card: React.CSSProperties = {
@@ -462,52 +462,6 @@ function AcademySection() {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   SECTION — Subscriptions & Attendance
-══════════════════════════════════════════════════════════════════════ */
-function SubsSection() {
-  const { t, dir } = useLocale()
-  const [settings, setSettings] = useState<SystemSettings>(loadSettings)
-  const [saved,    setSaved]    = useState(false)
-
-  function update<K extends keyof SystemSettings>(key: K, val: SystemSettings[K]) {
-    setSettings(s => ({ ...s, [key]: val }))
-    setSaved(false)
-  }
-  function handleSave() { saveSettings(settings); setSaved(true); setTimeout(() => setSaved(false), 2500) }
-
-  return (
-    <div dir={dir}>
-      <div style={card}>
-        <h3 style={sectionTitle}>{t('sec_subs')}</h3>
-
-        <Field label={t('subs_default_duration')}>
-          <input style={{ ...inputStyle, maxWidth: '140px' }} type="number" min={1}
-            value={settings.defaultSubDays} onChange={e => update('defaultSubDays', parseInt(e.target.value) || 30)} dir="ltr" />
-        </Field>
-        <Field label={t('subs_warning_days')}>
-          <input style={{ ...inputStyle, maxWidth: '140px' }} type="number" min={0}
-            value={settings.expiryWarnDays} onChange={e => update('expiryWarnDays', parseInt(e.target.value) || 7)} dir="ltr" />
-        </Field>
-        <Field label={t('subs_grace_days')}>
-          <input style={{ ...inputStyle, maxWidth: '140px' }} type="number" min={0}
-            value={settings.graceDays} onChange={e => update('graceDays', parseInt(e.target.value) || 0)} dir="ltr" />
-        </Field>
-
-        <div style={toggleRow}>
-          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>{t('attendance_qr')}</span>
-          <Toggle on={settings.enableQR} onChange={v => update('enableQR', v)} />
-        </div>
-        <div style={toggleRow}>
-          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>{t('visitors_referral')}</span>
-          <Toggle on={settings.enableReferral} onChange={v => update('enableReferral', v)} />
-        </div>
-      </div>
-
-      <SaveBar saved={saved} onSave={handleSave} t={t} />
-    </div>
-  )
-}
 
 /* ══════════════════════════════════════════════════════════════════════
    SECTION — Finance & Monthly Report
@@ -1055,7 +1009,6 @@ export default function SettingsPage() {
     { key: 'admins',  labelKey: 'sec_admins',  shortKey: 'sec_admins_short',  Icon: Users        },
     { key: 'lang',    labelKey: 'sec_lang',    shortKey: 'sec_lang_short',    Icon: Palette      },
     { key: 'academy', labelKey: 'sec_academy', shortKey: 'sec_academy_short', Icon: Building2    },
-    { key: 'subs',    labelKey: 'sec_subs',    shortKey: 'sec_subs_short',    Icon: ClipboardList },
     { key: 'finance', labelKey: 'sec_finance', shortKey: 'sec_finance_short', Icon: Wallet       },
     { key: 'pricing', labelKey: 'sec_pricing', shortKey: 'sec_pricing_short', Icon: DollarSign   },
     { key: 'system',  labelKey: 'sec_system',  shortKey: 'sec_system_short',  Icon: Database     },
@@ -1110,7 +1063,6 @@ export default function SettingsPage() {
       {section === 'admins'  && <AdminsSection />}
       {section === 'lang'    && <LangSection   />}
       {section === 'academy' && <AcademySection />}
-      {section === 'subs'    && <SubsSection   />}
       {section === 'finance' && <FinanceSection />}
       {section === 'pricing' && <PricingSection />}
       {section === 'system'  && <SystemSection  />}
