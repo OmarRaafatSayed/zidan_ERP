@@ -694,7 +694,7 @@ function PricingSection() {
 
   // ── Age-group handlers ─────────────────────────────────────────────
   function resetAgForm() {
-    setAgKey(''); setAgLabel(''); setAgError('')
+    setAgLabel(''); setAgError('')
     setAgEditId(null); setAgShowForm(false)
   }
 
@@ -714,10 +714,17 @@ function PricingSection() {
         })
         if (!res.ok) { setAgError((await res.json()).error || t('error_save')); setAgSubmitting(false); return }
       } else {
+        // Auto-generate key from label: Arabic/any → slugified or timestamp fallback
+        const autoKey = agLabel
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, '_')
+          .replace(/[^a-z0-9_\u0600-\u06ff]/g, '')
+          || `ag_${Date.now()}`
         const res = await fetch('/api/age-groups', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ key: agKey, label: agLabel }),
+          body: JSON.stringify({ key: autoKey, label: agLabel }),
         })
         if (!res.ok) { setAgError((await res.json()).error || t('error_save')); setAgSubmitting(false); return }
       }
@@ -763,18 +770,7 @@ function PricingSection() {
         {agShowForm && (
           <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '10px', padding: '0.875rem 1rem', marginBottom: '0.875rem', border: '1px solid var(--border-default)' }}>
             {agError && <Msg type="error" text={agError} />}
-            <div style={{ display: 'grid', gridTemplateColumns: agEditId ? '1fr' : '1fr 1fr', gap: '0.625rem', marginBottom: '0.75rem' }}>
-              {!agEditId && (
-                <Field label={t('age_groups_key')}>
-                  <input
-                    value={agKey}
-                    onChange={e => setAgKey(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
-                    placeholder="junior / u15 / adults"
-                    style={{ ...inputStyle }} dir="ltr"
-                  />
-                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>{t('age_groups_key_hint')}</span>
-                </Field>
-              )}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.625rem', marginBottom: '0.75rem' }}>
               <Field label={t('age_groups_label')}>
                 <input
                   value={agLabel}
