@@ -1,64 +1,72 @@
 /**
  * GET  /api/pricing-config
  *   Returns all (ageGroup × trainingType) pricing rows for the current
- *   age groups, plus the age group list itself.
+ *   age groups and training types, plus both config lists.
  *   Missing combinations return price 0.
  *
  * PUT  /api/pricing-config
  *   Body: { rows: { ageGroup, trainingType, price }[] }
- *   Upserts each combination. Super-admin only (enforced client-side).
+ *   Upserts each combination.
  */
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
-export const TRAINING_TYPES = ['fitness', 'football', 'pro'] as const
-export type TrainingType = typeof TRAINING_TYPES[number]
-
 export interface PricingRow {
   ageGroup:     string
-  trainingType: TrainingType
+  trainingType: string
   price:        number
 }
 
 export interface AgeGroupOption {
-  id:      number
-  key:     string
-  label:   string
-  labelEn: string
-  order:   number
+  id: number; key: string; label: string; labelEn: string; order: number
 }
 
-/** Seed default age groups if none exist */
+export interface TrainingTypeOption {
+  id: number; key: string; label: string; icon: string; order: number
+}
+
 async function ensureAgeGroups(): Promise<AgeGroupOption[]> {
   const existing = await prisma.ageGroupConfig.findMany({
     orderBy: [{ order: 'asc' }, { id: 'asc' }],
   })
   if (existing.length > 0) return existing
-
   await prisma.ageGroupConfig.createMany({
     data: [
       { key: 'junior', label: 'ناشئين', labelEn: 'Juniors', order: 0 },
       { key: 'senior', label: 'كبار',   labelEn: 'Seniors', order: 1 },
     ],
   })
-  return prisma.ageGroupConfig.findMany({
-    orderBy: [{ order: 'asc' }, { id: 'asc' }],
-  })
+  return prisma.ageGroupConfig.findMany({ orderBy: [{ order: 'asc' }, { id: 'asc' }] })
 }
 
-/** Build the full matrix, filling missing DB rows with 0 */
+async function ensureTrainingTypes(): Promise<TrainingTypeOption[]> {
+  const existing = await prisma.trainingTypeConfig.findMany({
+    orderBy: [{ order: 'asc' }, { id: 'asc' }],
+  })
+  if (existing.length > 0) return existing
+  await prisma.trainingTypeConfig.createMany({
+    data: [
+      { key: 'fitness',  label: 'فتنس',    icon: '🏋️', order: 0 },
+      { key: 'football', label: 'كورة',    icon: '⚽',  order: 1 },
+      { key: 'pro',      label: 'احترافي', icon: '🏆', order: 2 },
+    ],
+  })
+  return prisma.trainingTypeConfig.findMany({ orderBy: [{ order: 'asc' }, { id: 'asc' }] })
+}
+
 function buildMatrix(
   ageGroups: AgeGroupOption[],
-  rows: { ageGroup: string; trainingType: string; price: number }[]
+  trainingTypes: TrainingTypeOption[],
+  rows: { ageGroup: string; trainingType: string; price: number }[],
 ): PricingRow[] {
   const map = new Map(rows.map(r => [`${r.ageGroup}:${r.trainingType}`, r.price]))
   const result: PricingRow[] = []
   for (const ag of ageGroups) {
-    for (const tt of TRAINING_TYPES) {
+    for (const tt of trainingTypes) {
       result.push({
-        ageGroup: ag.key,
-        trainingType: tt,
-        price: map.get(`${ag.key}:${tt}`) ?? 0,
+        ageGroup:     ag.key,
+        trainingType: tt.key,
+        price:        map.get(`${ag.key}:${tt.key}`) ?? 0,
       })
     }
   }
@@ -66,12 +74,21 @@ function buildMatrix(
 }
 
 export async function GET() {
-  const ageGroups = await ensureAgeGroups()
-  const rows = await prisma.pricingConfig.findMany()
-  return NextResponse.json({
-    ageGroups,
-    pricing: buildMatrix(ageGroups, rows),
-  })
+  try {
+    const [ageGroups, trainingTypes, rows] = await Promise.all([
+      ensureAgeGroups(),
+      ensureTrainingTypes(),
+      prisma.pricingConfig.findMany(),
+    ])
+    return NextResponse.json({
+      ageGroups,
+      trainingTypes,
+      pricing: buildMatrix(ageGroups, trainingTypes, rows),
+    })
+  } catch (err) {
+    console.error('GET /api/pricing-config error:', err)
+    return NextResponse.json({ error: 'Failed to fetch pricing' }, { status: 500 })
+  }
 }
 
 export async function PUT(req: Request) {
@@ -81,29 +98,37 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'rows array required' }, { status: 400 })
     }
 
-    // Fetch valid age group keys from DB
-    const validGroups = await prisma.ageGroupConfig.findMany({ select: { key: true } })
-    const validKeys = new Set(validGroups.map(g => g.key))
+    const [validGroups, validTTypes] = await Promise.all([
+      prisma.ageGroupConfig.findMany({ select: { key: true } }),
+      prisma.trainingTypeConfig.findMany({ select: { key: true } }),
+    ])
+    const validAG  = new Set(validGroups.map(g => g.key))
+    const validTT  = new Set(validTTypes.map(t => t.key))
 
     const ops = rows
-      .filter(r =>
-        validKeys.has(r.ageGroup) &&
-        (TRAINING_TYPES as readonly string[]).includes(r.trainingType)
-      )
+      .filter(r => validAG.has(r.ageGroup) && validTT.has(r.trainingType))
       .map(r =>
         prisma.pricingConfig.upsert({
-          where: { ageGroup_trainingType: { ageGroup: r.ageGroup, trainingType: r.trainingType } },
+          where:  { ageGroup_trainingType: { ageGroup: r.ageGroup, trainingType: r.trainingType } },
           create: { ageGroup: r.ageGroup, trainingType: r.trainingType, price: Number(r.price) },
           update: { price: Number(r.price) },
         })
       )
 
     await prisma.$transaction(ops)
-    const updated = await prisma.pricingConfig.findMany()
-    const ageGroups = await prisma.ageGroupConfig.findMany({
-      orderBy: [{ order: 'asc' }, { id: 'asc' }],
+
+    const [ageGroups, trainingTypes, updated] = await Promise.all([
+      prisma.ageGroupConfig.findMany({ orderBy: [{ order: 'asc' }, { id: 'asc' }] }),
+      prisma.trainingTypeConfig.findMany({ orderBy: [{ order: 'asc' }, { id: 'asc' }] }),
+      prisma.pricingConfig.findMany(),
+    ])
+
+    return NextResponse.json({
+      ok: true,
+      ageGroups,
+      trainingTypes,
+      pricing: buildMatrix(ageGroups, trainingTypes, updated),
     })
-    return NextResponse.json({ ok: true, ageGroups, pricing: buildMatrix(ageGroups, updated) })
   } catch (err) {
     console.error('PUT /api/pricing-config error:', err)
     return NextResponse.json({ error: 'Failed to save pricing' }, { status: 500 })

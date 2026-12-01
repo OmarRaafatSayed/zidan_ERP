@@ -240,3 +240,20 @@ model AgeGroupConfig {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+/**
+ * TrainingTypeConfig — user-defined training types (e.g. "fitness", "football").
+ * key:   internal slug used in PricingConfig & Subscription.trainingType
+ * label: Arabic display name
+ * icon:  emoji or short icon string shown in UI
+ * order: sort order
+ */
+model TrainingTypeConfig {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  label     String
+  icon      String   @default("🏋️")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

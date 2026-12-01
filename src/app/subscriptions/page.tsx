@@ -18,6 +18,7 @@ import { loadSettings, saveSettings, type SystemSettings } from '@/lib/systemSet
 interface Branch { id: number; name: string; ageGroups: BranchAgeGroupItem[] }
 interface BranchAgeGroupItem { ageGroupKey: string; label: string; labelEn: string }
 interface PricingRow { ageGroup: string; trainingType: string; price: number }
+interface TrainingType { id: number; key: string; label: string; icon: string; order: number }
 interface Subscription {
   id: number
   player: { name: string; phone: string | null }
@@ -31,19 +32,13 @@ interface Subscription {
 }
 
 /* ── Constants ───────────────────────────────────────────────────────── */
-const TRAINING_TYPES = [
-  { key: 'fitness',  label: 'فتنس',     icon: '🏋️' },
-  { key: 'football', label: 'كورة',     icon: '⚽' },
-  { key: 'pro',      label: 'احترافي',  icon: '🏆' },
-] as const
-
-type TrainingKey = typeof TRAINING_TYPES[number]['key']
+type TrainingKey = string
 
 type BadgeVar = 'neon' | 'danger' | 'default'
 const sv = (s: string): BadgeVar => s === 'active' ? 'neon' : s === 'expired' ? 'danger' : 'default'
 const sl = (s: string) => s === 'active' ? 'نشط' : s === 'expired' ? 'منتهي' : 'ملغي'
-const trainingLabel = (key: string | null) =>
-  TRAINING_TYPES.find(t => t.key === key)?.label ?? key ?? '—'
+const trainingLabel = (key: string | null, types: TrainingType[]) =>
+  types.find(t => t.key === key)?.label ?? key ?? '—'
 
 /* ── Toggle ──────────────────────────────────────────────────────────── */
 function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
@@ -71,6 +66,7 @@ export default function SubscriptionsPage() {
   const [branches,       setBranches]       = useState<Branch[]>([])
   const [subscriptions,  setSubscriptions]  = useState<Subscription[]>([])
   const [pricing,        setPricing]        = useState<PricingRow[]>([])
+  const [trainingTypes,  setTrainingTypes]  = useState<TrainingType[]>([])
   const [showForm,       setShowForm]       = useState(false)
   const [playerSearch,   setPlayerSearch]   = useState('')
   const [selectedPlayer, setSelectedPlayer] = useState<PlayerResult | null>(null)
@@ -117,7 +113,10 @@ export default function SubscriptionsPage() {
     loadSubs()
     fetch('/api/pricing-config')
       .then(r => r.json())
-      .then((d: { pricing: PricingRow[] }) => setPricing(d.pricing ?? []))
+      .then((d: { pricing: PricingRow[]; trainingTypes: TrainingType[] }) => {
+        setPricing(d.pricing ?? [])
+        setTrainingTypes(d.trainingTypes ?? [])
+      })
   }, [loadBranches])
 
   useEffect(() => {
@@ -175,7 +174,7 @@ export default function SubscriptionsPage() {
               headers: ['اللاعب', 'الموبايل', 'الفرع', 'نوع التدريب', 'المبلغ (ج)', 'البداية', 'الانتهاء', 'الحالة'],
               rows: subscriptions.map(s => [
                 s.player.name, s.player.phone ?? '',
-                s.branch.name, trainingLabel(s.trainingType),
+                s.branch.name, trainingLabel(s.trainingType, trainingTypes),
                 fmt(s.amount), fmtDate(s.startDate), fmtDate(s.endDate), sl(s.status),
               ]),
             } as CsvSheet],
@@ -186,7 +185,7 @@ export default function SubscriptionsPage() {
             const rows = subscriptions.map((s, i) => `
               <tr>
                 <td>${i + 1}</td><td>${s.player.name}</td><td>${s.branch.name}</td>
-                <td>${trainingLabel(s.trainingType)}</td>
+                <td>${trainingLabel(s.trainingType, trainingTypes)}</td>
                 <td class="amount">${fmt(s.amount)} ج</td>
                 <td dir="ltr">${fmtDate(s.startDate)}</td>
                 <td dir="ltr">${fmtDate(s.endDate)}</td>
@@ -303,41 +302,43 @@ export default function SubscriptionsPage() {
                   {/* Training type — card-style picker */}
                   <div style={{ gridColumn: '1/-1' }}>
                     <label style={{ ...labelStyle, marginBottom: '0.625rem' }}>نوع التدريب</label>
-                    <div style={{ display: 'flex', gap: '0.625rem', flexWrap: 'wrap' }}>
-                      {TRAINING_TYPES.map(tt => {
-                        const on = form.trainingType === tt.key
-                        const price = form.ageGroupKey
-                          ? pricing.find(p => p.ageGroup === form.ageGroupKey && p.trainingType === tt.key)?.price
-                          : undefined
-                        return (
-                          <button
-                            key={tt.key} type="button"
-                            onClick={() => setForm(f => ({ ...f, trainingType: tt.key }))}
-                            style={{
-                              flex: '1 1 100px',
-                              padding: '0.75rem 1rem',
-                              borderRadius: '12px',
-                              border: '1.5px solid',
-                              borderColor: on ? 'var(--accent-border)' : 'var(--border-default)',
-                              backgroundColor: on ? 'var(--accent-subtle)' : 'var(--bg-surface)',
-                              cursor: 'pointer',
-                              textAlign: 'center',
-                              transition: 'all 0.12s',
-                            }}
-                          >
-                            <div style={{ fontSize: '1.4rem', marginBottom: '0.2rem' }}>{tt.icon}</div>
-                            <div style={{ fontSize: '0.84rem', fontWeight: 700, color: on ? 'var(--accent)' : 'var(--text-primary)' }}>
-                              {tt.label}
-                            </div>
-                            {price !== undefined && (
-                              <div style={{ fontSize: '0.72rem', color: on ? 'var(--accent)' : 'var(--text-muted)', marginTop: '0.2rem', fontVariantNumeric: 'tabular-nums' }}>
-                                {price > 0 ? `${price.toLocaleString()} ج` : '—'}
+                    {trainingTypes.length === 0 ? (
+                      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        لا توجد أنواع تدريب — أضفها من الإعدادات ← الأسعار
+                      </p>
+                    ) : (
+                      <div style={{ display: 'flex', gap: '0.625rem', flexWrap: 'wrap' }}>
+                        {trainingTypes.map(tt => {
+                          const on = form.trainingType === tt.key
+                          const price = form.ageGroupKey
+                            ? pricing.find(p => p.ageGroup === form.ageGroupKey && p.trainingType === tt.key)?.price
+                            : undefined
+                          return (
+                            <button
+                              key={tt.key} type="button"
+                              onClick={() => setForm(f => ({ ...f, trainingType: tt.key }))}
+                              style={{
+                                flex: '1 1 100px', padding: '0.75rem 1rem', borderRadius: '12px',
+                                border: '1.5px solid',
+                                borderColor: on ? 'var(--accent-border)' : 'var(--border-default)',
+                                backgroundColor: on ? 'var(--accent-subtle)' : 'var(--bg-surface)',
+                                cursor: 'pointer', textAlign: 'center', transition: 'all 0.12s',
+                              }}
+                            >
+                              <div style={{ fontSize: '1.4rem', marginBottom: '0.2rem' }}>{tt.icon}</div>
+                              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: on ? 'var(--accent)' : 'var(--text-primary)' }}>
+                                {tt.label}
                               </div>
-                            )}
-                          </button>
-                        )
-                      })}
-                    </div>
+                              {price !== undefined && (
+                                <div style={{ fontSize: '0.72rem', color: on ? 'var(--accent)' : 'var(--text-muted)', marginTop: '0.2rem', fontVariantNumeric: 'tabular-nums' }}>
+                                  {price > 0 ? `${price.toLocaleString()} ج` : '—'}
+                                </div>
+                              )}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
                   </div>
 
                 </div>
@@ -448,7 +449,7 @@ export default function SubscriptionsPage() {
             <>
               {/* Mobile */}
               <div className="mobile-card-list">
-                {subscriptions.map(s => <SubscriptionCard key={s.id} sub={s} />)}
+                {subscriptions.map(s => <SubscriptionCard key={s.id} sub={s} trainingTypes={trainingTypes} />)}
               </div>
               {/* Desktop */}
               <div className="table-desktop table-scroll">
@@ -473,7 +474,7 @@ export default function SubscriptionsPage() {
                         <td style={{ padding: '0.75rem 0.5rem', whiteSpace: 'nowrap' }}>
                           {s.trainingType ? (
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.15rem 0.5rem', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                              {TRAINING_TYPES.find(t => t.key === s.trainingType)?.icon} {trainingLabel(s.trainingType)}
+                              {trainingTypes.find(t => t.key === s.trainingType)?.icon} {trainingLabel(s.trainingType, trainingTypes)}
                             </span>
                           ) : <span style={{ color: 'var(--text-disabled)' }}>—</span>}
                         </td>
@@ -556,7 +557,7 @@ export default function SubscriptionsPage() {
 }
 
 /* ── Mobile card ── */
-function SubscriptionCard({ sub: s }: { sub: Subscription }) {
+function SubscriptionCard({ sub: s, trainingTypes }: { sub: Subscription; trainingTypes: TrainingType[] }) {
   return (
     <div style={{ padding: '0.875rem', borderRadius: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem' }}>
@@ -574,7 +575,7 @@ function SubscriptionCard({ sub: s }: { sub: Subscription }) {
         </span>
         {s.trainingType && (
           <span style={{ padding: '0.15rem 0.5rem', borderRadius: '6px', backgroundColor: 'var(--bg-surface-2)', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-            {TRAINING_TYPES.find(t => t.key === s.trainingType)?.icon} {TRAINING_TYPES.find(t => t.key === s.trainingType)?.label}
+            {trainingTypes.find(t => t.key === s.trainingType)?.icon} {trainingTypes.find(t => t.key === s.trainingType)?.label}
           </span>
         )}
       </div>
