@@ -468,14 +468,16 @@ export default function SubscriptionsPage() {
         <CardContent>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
             <div>
-              <label style={labelStyle}>مدة الاشتراك الافتراضية (أيام)</label>
-              <input
-                type="number" min={1}
+              <label style={labelStyle}>مدة الاشتراك الافتراضية</label>
+              <select
                 value={settings.defaultSubDays}
-                onChange={e => updateSetting('defaultSubDays', parseInt(e.target.value) || 30)}
+                onChange={e => updateSetting('defaultSubDays', parseInt(e.target.value))}
                 style={{ ...inputStyle, minHeight: '44px' }}
-                dir="ltr"
-              />
+              >
+                <option value={30}>شهر (30 يوم)</option>
+                <option value={90}>3 شهور (90 يوم)</option>
+                <option value={365}>سنة (365 يوم)</option>
+              </select>
             </div>
             <div>
               <label style={labelStyle}>تحذير قرب الانتهاء (أيام)</label>
