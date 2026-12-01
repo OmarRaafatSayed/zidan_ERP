@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 import { useState, useEffect, useCallback } from 'react'
 import {
   ClipboardList, PlusCircle, ChevronDown, FileX,
@@ -17,13 +17,11 @@ import { loadSettings, saveSettings, type SystemSettings } from '@/lib/systemSet
 /* ── Types ─────────────────────────────────────────────────────────── */
 interface Branch { id: number; name: string; ageGroups: BranchAgeGroupItem[] }
 interface BranchAgeGroupItem { ageGroupKey: string; label: string; labelEn: string }
-interface PricingRow { ageGroup: string; trainingType: string; price: number }
-interface TrainingType { id: number; key: string; label: string; icon: string; order: number }
+interface TrainingType { id: number; key: string; label: string; order: number }
 interface Subscription {
   id: number
   player: { name: string; phone: string | null }
   branch: { name: string }
-  ageGroupKey: string | null
   trainingType: string | null
   amount: number; startDate: string; endDate: string; status: string
 }
@@ -58,30 +56,25 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 export default function SubscriptionsPage() {
   const [pageTab, setPageTab] = useState<PageTab>('subscriptions')
 
-  /* ── Shared data ── */
   const [branches,      setBranches]      = useState<Branch[]>([])
   const [trainingTypes, setTrainingTypes] = useState<TrainingType[]>([])
-  const [pricing,       setPricing]       = useState<PricingRow[]>([])
-
-  /* ── Subscriptions state ── */
-  const [subscriptions,  setSubscriptions]  = useState<Subscription[]>([])
-  const [showForm,       setShowForm]       = useState(false)
-  const [playerSearch,   setPlayerSearch]   = useState('')
-  const [selectedPlayer, setSelectedPlayer] = useState<PlayerResult | null>(null)
-  const [filterBranch,   setFilterBranch]   = useState('')
-  const [loading,        setLoading]        = useState(false)
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([])
+  const [showForm,      setShowForm]      = useState(false)
+  const [playerSearch,  setPlayerSearch]  = useState('')
+  const [selectedPlayer,setSelectedPlayer]= useState<PlayerResult | null>(null)
+  const [filterBranch,  setFilterBranch]  = useState('')
+  const [loading,       setLoading]       = useState(false)
   const [form, setForm] = useState({
     playerId: '', branchId: '', ageGroupKey: '', amount: '', startDate: '', endDate: '', notes: '',
   })
 
-  /* ── Training types CRUD state ── */
+  /* Training types CRUD */
   const [ttShowForm,   setTtShowForm]   = useState(false)
   const [ttEditId,     setTtEditId]     = useState<number | null>(null)
   const [ttLabel,      setTtLabel]      = useState('')
-  const [ttIcon,       setTtIcon]       = useState('🏋️')
   const [ttSubmitting, setTtSubmitting] = useState(false)
 
-  /* ── Settings ── */
+  /* Settings */
   const [settings,      setSettings]      = useState<SystemSettings>(loadSettings)
   const [settingsSaved, setSettingsSaved] = useState(false)
   function updateSetting<K extends keyof SystemSettings>(key: K, val: SystemSettings[K]) {
@@ -92,11 +85,9 @@ export default function SubscriptionsPage() {
     setTimeout(() => setSettingsSaved(false), 2500)
   }
 
-  /* ── Derived ── */
   const selectedBranchAgeGroups =
     branches.find(b => String(b.id) === form.branchId)?.ageGroups ?? []
 
-  /* ── Loaders ── */
   const loadBranches = useCallback(() => {
     fetch('/api/branches').then(r => r.ok ? r.json() : Promise.reject()).then(setBranches).catch(() => {})
   }, [])
@@ -113,8 +104,6 @@ export default function SubscriptionsPage() {
 
   useEffect(() => {
     loadBranches(); loadSubs(); loadTrainingTypes()
-    fetch('/api/pricing-config').then(r => r.json())
-      .then((d: { pricing: PricingRow[] }) => setPricing(d.pricing ?? []))
   }, [loadBranches])
 
   useEffect(() => {
@@ -129,7 +118,6 @@ export default function SubscriptionsPage() {
       : loadSubs()
   }, [filterBranch])
 
-  /* auto end date */
   useEffect(() => {
     if (form.startDate && settings.defaultSubDays) {
       const end = new Date(form.startDate)
@@ -152,10 +140,10 @@ export default function SubscriptionsPage() {
     setLoading(false); setShowForm(false); resetForm(); loadSubs()
   }
 
-  /* ── Training type handlers ── */
-  function startAddTt()  { setTtEditId(null); setTtLabel(''); setTtIcon('🏋️'); setTtShowForm(true) }
-  function startEditTt(tt: TrainingType) { setTtEditId(tt.id); setTtLabel(tt.label); setTtIcon(tt.icon); setTtShowForm(true) }
-  function resetTtForm() { setTtShowForm(false); setTtEditId(null); setTtLabel(''); setTtIcon('🏋️') }
+  /* Training type handlers */
+  function startAddTt()  { setTtEditId(null); setTtLabel(''); setTtShowForm(true) }
+  function startEditTt(tt: TrainingType) { setTtEditId(tt.id); setTtLabel(tt.label); setTtShowForm(true) }
+  function resetTtForm() { setTtShowForm(false); setTtEditId(null); setTtLabel('') }
 
   async function submitTt() {
     if (!ttLabel.trim()) return
@@ -163,12 +151,12 @@ export default function SubscriptionsPage() {
     if (ttEditId) {
       await fetch('/api/training-types', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: ttEditId, label: ttLabel, icon: ttIcon }),
+        body: JSON.stringify({ id: ttEditId, label: ttLabel }),
       })
     } else {
       await fetch('/api/training-types', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label: ttLabel, icon: ttIcon }),
+        body: JSON.stringify({ label: ttLabel }),
       })
     }
     setTtSubmitting(false); resetTtForm(); loadTrainingTypes()
@@ -183,7 +171,6 @@ export default function SubscriptionsPage() {
     loadTrainingTypes()
   }
 
-  /* ── Export ── */
   const exportBtn = subscriptions.length > 0 ? (
     <ExportButtons
       label="الاشتراكات"
@@ -202,20 +189,18 @@ export default function SubscriptionsPage() {
         const total = subscriptions.reduce((s, x) => s + x.amount, 0)
         return {
           title: 'الاشتراكات',
-          body: `<div class="pdf-section">
-            <table>
-              <thead><tr><th>#</th><th>اللاعب</th><th>الفرع</th><th>المبلغ</th><th>البداية</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
-              <tbody>${subscriptions.map((s, i) => `<tr><td>${i+1}</td><td>${s.player.name}</td><td>${s.branch.name}</td><td>${fmt(s.amount)} ج</td><td>${fmtDate(s.startDate)}</td><td>${fmtDate(s.endDate)}</td><td>${sl(s.status)}</td></tr>`).join('')}</tbody>
-              <tr class="total-row"><td colspan="3">الإجمالي</td><td>${fmt(total)} ج</td><td colspan="3"></td></tr>
-            </table></div>`,
+          body: `<div class="pdf-section"><table>
+            <thead><tr><th>#</th><th>اللاعب</th><th>الفرع</th><th>المبلغ</th><th>البداية</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
+            <tbody>${subscriptions.map((s, i) => `<tr><td>${i+1}</td><td>${s.player.name}</td><td>${s.branch.name}</td><td>${fmt(s.amount)} ج</td><td>${fmtDate(s.startDate)}</td><td>${fmtDate(s.endDate)}</td><td>${sl(s.status)}</td></tr>`).join('')}</tbody>
+            <tr class="total-row"><td colspan="3">الإجمالي</td><td>${fmt(total)} ج</td><td colspan="3"></td></tr>
+          </table></div>`,
         } as PdfOptions
       }}
     />
   ) : null
 
-  /* ── Tab strip ── */
   const tabs: { key: PageTab; label: string; icon: React.ElementType }[] = [
-    { key: 'subscriptions', label: 'الاشتراكات', icon: ClipboardList },
+    { key: 'subscriptions', label: 'الاشتراكات',    icon: ClipboardList },
     { key: 'training',      label: 'أنواع التدريب', icon: Dumbbell },
   ]
 
@@ -224,7 +209,7 @@ export default function SubscriptionsPage() {
 
       <PageHeader title="الاشتراكات والتدريبات" subtitle="إدارة اشتراكات اللاعبين وأنواع التدريب" />
 
-      {/* ── Page tab strip ── */}
+      {/* Tab strip */}
       <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <div className="tab-strip-bg" style={{ display: 'inline-flex', gap: '4px', padding: '4px', minWidth: 'max-content' }}>
           {tabs.map(({ key, label, icon: Icon }) => (
@@ -244,10 +229,9 @@ export default function SubscriptionsPage() {
         </div>
       </div>
 
-      {/* ══════════════ TAB: الاشتراكات ══════════════ */}
+      {/* ══════ TAB: الاشتراكات ══════ */}
       {pageTab === 'subscriptions' && (
         <>
-          {/* Filter + actions bar */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
@@ -272,7 +256,6 @@ export default function SubscriptionsPage() {
             </div>
           </div>
 
-          {/* ── Add Form ── */}
           {showForm && (
             <Card>
               <CardHeader>
@@ -293,9 +276,7 @@ export default function SubscriptionsPage() {
                     confirmed={!!selectedPlayer}
                     hint="اكتب حرفين على الأقل للبحث"
                   />
-
                   <div className="form-grid">
-                    {/* Branch */}
                     <div>
                       <label style={labelStyle}>الفرع</label>
                       <select required value={form.branchId}
@@ -305,8 +286,6 @@ export default function SubscriptionsPage() {
                         {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                       </select>
                     </div>
-
-                    {/* Age group */}
                     <div>
                       <label style={labelStyle}>الفئة العمرية</label>
                       <select value={form.ageGroupKey}
@@ -321,44 +300,33 @@ export default function SubscriptionsPage() {
                         ))}
                       </select>
                     </div>
-
-                    {/* Amount */}
                     <div>
                       <label style={labelStyle}>المبلغ (ج)</label>
                       <input required type="number" min="0" value={form.amount}
                         onChange={e => setForm({ ...form, amount: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
                     </div>
-
-                    {/* Start date */}
                     <div>
                       <label style={labelStyle}>تاريخ البداية</label>
                       <input required type="date" value={form.startDate}
                         onChange={e => setForm({ ...form, startDate: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }} />
                     </div>
-
-                    {/* End date */}
                     <div>
                       <label style={labelStyle}>
                         تاريخ الانتهاء
-                        {settings.defaultSubDays > 0 && (
-                          <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 500, marginRight: '0.4rem' }}>• يُحسب تلقائياً</span>
-                        )}
+                        {settings.defaultSubDays > 0 && <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 500, marginRight: '0.4rem' }}>• يُحسب تلقائياً</span>}
                       </label>
                       <input required type="date" value={form.endDate}
                         onChange={e => setForm({ ...form, endDate: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }} />
                     </div>
-
-                    {/* Notes */}
                     <div style={{ gridColumn: '1/-1' }}>
                       <label style={labelStyle}>ملاحظات</label>
                       <input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }} placeholder="ملاحظات..." />
                     </div>
                   </div>
-
                   <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <button type="submit" disabled={loading || !form.playerId}
                       style={{ ...btnPrimary, minHeight: '44px', flex: '1 1 140px', opacity: (loading || !form.playerId) ? 0.5 : 1 }}>
@@ -372,7 +340,6 @@ export default function SubscriptionsPage() {
             </Card>
           )}
 
-          {/* ── List ── */}
           <Card>
             {subscriptions.length > 0 && (
               <CardHeader>
@@ -427,7 +394,6 @@ export default function SubscriptionsPage() {
             </CardContent>
           </Card>
 
-          {/* ── Settings Panel ── */}
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -475,7 +441,7 @@ export default function SubscriptionsPage() {
         </>
       )}
 
-      {/* ══════════════ TAB: أنواع التدريب ══════════════ */}
+      {/* ══════ TAB: أنواع التدريب ══════ */}
       {pageTab === 'training' && (
         <Card>
           <CardHeader>
@@ -492,31 +458,18 @@ export default function SubscriptionsPage() {
             </div>
           </CardHeader>
           <CardContent>
-
-            {/* Add / Edit form */}
             {ttShowForm && (
               <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--border-default)' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.75rem', marginBottom: '0.75rem', alignItems: 'end' }}>
-                  <div>
-                    <label style={labelStyle}>اسم نوع التدريب *</label>
-                    <input
-                      value={ttLabel}
-                      onChange={e => setTtLabel(e.target.value)}
-                      placeholder="مثال: فتنس، كورة، سباحة..."
-                      style={{ ...inputStyle, minHeight: '44px' }}
-                      dir="rtl"
-                      autoFocus
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>الأيقونة</label>
-                    <input
-                      value={ttIcon}
-                      onChange={e => setTtIcon(e.target.value)}
-                      placeholder="🏋️"
-                      style={{ ...inputStyle, minHeight: '44px', width: '70px', textAlign: 'center', fontSize: '1.3rem' }}
-                    />
-                  </div>
+                <div style={{ marginBottom: '0.75rem' }}>
+                  <label style={labelStyle}>اسم نوع التدريب *</label>
+                  <input
+                    value={ttLabel}
+                    onChange={e => setTtLabel(e.target.value)}
+                    placeholder="مثال: فتنس، كورة، سباحة..."
+                    style={{ ...inputStyle, minHeight: '44px' }}
+                    dir="rtl"
+                    autoFocus
+                  />
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button onClick={submitTt} disabled={ttSubmitting || !ttLabel.trim()}
@@ -531,16 +484,13 @@ export default function SubscriptionsPage() {
               </div>
             )}
 
-            {/* List */}
             {trainingTypes.length === 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2.5rem 1rem', gap: '0.625rem', textAlign: 'center' }}>
                 <div style={{ width: '52px', height: '52px', borderRadius: '16px', backgroundColor: 'var(--bg-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Dumbbell size={24} strokeWidth={1.5} color="var(--text-disabled)" />
                 </div>
                 <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>لا توجد أنواع تدريب</p>
-                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '240px', lineHeight: 1.5 }}>
-                  أضف أنواع التدريب المتاحة في الأكاديمية
-                </p>
+                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '240px', lineHeight: 1.5 }}>أضف أنواع التدريب المتاحة في الأكاديمية</p>
                 <button onClick={startAddTt} style={{ ...btnPrimary, marginTop: '0.5rem', minHeight: '44px' }}>
                   <Plus size={14} strokeWidth={2.5} /> إضافة نوع تدريب
                 </button>
@@ -553,25 +503,9 @@ export default function SubscriptionsPage() {
                     padding: '0.875rem 1rem', borderRadius: '12px',
                     backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)',
                   }}>
-                    {/* Icon */}
-                    <div style={{
-                      width: '44px', height: '44px', borderRadius: '12px', flexShrink: 0,
-                      backgroundColor: 'var(--accent-subtle)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '1.4rem',
-                    }}>
-                      {tt.icon}
-                    </div>
-
-                    {/* Label */}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-primary)' }}>{tt.label}</p>
-                      <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '1px' }}>
-                        {pricing.filter(p => p.trainingType === tt.key && p.price > 0).length} سعر مضبوط
-                      </p>
                     </div>
-
-                    {/* Actions */}
                     <div style={{ display: 'flex', gap: '0.375rem', flexShrink: 0 }}>
                       <button onClick={() => startEditTt(tt)}
                         style={{ ...btnSecondary, padding: '0.4rem 0.75rem', fontSize: '0.78rem' }}>
@@ -593,7 +527,6 @@ export default function SubscriptionsPage() {
   )
 }
 
-/* ── Mobile subscription card ── */
 function SubscriptionCard({ sub: s, trainingTypes }: { sub: Subscription; trainingTypes: TrainingType[] }) {
   return (
     <div style={{ padding: '0.875rem', borderRadius: '12px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -612,7 +545,7 @@ function SubscriptionCard({ sub: s, trainingTypes }: { sub: Subscription; traini
         </span>
         {s.trainingType && (
           <span style={{ padding: '0.15rem 0.5rem', borderRadius: '6px', backgroundColor: 'var(--bg-surface-2)', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-            {trainingTypes.find(t => t.key === s.trainingType)?.icon} {trainingLabel(s.trainingType, trainingTypes)}
+            {trainingLabel(s.trainingType, trainingTypes)}
           </span>
         )}
       </div>
