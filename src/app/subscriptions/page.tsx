@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { ClipboardList, PlusCircle, ChevronDown, FileX } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -37,10 +37,21 @@ export default function SubscriptionsPage() {
   })
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    fetch('/api/branches').then(r => r.json()).then(setBranches)
-    loadSubs()
+  const loadBranches = useCallback(() => {
+    fetch('/api/branches').then(r => r.ok ? r.json() : Promise.reject()).then(setBranches).catch(() => {})
   }, [])
+
+  useEffect(() => {
+    loadBranches()
+    loadSubs()
+  }, [loadBranches])
+
+  // Re-fetch branches when user returns to this tab
+  useEffect(() => {
+    const onFocus = () => loadBranches()
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [loadBranches])
 
   useEffect(() => {
     filterBranch
