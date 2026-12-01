@@ -74,7 +74,8 @@ model Subscription {
   branchId      Int
   visitor       Visitor?  @relation(fields: [visitorId], references: [id])
   visitorId     Int?      @unique
-  ageGroupKey   String?   // references AgeGroupConfig.key (which age group this sub is for)
+  ageGroupKey   String?   // references AgeGroupConfig.key
+  trainingType  String?   // "fitness" | "football" | "pro"
   amount        Float
   startDate     DateTime
   endDate       DateTime
