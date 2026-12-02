@@ -281,7 +281,7 @@ export function printPDF(opts: PdfOptions): void {
   </div>
   ${opts.body}
   <div class="footer-line">
-    <span class="footer-brand">madi-ERP</span>
+    <span class="footer-brand">ERP-MDA</span>
     <span>${new Date().toLocaleDateString('ar-EG')}</span>
   </div>
 </body>
