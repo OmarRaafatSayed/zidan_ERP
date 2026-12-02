@@ -24,10 +24,10 @@ export async function GET(req: Request) {
     return NextResponse.json(employees)
   } catch (error) {
     console.error('[API ERROR] GET /api/employees', error)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
-/** POST /api/employees — add an employee to a department */
+/** POST /api/employees ââ add an employee to a department */
 export async function POST(req: Request) {
   try {
     const body = await req.json()

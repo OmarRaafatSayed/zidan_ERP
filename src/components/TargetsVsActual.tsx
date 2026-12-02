@@ -1,6 +1,6 @@
 'use client'
 /**
- * TargetsVsActual -- comparison panel used in the Monthly Report page.
+ * TargetsVsActual ââ comparison panel used in the Monthly Report page.
  *
  * Shows:
  *  - Target vs. Actual bar chart (pure CSS, no external lib)
@@ -8,14 +8,14 @@
  *  - Status badge: exceeded / on-target / below / no-target
  *
  * Receives pre-computed AchievementRow[] from targetMetrics.ts so this
- * component is purely presentational -- no business logic inside.
+ * component is purely presentational ââ no business logic inside.
  */
 import type { Dict } from '@/lib/i18n'
 import { Target } from 'lucide-react'
 import type { AchievementRow, AchievementStatus } from '@/lib/targetMetrics'
 import { useLocale } from '@/lib/LocaleContext'
 
-// ─── Status colours (all CSS tokens) ───────────────────────
+// ââââââ Status colours (all CSS tokens) ââââââââââââââââââââââââââââââââââââââââââââââ
 const STATUS_COLORS: Record<AchievementStatus, { bg: string; text: string; border: string }> = {
   above:     { bg: 'var(--status-success-bg)',   text: 'var(--status-success-text)', border: 'var(--accent-border)' },
   on:        { bg: 'var(--accent-subtle)',        text: 'var(--accent)',              border: 'var(--accent-border)' },
@@ -48,7 +48,7 @@ function StatusBadge({ status, kind, t }: { status: AchievementStatus; kind: 'in
   )
 }
 
-// ─── Bar chart row ───────────────────────────────────────────
+// ââââââ Bar chart row ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
 function BarRow({ row, maxVal, fmt, currency }: {
   row: AchievementRow
   maxVal: number
@@ -121,7 +121,7 @@ function BarRow({ row, maxVal, fmt, currency }: {
   )
 }
 
-// ─── Comparison table ────────────────────────────────────────
+// ââââââ Comparison table ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
 function ComparisonTable({ rows, fmt, currency }: {
   rows: AchievementRow[]
   fmt: (n: number) => string
@@ -172,7 +172,7 @@ function ComparisonTable({ rows, fmt, currency }: {
                 <td style={{ padding: '0.55rem 0.75rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
                   {hasTarget
                     ? `${fmt(row.target!)}${row.def.isPct ? '%' : ' ' + currency}`
-                    : <span style={{ color: 'var(--text-disabled)' }}>--</span>}
+                    : <span style={{ color: 'var(--text-disabled)' }}>ââ</span>}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem', color: 'var(--text-primary)', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                   {row.def.isPct ? `${row.actual}%` : `${fmt(row.actual)} ${currency}`}
@@ -180,10 +180,10 @@ function ComparisonTable({ rows, fmt, currency }: {
                 <td style={{ padding: '0.55rem 0.75rem', color: varColor, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                   {row.variance !== null
                     ? `${row.variance >= 0 ? '+' : ''}${row.def.isPct ? row.variance.toFixed(1) + '%' : fmt(row.variance) + ' ' + currency}`
-                    : <span style={{ color: 'var(--text-disabled)' }}>--</span>}
+                    : <span style={{ color: 'var(--text-disabled)' }}>ââ</span>}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem', color: c.text, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-                  {row.achievementPct !== null ? `${row.achievementPct.toFixed(1)}%` : '--'}
+                  {row.achievementPct !== null ? `${row.achievementPct.toFixed(1)}%` : 'ââ'}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem' }}>
                   <StatusBadge status={row.status} kind={row.def.kind} t={t} />
@@ -197,13 +197,13 @@ function ComparisonTable({ rows, fmt, currency }: {
   )
 }
 
-// ─── Main exported component ─────────────────────────────────
+// ââââââ Main exported component ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
 interface Props {
   rows: AchievementRow[]
   currency?: string
 }
 
-export default function TargetsVsActual({ rows, currency = 'ج.م' }: Props) {
+export default function TargetsVsActual({ rows, currency = 'Ø¬.Ùâ¦' }: Props) {
   const { t, dir } = useLocale()
 
   const withTarget = rows.filter(r => r.target !== null)
@@ -258,7 +258,7 @@ export default function TargetsVsActual({ rows, currency = 'ج.م' }: Props) {
   return (
     <div dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-      {/* ── Chart section ── */}
+      {/* ââââ Chart section ââââ */}
       <div style={{
         backgroundColor: 'var(--bg-card)', borderRadius: '16px',
         border: '1.5px solid var(--border-accent)', overflow: 'hidden',
@@ -273,7 +273,7 @@ export default function TargetsVsActual({ rows, currency = 'ج.م' }: Props) {
             backgroundColor: 'var(--accent)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <Target size={15} strokeWidth={2.2} color="var(--text-on-lime)" />
+            <Target size={15} strokeWidth={2.2} color="var(--text-on-volt)" />
           </div>
           <h3 style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
             {t('target_vs_actual_title')}
@@ -306,7 +306,7 @@ export default function TargetsVsActual({ rows, currency = 'ج.م' }: Props) {
         </div>
       </div>
 
-      {/* ── Detail table ── */}
+      {/* ââââ Detail table ââââ */}
       <div style={{
         backgroundColor: 'var(--bg-card)', borderRadius: '16px',
         border: '1px solid var(--border-default)', overflow: 'hidden',

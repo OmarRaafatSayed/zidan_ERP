@@ -1,10 +1,10 @@
 'use client'
 /**
- * LocaleContext — AR / EN language + RTL/LTR switching.
+ * LocaleContext ââ AR / EN language + RTL/LTR switching.
  *
  * Stability rules (zero render loops):
  * - Initial locale read from localStorage synchronously via lazy useState.
- * - `setLocale` is wrapped in useCallback with empty deps — stable forever.
+ * - `setLocale` is wrapped in useCallback with empty deps ââ stable forever.
  * - Context value is memoized so consumers only re-render when locale changes.
  * - document.documentElement mutations happen inside useEffect only.
  */

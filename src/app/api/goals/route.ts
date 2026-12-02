@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     return NextResponse.json(goals)
   } catch (err) {
     console.error('[API ERROR] GET /api/goals', err)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 

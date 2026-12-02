@@ -24,7 +24,7 @@ import {
   inputStyle, labelStyle,
 } from '@/lib/styles'
 
-/* ── Types ───────────────────────────────────────────────────────────── */
+/* â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 interface AdminData {
   id: number; username: string; displayName: string
   role: 'super_admin' | 'admin'; allowedTabs: string[]
@@ -33,7 +33,7 @@ interface AdminData {
 
 type Section = 'admins' | 'lang' | 'academy' | 'pricing' | 'system'
 
-/* ── Helpers ─────────────────────────────────────────────────────────── */
+/* â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const card: React.CSSProperties = {
   backgroundColor: 'var(--bg-card)', borderRadius: '12px',
   border: '1px solid var(--border-default)',
@@ -109,9 +109,9 @@ function ConfirmModal({
   )
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   SECTION -- Admins & Tab Access
-══════════════════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SECTION â€” Admins & Tab Access
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function AdminsSection() {
   const { t, dir } = useLocale()
   const [admins,    setAdmins]    = useState<AdminData[]>([])
@@ -202,7 +202,7 @@ function AdminsSection() {
 
   return (
     <div dir={dir}>
-      {/* ── Header row ── */}
+      {/* â”€â”€ Header row â”€â”€ */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
         <h3 style={{ ...sectionTitle, marginBottom: 0 }}>
           {t('admins_heading')} ({admins.length})
@@ -214,7 +214,7 @@ function AdminsSection() {
         )}
       </div>
 
-      {/* ── Form ── */}
+      {/* â”€â”€ Form â”€â”€ */}
       {showForm && (
         <div style={{ ...card, marginBottom: '1rem' }}>
           <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>
@@ -234,12 +234,12 @@ function AdminsSection() {
 
             <Field label={editId ? t('admins_password_edit') : t('admins_password')}>
               <input type="password" value={password} onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••" style={inputStyle} />
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" style={inputStyle} />
             </Field>
 
             <Field label={t('admins_display_name')}>
               <input type="text" value={displayName} onChange={e => setDisplayName(e.target.value)}
-                placeholder={dir === 'rtl' ? 'مثال: أحمد محمد' : 'e.g. Ahmed Mohamed'}
+                placeholder={dir === 'rtl' ? 'Ù…Ø«Ø§Ù„: Ø£Ø­Ù…Ø¯ Ù…Ø­Ù…Ø¯' : 'e.g. Ahmed Mohamed'}
                 style={inputStyle} />
             </Field>
 
@@ -325,7 +325,7 @@ function AdminsSection() {
         </div>
       )}
 
-      {/* ── Admin list ── */}
+      {/* â”€â”€ Admin list â”€â”€ */}
       <div style={card}>
         {loading ? (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', textAlign: 'center', padding: '1rem 0' }}>{t('loading')}</p>
@@ -369,9 +369,9 @@ function AdminsSection() {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   SECTION -- Language & Appearance
-══════════════════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SECTION â€” Language & Appearance
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function LangSection() {
   const { t, locale, dir } = useLocale()
   const { theme } = useTheme()
@@ -388,7 +388,7 @@ function LangSection() {
           </div>
           <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
             {locale === 'ar'
-              ? 'النظام يعمل باللغة العربية (RTL). اضغط للتبديل للإنجليزية.'
+              ? 'Ø§Ù„Ù†Ø¸Ø§Ù… ÙŠØ¹Ù…Ù„ Ø¨Ø§Ù„Ù„ØºØ© Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© (RTL). Ø§Ø¶ØºØ· Ù„Ù„ØªØ¨Ø¯ÙŠÙ„ Ù„Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ©.'
               : 'System is in English (LTR). Click to switch to Arabic.'}
           </p>
         </div>
@@ -408,9 +408,9 @@ function LangSection() {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   SECTION -- Academy & Branches
-══════════════════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SECTION â€” Academy & Branches
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function AcademySection() {
   const { t, dir } = useLocale()
   const [settings, setSettings] = useState<SystemSettings>(loadSettings)
@@ -437,7 +437,7 @@ function AcademySection() {
         </Field>
         <Field label={t('academy_currency')}>
           <input style={{ ...inputStyle, maxWidth: '120px' }} value={settings.currency}
-            onChange={e => update('currency', e.target.value)} placeholder="ج.م" dir="ltr" />
+            onChange={e => update('currency', e.target.value)} placeholder="Ø¬.Ù…" dir="ltr" />
         </Field>
       </div>
 
@@ -462,9 +462,9 @@ function AcademySection() {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   SECTION -- Subscription Pricing
-══════════════════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SECTION â€” Subscription Pricing
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 interface AgeGroupCfg     { id: number; key: string; label: string; labelEn: string; order: number }
 interface TrainingTypeCfg { id: number; key: string; label: string; icon: string;    order: number }
 interface PricingRowCfg   { ageGroup: string; trainingType: string; price: number }
@@ -480,7 +480,7 @@ function PricingSection() {
   const [saved,         setSaved]         = useState(false)
   const [loading,       setLoading]       = useState(true)
 
-  // ── Age-group editor ──────────────────────────────────────────────
+  // â”€â”€ Age-group editor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [agShowForm,   setAgShowForm]   = useState(false)
   const [agEditId,     setAgEditId]     = useState<number | null>(null)
   const [agKey,        setAgKey]        = useState('')
@@ -489,11 +489,11 @@ function PricingSection() {
   const [agError,      setAgError]      = useState('')
   const [agSubmitting, setAgSubmitting] = useState(false)
 
-  // ── Training type editor ──────────────────────────────────────────
+  // â”€â”€ Training type editor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [ttShowForm,   setTtShowForm]   = useState(false)
   const [ttEditId,     setTtEditId]     = useState<number | null>(null)
   const [ttLabel,      setTtLabel]      = useState('')
-  const [ttIcon,       setTtIcon]       = useState('🏋️')
+  const [ttIcon,       setTtIcon]       = useState('ðŸ‹ï¸')
   const [ttError,      setTtError]      = useState('')
   const [ttSubmitting, setTtSubmitting] = useState(false)
 
@@ -516,7 +516,7 @@ function PricingSection() {
 
   useEffect(loadAll, [])
 
-  // ── Pricing save ──────────────────────────────────────────────────
+  // â”€â”€ Pricing save â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   function handleChange(ag: string, tt: string, raw: string) {
     const val = raw === '' ? 0 : parseFloat(raw)
     if (!isNaN(val) && val >= 0) { setDraft(d => ({ ...d, [pKey(ag, tt)]: val })); setSaved(false) }
@@ -534,12 +534,12 @@ function PricingSection() {
     setSaved(true); setTimeout(() => setSaved(false), 2500); setSaving(false)
   }
 
-  // ── Age-group handlers ────────────────────────────────────────────
+  // â”€â”€ Age-group handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   function resetAgForm() { setAgLabel(''); setAgLabelEn(''); setAgError(''); setAgEditId(null); setAgShowForm(false) }
   function startEditAg(ag: AgeGroupCfg) { setAgEditId(ag.id); setAgKey(ag.key); setAgLabel(ag.label); setAgLabelEn(ag.labelEn || ''); setAgError(''); setAgShowForm(true) }
 
   async function handleAgSubmit() {
-    if (!agLabel.trim()) { setAgError('الاسم بالعربي مطلوب'); return }
+    if (!agLabel.trim()) { setAgError('Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠ Ù…Ø·Ù„ÙˆØ¨'); return }
     setAgError(''); setAgSubmitting(true)
     try {
       if (agEditId) {
@@ -548,22 +548,22 @@ function PricingSection() {
         await fetch('/api/age-groups', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label: agLabel, labelEn: agLabelEn }) })
       }
       resetAgForm(); loadAll()
-    } catch { setAgError('حدث خطأ') }
+    } catch { setAgError('Ø­Ø¯Ø« Ø®Ø·Ø£') }
     setAgSubmitting(false)
   }
 
   async function handleAgDelete(ag: AgeGroupCfg) {
-    if (!confirm(`حذف "${ag.label}"؟`)) return
+    if (!confirm(`Ø­Ø°Ù "${ag.label}"ØŸ`)) return
     await fetch('/api/age-groups', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: ag.id }) })
     loadAll()
   }
 
-  // ── Training type handlers ────────────────────────────────────────
-  function resetTtForm() { setTtLabel(''); setTtIcon('🏋️'); setTtError(''); setTtEditId(null); setTtShowForm(false) }
+  // â”€â”€ Training type handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  function resetTtForm() { setTtLabel(''); setTtIcon('ðŸ‹ï¸'); setTtError(''); setTtEditId(null); setTtShowForm(false) }
   function startEditTt(tt: TrainingTypeCfg) { setTtEditId(tt.id); setTtLabel(tt.label); setTtIcon(tt.icon); setTtError(''); setTtShowForm(true) }
 
   async function handleTtSubmit() {
-    if (!ttLabel.trim()) { setTtError('الاسم مطلوب'); return }
+    if (!ttLabel.trim()) { setTtError('Ø§Ù„Ø§Ø³Ù… Ù…Ø·Ù„ÙˆØ¨'); return }
     setTtError(''); setTtSubmitting(true)
     try {
       if (ttEditId) {
@@ -572,12 +572,12 @@ function PricingSection() {
         await fetch('/api/training-types', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label: ttLabel, icon: ttIcon }) })
       }
       resetTtForm(); loadAll()
-    } catch { setTtError('حدث خطأ') }
+    } catch { setTtError('Ø­Ø¯Ø« Ø®Ø·Ø£') }
     setTtSubmitting(false)
   }
 
   async function handleTtDelete(tt: TrainingTypeCfg) {
-    if (!confirm(`حذف "${tt.label}"؟ سيتم حذف أسعاره أيضاً.`)) return
+    if (!confirm(`Ø­Ø°Ù "${tt.label}"ØŸ Ø³ÙŠØªÙ… Ø­Ø°Ù Ø£Ø³Ø¹Ø§Ø±Ù‡ Ø£ÙŠØ¶Ø§Ù‹.`)) return
     await fetch('/api/training-types', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: tt.id }) })
     loadAll()
   }
@@ -589,7 +589,7 @@ function PricingSection() {
   return (
     <div dir={dir}>
 
-      {/* ── Age Groups ── */}
+      {/* â”€â”€ Age Groups â”€â”€ */}
       <div style={card}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
           <div>
@@ -607,10 +607,10 @@ function PricingSection() {
           <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '10px', padding: '0.875rem 1rem', marginBottom: '0.875rem', border: '1px solid var(--border-default)' }}>
             {agError && <Msg type="error" text={agError} />}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem', marginBottom: '0.75rem' }}>
-              <Field label="الاسم بالعربي *">
-                <input value={agLabel} onChange={e => setAgLabel(e.target.value)} placeholder="مثال: ناشئين" style={inputStyle} dir="rtl" />
+              <Field label="Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠ *">
+                <input value={agLabel} onChange={e => setAgLabel(e.target.value)} placeholder="Ù…Ø«Ø§Ù„: Ù†Ø§Ø´Ø¦ÙŠÙ†" style={inputStyle} dir="rtl" />
               </Field>
-              <Field label="الاسم بالإنجليزي">
+              <Field label="Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠ">
                 <input value={agLabelEn} onChange={e => setAgLabelEn(e.target.value)} placeholder="e.g. Juniors" style={inputStyle} dir="ltr" />
               </Field>
             </div>
@@ -643,17 +643,17 @@ function PricingSection() {
         }
       </div>
 
-      {/* ── Training Types ── */}
+      {/* â”€â”€ Training Types â”€â”€ */}
       <div style={card}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
           <div>
-            <h3 style={{ ...sectionTitle, marginBottom: 0 }}>أنواع التدريب</h3>
-            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>حدد أنواع التدريب المتاحة (فتنس، كورة، احترافي...)</p>
+            <h3 style={{ ...sectionTitle, marginBottom: 0 }}>Ø£Ù†ÙˆØ§Ø¹ Ø§Ù„ØªØ¯Ø±ÙŠØ¨</h3>
+            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>Ø­Ø¯Ø¯ Ø£Ù†ÙˆØ§Ø¹ Ø§Ù„ØªØ¯Ø±ÙŠØ¨ Ø§Ù„Ù…ØªØ§Ø­Ø© (ÙØªÙ†Ø³Ø�’ Ù�’ÙˆØ±Ø©Ø�’ Ø§Ø­ØªØ±Ø§ÙÙŠ...)</p>
           </div>
           {!ttShowForm && (
-            <button onClick={() => { setTtShowForm(true); setTtEditId(null); setTtLabel(''); setTtIcon('🏋️'); setTtError('') }}
+            <button onClick={() => { setTtShowForm(true); setTtEditId(null); setTtLabel(''); setTtIcon('ðŸ‹ï¸'); setTtError('') }}
               style={{ ...btnPrimary, padding: '0.45rem 0.875rem', fontSize: '0.84rem' }}>
-              <Plus size={14} strokeWidth={2.5} /> إضافة نوع
+              <Plus size={14} strokeWidth={2.5} /> Ø¥Ø¶Ø§ÙØ© Ù†ÙˆØ¹
             </button>
           )}
         </div>
@@ -661,11 +661,11 @@ function PricingSection() {
           <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '10px', padding: '0.875rem 1rem', marginBottom: '0.875rem', border: '1px solid var(--border-default)' }}>
             {ttError && <Msg type="error" text={ttError} />}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.625rem', marginBottom: '0.75rem' }}>
-              <Field label="اسم نوع التدريب *">
-                <input value={ttLabel} onChange={e => setTtLabel(e.target.value)} placeholder="مثال: فتنس، كورة..." style={inputStyle} dir="rtl" />
+              <Field label="Ø§Ø³Ù… Ù†ÙˆØ¹ Ø§Ù„ØªØ¯Ø±ÙŠØ¨ *">
+                <input value={ttLabel} onChange={e => setTtLabel(e.target.value)} placeholder="Ù…Ø«Ø§Ù„: ÙØªÙ†Ø³Ø�’ Ù�’ÙˆØ±Ø©..." style={inputStyle} dir="rtl" />
               </Field>
-              <Field label="الأيقونة (Emoji)">
-                <input value={ttIcon} onChange={e => setTtIcon(e.target.value)} placeholder="🏋️"
+              <Field label="Ø§Ù„Ø£ÙŠÙ‚ÙˆÙ†Ø© (Emoji)">
+                <input value={ttIcon} onChange={e => setTtIcon(e.target.value)} placeholder="ðŸ‹ï¸"
                   style={{ ...inputStyle, width: '70px', textAlign: 'center', fontSize: '1.3rem' }} />
               </Field>
             </div>
@@ -680,7 +680,7 @@ function PricingSection() {
           </div>
         )}
         {trainingTypes.length === 0
-          ? <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', textAlign: 'center', padding: '0.75rem 0' }}>لا توجد أنواع تدريب -- أضف أولاً</p>
+          ? <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', textAlign: 'center', padding: '0.75rem 0' }}>Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£Ù†ÙˆØ§Ø¹ ØªØ¯Ø±ÙŠØ¨ â€” Ø£Ø¶Ù Ø£ÙˆÙ„Ø§Ù‹</p>
           : <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               {trainingTypes.map(tt => (
                 <div key={tt.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.875rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)' }}>
@@ -696,11 +696,11 @@ function PricingSection() {
         }
       </div>
 
-      {/* ── Pricing Grid ── */}
+      {/* â”€â”€ Pricing Grid â”€â”€ */}
       <div style={card}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '1.25rem' }}>
           <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <DollarSign size={14} strokeWidth={2.2} color="var(--text-on-lime)" />
+            <DollarSign size={14} strokeWidth={2.2} color="var(--text-on-volt)" />
           </div>
           <div>
             <h3 style={{ ...sectionTitle, marginBottom: 0 }}>{t('pricing_title')}</h3>
@@ -710,7 +710,7 @@ function PricingSection() {
 
         {ageGroups.length === 0 || trainingTypes.length === 0 ? (
           <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', textAlign: 'center', padding: '0.75rem 0' }}>
-            أضف فئات عمرية وأنواع تدريب أولاً لتظهر مصفوفة الأسعار
+            Ø£Ø¶Ù ÙØ¦Ø§Øª Ø¹Ù…Ø±ÙŠØ© ÙˆØ£Ù†ÙˆØ§Ø¹ ØªØ¯Ø±ÙŠØ¨ Ø£ÙˆÙ„Ø§Ù‹ Ù„ØªØ¸Ù‡Ø± Ù…ØµÙÙˆÙØ© Ø§Ù„Ø£Ø³Ø¹Ø§Ø±
           </p>
         ) : (
           <>
@@ -744,7 +744,7 @@ function PricingSection() {
                               placeholder="0" dir="ltr"
                               style={{ ...inputStyle, width: '110px', textAlign: 'center', paddingLeft: '1.75rem', fontSize: '0.9rem', fontVariantNumeric: 'tabular-nums' }}
                             />
-                            <span style={{ position: 'absolute', left: '0.5rem', fontSize: '0.72rem', color: 'var(--text-muted)', pointerEvents: 'none', fontWeight: 600 }}>ج</span>
+                            <span style={{ position: 'absolute', left: '0.5rem', fontSize: '0.72rem', color: 'var(--text-muted)', pointerEvents: 'none', fontWeight: 600 }}>Ø¬</span>
                           </div>
                         </td>
                       ))}
@@ -757,7 +757,7 @@ function PricingSection() {
               <button onClick={handleSave} disabled={saving} style={{ ...btnPrimary, opacity: saving ? 0.6 : 1 }}>
                 <Check size={15} strokeWidth={2.5} /> {saving ? t('saving') : t('pricing_save')}
               </button>
-              {saved && <span style={{ fontSize: '0.84rem', color: 'var(--status-success-text)', fontWeight: 600 }}>✓ {t('pricing_saved')}</span>}
+              {saved && <span style={{ fontSize: '0.84rem', color: 'var(--status-success-text)', fontWeight: 600 }}>â�““ {t('pricing_saved')}</span>}
             </div>
           </>
         )}
@@ -766,9 +766,9 @@ function PricingSection() {
   )
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   SECTION -- System & Data
-══════════════════════════════════════════════════════════════════════ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SECTION â€” System & Data
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function SystemSection() {
   const { t, dir } = useLocale()
   const settings = loadSettings()
@@ -813,7 +813,7 @@ function SystemSection() {
         <h3 style={sectionTitle}>{t('system_reset')}</h3>
         <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.875rem', lineHeight: 1.6 }}>
           {dir === 'rtl'
-            ? 'تُعيد هذا الإجراء جميع إعدادات النظام إلى القيم الافتراضية. لن تُحذف بيانات الأعضاء أو المالية.'
+            ? 'ØªÙØ¹ÙŠØ¯ Ù‡Ø°Ø§ Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡ Ø¬Ù…ÙŠØ¹ Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ù†Ø¸Ø§Ù… Ø¥Ù„Ù‰ Ø§Ù„Ù‚ÙŠÙ… Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠØ©. Ù„Ù† ØªÙØ­Ø°Ù Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø£Ø¹Ø¶Ø§Ø¡ Ø£Ùˆ Ø§Ù„Ù…Ø§Ù„ÙŠØ©.'
             : 'Resets all system settings to defaults. Member and financial data will not be deleted.'}
         </p>
         {resetDone && <Msg type="success" text={t('success')} />}
@@ -827,7 +827,7 @@ function SystemSection() {
   )
 }
 
-/* ── Shared micro-components ─────────────────────────────────────────── */
+/* â”€â”€ Shared micro-components â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={row}>
@@ -871,16 +871,16 @@ function SaveBar({ saved, onSave, t }: { saved: boolean; onSave: () => void; t: 
       </button>
       {saved && (
         <span style={{ fontSize: '0.84rem', color: 'var(--status-success-text)', fontWeight: 600 }}>
-          ✓ {t('success')}
+          â�““ {t('success')}
         </span>
       )}
     </div>
   )
 }
 
-/* ══════════════════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    SETTINGS PAGE ROOT
-══════════════════════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 export default function SettingsPage() {
   const { admin: currentAdmin } = useAuth()
   const { t, dir } = useLocale()
@@ -912,7 +912,7 @@ export default function SettingsPage() {
     <div dir={dir} className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <PageHeader title={t('settings_title')} subtitle={t('settings_subtitle')} />
 
-      {/* ── Section tab strip ── */}
+      {/* â”€â”€ Section tab strip â”€â”€ */}
       <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <div style={{
           display: 'inline-flex', gap: '4px', padding: '4px',
@@ -927,7 +927,7 @@ export default function SettingsPage() {
                 padding: '0.5rem 1rem', borderRadius: '10px', fontSize: '0.84rem',
                 fontWeight: 700, border: 'none', cursor: 'pointer', minHeight: '40px',
                 backgroundColor: active ? 'var(--accent)' : 'transparent',
-                color: active ? 'var(--text-on-lime)' : 'var(--text-secondary)',
+                color: active ? 'var(--text-on-volt)' : 'var(--text-secondary)',
                 transition: 'background-color 0.15s, color 0.15s', whiteSpace: 'nowrap',
                 fontFamily: 'inherit',
               }}>
@@ -939,7 +939,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* ── Active section ── */}
+      {/* â”€â”€ Active section â”€â”€ */}
       {section === 'admins'  && <AdminsSection />}
       {section === 'lang'    && <LangSection   />}
       {section === 'academy' && <AcademySection />}

@@ -1,15 +1,15 @@
 /**
- * System Settings — shared types and localStorage persistence helpers.
+ * System Settings ââ shared types and localStorage persistence helpers.
  *
  * These settings are UI/behaviour preferences stored locally.
  * Any that need to survive across devices should be synced to the DB
- * via /api/settings (not yet wired — see note at bottom of file).
+ * via /api/settings (not yet wired ââ see note at bottom of file).
  */
 
 export interface SystemSettings {
   // Academy & Branches
   academyName:       string
-  currency:          string   // e.g. 'ج.م' or 'EGP'
+  currency:          string   // e.g. 'Ø¬.Ùâ¦' or 'EGP'
   contactPhone:      string
   contactEmail:      string
   contactAddress:    string
@@ -29,8 +29,8 @@ export interface SystemSettings {
 }
 
 export const DEFAULT_SETTINGS: SystemSettings = {
-  academyName:    'أكاديمية زيدان',
-  currency:       'ج.م',
+  academyName:    'Ø£ÙØ§Ø¯ÙÙâ¦ÙØ© Ø²ÙØ¯Ø§Ù',
+  currency:       'Ø¬.Ùâ¦',
   contactPhone:   '',
   contactEmail:   '',
   contactAddress: '',
@@ -72,7 +72,7 @@ export function resetSettings(): void {
 }
 
 /*
- * NOTE — Production wiring needed:
+ * NOTE ââ Production wiring needed:
  * These settings are currently localStorage-only.
  * To persist across devices / multiple admins, create:
  *   - Prisma model: SystemConfig { key String @id; value String }

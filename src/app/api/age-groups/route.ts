@@ -7,8 +7,8 @@ async function ensureDefaults() {
   if (count === 0) {
     await prisma.ageGroupConfig.createMany({
       data: [
-        { key: 'junior', label: 'ناشئين', labelEn: 'Juniors', order: 0 },
-        { key: 'senior', label: 'كبار',   labelEn: 'Seniors', order: 1 },
+        { key: 'junior', label: 'ÙØ§Ø´Ø¦ÙÙ', labelEn: 'Juniors', order: 0 },
+        { key: 'senior', label: 'ÙØ¨Ø§Ø±',   labelEn: 'Seniors', order: 1 },
       ],
     })
   }
@@ -31,7 +31,7 @@ export async function GET() {
     return NextResponse.json(groups)
   } catch (err) {
     console.error('[API ERROR] GET /api/age-groups', err)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 

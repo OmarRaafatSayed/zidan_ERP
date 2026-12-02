@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 /**
- * GET /api/admins — List all admins
+ * GET /api/admins ââ List all admins
  */
 export async function GET() {
   try {
@@ -19,12 +19,12 @@ export async function GET() {
     return NextResponse.json(parsed)
   } catch (error) {
     console.error('[API ERROR] GET /api/admins', error)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 
 /**
- * POST /api/admins — Create new admin
+ * POST /api/admins ââ Create new admin
  */
 export async function POST(request: Request) {
   try {

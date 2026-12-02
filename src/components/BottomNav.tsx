@@ -74,7 +74,7 @@ export default function BottomNav() {
                 <tab.Icon
                   size={18}
                   strokeWidth={active ? 2.4 : 1.8}
-                  color={active ? 'var(--text-on-lime)' : 'var(--text-muted)'}
+                  color={active ? 'var(--text-on-volt)' : 'var(--text-muted)'}
                 />
               </div>
               <span style={{

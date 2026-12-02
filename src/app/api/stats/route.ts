@@ -1,7 +1,7 @@
 /**
  * GET /api/stats?month=M&year=Y
  *
- * Legacy dashboard endpoint — kept for backward compatibility.
+ * Legacy dashboard endpoint ââ kept for backward compatibility.
  * Net profit and visitor conversion now derive from reportMetrics.ts
  * so they stay in sync with the /api/report endpoint.
  */
@@ -25,7 +25,7 @@ export async function GET(req: Request) {
   const startPrev = new Date(prevY, prevM - 1, 1)
   const endPrev   = new Date(prevY, prevM, 0, 23, 59, 59, 999)
 
-  // ── Branch stats ─────────────────────────────────────────
+  // ââââ Branch stats ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const branches = await prisma.branch.findMany({
     include: {
       subscriptions: { where: { status: 'active' } },
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
     activeSubscriptions: b.subscriptions.length,
   }))
 
-  // ── Subscriptions this month ──────────────────────────────
+  // ââââ Subscriptions this month ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const monthSubscriptions = await prisma.subscription.findMany({
     where: {
       createdAt: { gte: startDate, lte: endDate },
@@ -46,7 +46,7 @@ export async function GET(req: Request) {
     select: { id: true, playerId: true, amount: true, status: true, createdAt: true },
   })
 
-  // ── Previous month subscriptions (retention) ─────────────
+  // ââââ Previous month subscriptions (retention) ââââââââââââââââââââââââââ
   const prevSubscriptions = await prisma.subscription.findMany({
     where: {
       createdAt: { gte: startPrev, lte: endPrev },
@@ -58,32 +58,32 @@ export async function GET(req: Request) {
   const currPlayerSet  = new Set(monthSubscriptions.map(s => s.playerId))
   const renewedIds     = prevPlayerIds.filter(id => currPlayerSet.has(id))
 
-  // ── Side income ──────────────────────────────────────────
+  // ââââ Side income ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const sideIncomeData = await prisma.sideIncome.findMany({
     where: { month: m, year: y },
     select: { amount: true },
   })
   const sideIncomeTotal = sideIncomeData.reduce((s, i) => s + i.amount, 0)
 
-  // ── Expenses ─────────────────────────────────────────────
+  // ââââ Expenses ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const expenses = await prisma.expenseItem.findMany({
     where: { month: m, year: y },
     select: { id: true, name: true, percentage: true, fixedAmount: true, isCore: true, month: true, year: true },
   })
 
-  // ── Salaries ─────────────────────────────────────────────
+  // ââââ Salaries ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const salaries = await prisma.coachSalary.findMany({
     where: { month: m, year: y },
     include: { coach: true },
   })
 
-  // ── Visitors ─────────────────────────────────────────────
+  // ââââ Visitors ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const visitors = await prisma.visitor.findMany({
     where: { visitDate: { gte: startDate, lte: endDate } },
     select: { id: true, source: true, converted: true },
   })
 
-  // ── Monthly goals ─────────────────────────────────────────
+  // ââââ Monthly goals ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const goals = await prisma.monthlyGoal.findMany({
     where: { month: m, year: y },
     include: { branch: true },
@@ -91,7 +91,7 @@ export async function GET(req: Request) {
 
   const totalPlayers = await prisma.player.count()
 
-  // ── Centralised calculation ──────────────────────────────
+  // ââââ Centralised calculation ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const report = computeMonthlyReport({
     month: m,
     year:  y,
@@ -114,7 +114,7 @@ export async function GET(req: Request) {
     visitors,
   })
 
-  // ── Goals progress ───────────────────────────────────────
+  // ââââ Goals progress ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   const goalsData = goals.map(g => {
     const branchSubs = branchStats.find(b => b.id === g.branchId)
     const achieved   = branchSubs?.activeSubscriptions ?? 0
@@ -128,7 +128,7 @@ export async function GET(req: Request) {
     }
   })
 
-  // ── Backward-compat response shape ──────────────────────
+  // ââââ Backward-compat response shape ââââââââââââââââââââââââââââââââââââââââââââ
   // Keeps existing field names for the dashboard page while also
   // exposing the new report fields under a `report` key.
   return NextResponse.json({
@@ -143,7 +143,7 @@ export async function GET(req: Request) {
     sideIncomeTotal:     report.otherRevenues,
     totalIncome:         report.totalIncome,
 
-    // Expenses (clean shape — only what the UI needs)
+    // Expenses (clean shape ââ only what the UI needs)
     expensesBreakdown: report.expenses.items.map(i => ({
       id:               i.id,
       name:             i.name,
@@ -168,7 +168,7 @@ export async function GET(req: Request) {
     // Goals
     goals: goalsData,
 
-    // ── New report metrics (all new consumers should use these) ──
+    // ââââ New report metrics (all new consumers should use these) ââââ
     report,
   })
   } catch (error) {

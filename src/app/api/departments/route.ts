@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-/** GET /api/departments?q=... — list all departments with employee count */
+/** GET /api/departments?q=... ââ list all departments with employee count */
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
@@ -26,10 +26,10 @@ export async function GET(req: Request) {
     return NextResponse.json(departments)
   } catch (error) {
     console.error('[API ERROR] GET /api/departments', error)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
-/** POST /api/departments — create a new department */
+/** POST /api/departments ââ create a new department */
 export async function POST(req: Request) {
   try {
     const body = await req.json()

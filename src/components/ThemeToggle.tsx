@@ -35,7 +35,7 @@ export default function ThemeToggle({ variant = 'sidebar' }: { variant?: 'sideba
     )
   }
 
-  /* ── Sidebar pill ── */
+  /* ââââ Sidebar pill ââââ */
   return (
     <button
       onClick={toggleTheme}

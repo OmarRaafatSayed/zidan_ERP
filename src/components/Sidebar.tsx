@@ -21,12 +21,12 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
   useEffect(() => { setMounted(true) }, [])
 
   // Defer auth-dependent nav to after mount so SSR and first client
-  // render both see an empty nav -- eliminating the hydration mismatch.
+  // render both see an empty nav ââ eliminating the hydration mismatch.
   const navGroups = mounted ? getGroupedVisibleTabs(admin) : []
 
   return (
     <>
-      {/* ── Brand ── */}
+      {/* ââââ Brand ââââ */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: '0.75rem',
         padding: '1.125rem 1.25rem',
@@ -38,7 +38,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
           backgroundColor: 'var(--accent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}>
-          <span style={{ color: 'var(--text-on-lime)', fontWeight: 900, fontSize: '0.95rem' }}>Z</span>
+          <span style={{ color: 'var(--text-on-volt)', fontWeight: 900, fontSize: '0.95rem' }}>Z</span>
         </div>
         <div>
           <div style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.9rem', lineHeight: 1.2 }}>
@@ -50,7 +50,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
         </div>
       </div>
 
-      {/* ── Nav groups ── */}
+      {/* ââââ Nav groups ââââ */}
       <nav
         style={{
           flex: 1, padding: '0.5rem 0.625rem', overflowY: 'auto',
@@ -80,7 +80,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
                     fontSize: '0.875rem', fontWeight: active ? 700 : 500,
                     textDecoration: 'none', minHeight: '44px',
                     backgroundColor: active ? 'var(--accent)' : 'transparent',
-                    color: active ? 'var(--text-on-lime)' : 'var(--text-muted)',
+                    color: active ? 'var(--text-on-volt)' : 'var(--text-muted)',
                     position: 'relative',
                     transition: 'background-color 0.12s, color 0.12s',
                   }}
@@ -116,7 +116,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
         ))}
       </nav>
 
-      {/* ── Footer ── */}
+      {/* ââââ Footer ââââ */}
       <div style={{
         padding: '0.75rem 0.875rem',
         borderTop: '1px solid var(--border-default)',
@@ -139,7 +139,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
               {admin?.displayName || 'Admin'}
             </div>
             <div style={{ color: 'var(--text-disabled)', fontSize: '0.65rem' }}>
-              {year > 0 ? `© ${year} ${t('brand_name')}` : `© ${t('brand_name')}`}
+              {year > 0 ? `Â© ${year} ${t('brand_name')}` : `Â© ${t('brand_name')}`}
             </div>
           </div>
         </div>
@@ -158,7 +158,7 @@ export function MobileTopBar({ onOpen }: { onOpen: () => void }) {
           backgroundColor: 'var(--accent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <span style={{ color: 'var(--text-on-lime)', fontWeight: 900, fontSize: '0.85rem' }}>Z</span>
+          <span style={{ color: 'var(--text-on-volt)', fontWeight: 900, fontSize: '0.85rem' }}>Z</span>
         </div>
         <span style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.9rem' }}>{t('brand_name')}</span>
       </div>
@@ -196,12 +196,12 @@ export default function Sidebar() {
       <aside
         className={`sidebar-drawer${open ? ' open' : ''}`}
         dir={dir}
-        aria-label="القائمة الرئيسية"
+        aria-label="Ø§ÙÙØ§Ø¦Ùâ¦Ø© Ø§ÙØ±Ø¦ÙØ³ÙØ©"
       >
         <button
           onClick={() => setOpen(false)}
           className="tap-target"
-          aria-label="إغلاق القائمة"
+          aria-label="Ø¥ØºÙØ§Ù Ø§ÙÙØ§Ø¦Ùâ¦Ø©"
           style={{
             position: 'absolute', left: '0.75rem', top: '0.75rem',
             background: 'none', border: 'none', cursor: 'pointer',

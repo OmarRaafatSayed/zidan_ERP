@@ -6,8 +6,8 @@ import { AuthProvider } from '@/lib/AuthContext'
 import { LocaleProvider } from '@/lib/LocaleContext'
 
 export const metadata: Metadata = {
-  title: 'زيدان ERP',
-  description: 'نظام إدارة الأكاديمية الرياضية',
+  title: 'Ø²ÙØ¯Ø§Ù ERP',
+  description: 'ÙØ¸Ø§Ùâ¦ Ø¥Ø¯Ø§Ø±Ø© Ø§ÙØ£ÙØ§Ø¯ÙÙâ¦ÙØ© Ø§ÙØ±ÙØ§Ø¶ÙØ©',
 }
 
 export const viewport: Viewport = {

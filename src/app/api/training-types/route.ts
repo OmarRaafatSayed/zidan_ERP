@@ -14,9 +14,9 @@ async function ensureDefaults() {
   if (count === 0) {
     await prisma.trainingTypeConfig.createMany({
       data: [
-        { key: 'fitness',  label: 'فتنس',    icon: '🏋️', order: 0 },
-        { key: 'football', label: 'كورة',    icon: '⚽',  order: 1 },
-        { key: 'pro',      label: 'احترافي', icon: '🏆', order: 2 },
+        { key: 'fitness',  label: 'ÙØªÙØ³',    icon: 'ðï¸', order: 0 },
+        { key: 'football', label: 'ÙÙØ±Ø©',    icon: 'â½',  order: 1 },
+        { key: 'pro',      label: 'Ø§Ø­ØªØ±Ø§ÙÙ', icon: 'ð', order: 2 },
       ],
     })
   }
@@ -31,7 +31,7 @@ export async function GET() {
     return NextResponse.json(types)
   } catch (err) {
     console.error('[API ERROR] GET /api/training-types', err)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
       data: {
         key:   slug,
         label: label.trim(),
-        icon:  icon?.trim() || '🏋️',
+        icon:  icon?.trim() || 'ðï¸',
         order: order ?? nextOrder,
       },
     })

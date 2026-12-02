@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const name         = body.name?.trim() ?? ''
     const phone        = body.phone?.trim() || null
 
-    // ── Validation ─────────────────────────────────────────────────────
+    // ââââ Validation ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
     if (!visitorId) return NextResponse.json({ error: 'visitorId is required' },  { status: 400 })
     if (!branchId)  return NextResponse.json({ error: 'branchId is required' },   { status: 400 })
     if (!name)      return NextResponse.json({ error: 'name is required' },        { status: 400 })
@@ -41,19 +41,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'amount is required' }, { status: 400 })
     }
 
-    // ── Guard: already converted? ───────────────────────────────────────
+    // ââââ Guard: already converted? ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
     const visitor = await prisma.visitor.findUnique({ where: { id: visitorId } })
     if (!visitor) return NextResponse.json({ error: 'Visitor not found' }, { status: 404 })
     if (visitor.converted) {
       return NextResponse.json({ error: 'Visitor already converted' }, { status: 409 })
     }
 
-    // ── Compute subscription dates ──────────────────────────────────────
+    // ââââ Compute subscription dates ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
     const startDate = new Date()
     const endDate   = new Date(startDate)
     endDate.setDate(endDate.getDate() + durationDays)
 
-    // ── Atomic transaction ──────────────────────────────────────────────
+    // ââââ Atomic transaction ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
     const result = await prisma.$transaction(async (tx) => {
       // 1. Upsert player: if phone exists, use that player; otherwise create new
       let player: { id: number }
@@ -74,7 +74,7 @@ export async function POST(req: Request) {
           })
         }
       } else {
-        // No phone — always create a new player (can't de-dup without phone)
+        // No phone ââ always create a new player (can't de-dup without phone)
         player = await tx.player.create({
           data: {
             name,

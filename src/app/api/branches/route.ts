@@ -33,7 +33,7 @@ export async function GET() {
     return NextResponse.json(result)
   } catch (err) {
     console.error('[API ERROR] GET /api/branches', err)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 
@@ -93,7 +93,7 @@ export async function DELETE(req: Request) {
       }
       if (err.code === 'P2003') {
         return NextResponse.json(
-          { error: 'لا يمكن حذف الفرع لوجود بيانات مرتبطة به' },
+          { error: 'ÙØ§ ÙÙâ¦ÙÙ Ø­Ø°Ù Ø§ÙÙØ±Ø¹ ÙÙØ¬ÙØ¯ Ø¨ÙØ§ÙØ§Øª Ùâ¦Ø±ØªØ¨Ø·Ø© Ø¨Ù' },
           { status: 409 },
         )
       }

@@ -1,6 +1,6 @@
 'use client'
 /**
- * Departments (الإدارات) page -- Full CRUD for departments + employees.
+ * Departments (Ø§ÙØ¥Ø¯Ø§Ø±Ø§Øª) page ââ Full CRUD for departments + employees.
  *
  * Stability rules followed:
  * - No new Date() calls during render; all date work happens in handlers/effects.
@@ -28,7 +28,7 @@ import {
   btnDestructive,
 } from '@/lib/styles'
 
-/* ── Types ───────────────────────────────────────────────────────────── */
+/* ââââ Types ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 interface Employee {
   id:           number
   name:         string
@@ -72,14 +72,14 @@ const EMPTY_EMP_FORM:  EmpForm  = {
   salary: '', joinDate: '', status: 'active', notes: '', departmentId: '',
 }
 
-/* ── Status helpers ──────────────────────────────────────────────────── */
+/* ââââ Status helpers ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 function empStatusVariant(s: string) {
   if (s === 'active')   return 'neon'    as const
   if (s === 'leave')    return 'warning' as const
   return 'default' as const
 }
 
-/* ── Field wrapper ───────────────────────────────────────────────────── */
+/* ââââ Field wrapper ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 function Field({
   label, children, full,
 }: { label: string; children: React.ReactNode; full?: boolean }) {
@@ -91,7 +91,7 @@ function Field({
   )
 }
 
-/* ── Confirm dialog ──────────────────────────────────────────────────── */
+/* ââââ Confirm dialog ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 function ConfirmDialog({
   message, warning, onConfirm, onCancel, dir,
 }: {
@@ -112,15 +112,15 @@ function ConfirmDialog({
           </div>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-          <button onClick={onCancel}  style={{ ...btnSecondary, minHeight: '40px' }}>إلغاء</button>
-          <button onClick={onConfirm} style={{ ...btnPrimary,   minHeight: '40px' }}>تأكيد الحذف</button>
+          <button onClick={onCancel}  style={{ ...btnSecondary, minHeight: '40px' }}>Ø¥ÙØºØ§Ø¡</button>
+          <button onClick={onConfirm} style={{ ...btnPrimary,   minHeight: '40px' }}>ØªØ£ÙÙØ¯ Ø§ÙØ­Ø°Ù</button>
         </div>
       </div>
     </div>
   )
 }
 
-/* ── Toast ───────────────────────────────────────────────────────────── */
+/* ââââ Toast ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 function Toast({ msg, type, onDone }: { msg: string; type: 'ok' | 'err'; onDone: () => void }) {
   useEffect(() => {
     const t = setTimeout(onDone, 2800)
@@ -133,7 +133,7 @@ function Toast({ msg, type, onDone }: { msg: string; type: 'ok' | 'err'; onDone:
       display: 'flex', alignItems: 'center', gap: '0.5rem',
       backgroundColor: type === 'ok' ? 'var(--accent)' : 'var(--bg-card)',
       border: type === 'err' ? '1px solid var(--neon-border)' : 'none',
-      color: type === 'ok' ? 'var(--text-on-lime)' : 'var(--neon-text)',
+      color: type === 'ok' ? 'var(--text-on-volt)' : 'var(--neon-text)',
       borderRadius: '12px', padding: '0.65rem 1rem',
       boxShadow: 'var(--shadow-dropdown)',
       fontSize: '0.84rem', fontWeight: 600,
@@ -147,7 +147,7 @@ function Toast({ msg, type, onDone }: { msg: string; type: 'ok' | 'err'; onDone:
   )
 }
 
-/* ── Shared modal/panel styles ───────────────────────────────────────── */
+/* ââââ Shared modal/panel styles ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 const backdropStyle: React.CSSProperties = {
   position: 'fixed', inset: 0, zIndex: 9000,
   backgroundColor: 'var(--bg-overlay)',
@@ -165,40 +165,40 @@ const panelStyle: React.CSSProperties = {
   boxShadow: 'var(--shadow-dropdown)',
 }
 
-/* ════════════════════════════════════════════════════════════════════════
+/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
    MAIN PAGE COMPONENT
-   ════════════════════════════════════════════════════════════════════════ */
+   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
 export default function DepartmentsPage() {
   const { admin }       = useAuth()
   const { t, dir, locale } = useLocale()
   const isSA            = isSuperAdmin(admin)
 
-  /* ── Data state ────────────────────────────────────────────────────── */
+  /* ââââ Data state ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   const [departments,   setDepartments]   = useState<Department[]>([])
   const [deptQuery,     setDeptQuery]     = useState('')
   const [empQuery,      setEmpQuery]      = useState('')
   const [expanded,      setExpanded]      = useState<number | null>(null)
   const [loading,       setLoading]       = useState(false)
 
-  /* ── Modal state ───────────────────────────────────────────────────── */
+  /* ââââ Modal state ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   const [modalMode,     setModalMode]     = useState<ModalMode>(null)
   const [editDept,      setEditDept]      = useState<Department | null>(null)
   const [editEmp,       setEditEmp]       = useState<Employee | null>(null)
   const [activeDeptId,  setActiveDeptId]  = useState<number | null>(null)  // dept context for add-emp
 
-  /* ── Confirm state ─────────────────────────────────────────────────── */
+  /* ââââ Confirm state ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   const [confirmTarget, setConfirmTarget] = useState<{ type: 'dept' | 'emp'; id: number; hasEmp?: boolean } | null>(null)
 
-  /* ── Form state ────────────────────────────────────────────────────── */
+  /* ââââ Form state ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   const [deptForm, setDeptForm] = useState<DeptForm>(EMPTY_DEPT_FORM)
   const [empForm,  setEmpForm]  = useState<EmpForm>(EMPTY_EMP_FORM)
   const [transferTo, setTransferTo] = useState('')
 
-  /* ── Toast ─────────────────────────────────────────────────────────── */
+  /* ââââ Toast ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   const [toast, setToast] = useState<{ msg: string; type: 'ok' | 'err' } | null>(null)
   const toastClear = useCallback(() => setToast(null), [])
 
-  /* ── Load departments ──────────────────────────────────────────────── */
+  /* ââââ Load departments ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   const loadDepts = useCallback((q = '') => {
     fetch(`/api/departments?q=${encodeURIComponent(q)}`)
       .then(r => r.json())
@@ -208,12 +208,12 @@ export default function DepartmentsPage() {
 
   useEffect(() => { loadDepts(deptQuery) }, [deptQuery, loadDepts])
 
-  /* ── KPI counts ────────────────────────────────────────────────────── */
+  /* ââââ KPI counts ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   const totalDepts     = departments.length
   const activeDepts    = departments.filter(d => d.status === 'active').length
   const totalEmployees = departments.reduce((s, d) => s + d._count.employees, 0)
 
-  /* ── Open modals ───────────────────────────────────────────────────── */
+  /* ââââ Open modals ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   function openAddDept() {
     setDeptForm(EMPTY_DEPT_FORM)
     setEditDept(null)
@@ -266,7 +266,7 @@ export default function DepartmentsPage() {
     setActiveDeptId(null)
   }
 
-  /* ── Save department ───────────────────────────────────────────────── */
+  /* ââââ Save department ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   async function saveDept(e: React.FormEvent) {
     e.preventDefault()
     if (!deptForm.name.trim()) return
@@ -295,7 +295,7 @@ export default function DepartmentsPage() {
     }
   }
 
-  /* ── Delete department ─────────────────────────────────────────────── */
+  /* ââââ Delete department ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   async function deleteDept(id: number) {
     setConfirmTarget(null)
     const res = await fetch(`/api/departments/${id}`, { method: 'DELETE' })
@@ -309,7 +309,7 @@ export default function DepartmentsPage() {
     }
   }
 
-  /* ── Save employee ─────────────────────────────────────────────────── */
+  /* ââââ Save employee ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   async function saveEmp(e: React.FormEvent) {
     e.preventDefault()
     if (!empForm.name.trim() || !empForm.jobTitle.trim()) return
@@ -338,7 +338,7 @@ export default function DepartmentsPage() {
     }
   }
 
-  /* ── Transfer employee ─────────────────────────────────────────────── */
+  /* ââââ Transfer employee ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   async function transferEmp(e: React.FormEvent) {
     e.preventDefault()
     if (!editEmp || !transferTo) return
@@ -361,7 +361,7 @@ export default function DepartmentsPage() {
     }
   }
 
-  /* ── Delete employee ───────────────────────────────────────────────── */
+  /* ââââ Delete employee ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   async function deleteEmp(id: number) {
     setConfirmTarget(null)
     const res = await fetch(`/api/employees/${id}`, { method: 'DELETE' })
@@ -373,7 +373,7 @@ export default function DepartmentsPage() {
     }
   }
 
-  /* ── Filtered employees per dept ───────────────────────────────────── */
+  /* ââââ Filtered employees per dept ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   function filteredEmps(dept: Department) {
     if (!empQuery) return dept.employees
     const q = empQuery.toLowerCase()
@@ -382,7 +382,7 @@ export default function DepartmentsPage() {
     )
   }
 
-  /* ── Employee status label ─────────────────────────────────────────── */
+  /* ââââ Employee status label ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   function empStatusLabel(s: string) {
     if (s === 'active')   return t('emp_status_active')
     if (s === 'inactive') return t('emp_status_inactive')
@@ -390,16 +390,16 @@ export default function DepartmentsPage() {
     return s
   }
 
-  /* ── Dept status label ─────────────────────────────────────────────── */
+  /* ââââ Dept status label ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   function deptStatusLabel(s: string) {
     return s === 'active' ? t('dept_status_active') : t('dept_status_inactive')
   }
 
-  /* ── Render ────────────────────────────────────────────────────────── */
+  /* ââââ Render ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
   return (
     <div className="animate-fade-in" dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-      {/* ── Page Header ── */}
+      {/* ââââ Page Header ââââ */}
       <PageHeader
         title={t('dept_title')}
         subtitle={t('dept_subtitle')}
@@ -416,14 +416,14 @@ export default function DepartmentsPage() {
         }
       />
 
-      {/* ── KPI Row ── */}
+      {/* ââââ KPI Row ââââ */}
       <div className="grid-3col">
         <StatCard title={t('dept_total')}    value={totalDepts}     icon={Layers} color="blue"  />
-        <StatCard title={t('dept_status_active')} value={activeDepts}    icon={Layers} color="green" subtitle={locale === 'ar' ? 'قسم نشط' : 'active'} />
+        <StatCard title={t('dept_status_active')} value={activeDepts}    icon={Layers} color="green" subtitle={locale === 'ar' ? 'ÙØ³Ùâ¦ ÙØ´Ø·' : 'active'} />
         <StatCard title={t('emp_total')}     value={totalEmployees} icon={Users}  color="muted" />
       </div>
 
-      {/* ── Search + filter ── */}
+      {/* ââââ Search + filter ââââ */}
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
         {/* Dept search */}
         <div style={{ position: 'relative', flex: '1 1 200px' }}>
@@ -449,7 +449,7 @@ export default function DepartmentsPage() {
         )}
       </div>
 
-      {/* ── Departments list ── */}
+      {/* ââââ Departments list ââââ */}
       <Card>
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -459,7 +459,7 @@ export default function DepartmentsPage() {
             </div>
             {departments.length > 0 && (
               <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {departments.length} {locale === 'ar' ? 'قسم' : 'departments'}
+                {departments.length} {locale === 'ar' ? 'ÙØ³Ùâ¦' : 'departments'}
               </span>
             )}
           </div>
@@ -469,7 +469,7 @@ export default function DepartmentsPage() {
             <EmptyState
               icon={Layers}
               heading={t('dept_no_depts')}
-              hint={isSA ? (locale === 'ar' ? 'أضف قسماً جديداً بالضغط على الزر أعلاه' : 'Add a new department using the button above') : ''}
+              hint={isSA ? (locale === 'ar' ? 'Ø£Ø¶Ù ÙØ³Ùâ¦Ø§Ù Ø¬Ø¯ÙØ¯Ø§Ù Ø¨Ø§ÙØ¶ØºØ· Ø¹ÙÙ Ø§ÙØ²Ø± Ø£Ø¹ÙØ§Ù' : 'Add a new department using the button above') : ''}
             />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -486,7 +486,7 @@ export default function DepartmentsPage() {
                       backgroundColor: isOpen ? 'var(--bg-surface)' : 'transparent',
                     }}
                   >
-                    {/* ── Department row ── */}
+                    {/* ââââ Department row ââââ */}
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: '0.75rem',
                       padding: '0.875rem 1rem', minHeight: '56px',
@@ -506,7 +506,7 @@ export default function DepartmentsPage() {
                           width: '40px', height: '40px', borderRadius: '12px',
                           backgroundColor: 'var(--accent)', flexShrink: 0,
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '1rem', fontWeight: 900, color: 'var(--text-on-lime)',
+                          fontSize: '1rem', fontWeight: 900, color: 'var(--text-on-volt)',
                         }}>
                           {dept.name.charAt(0)}
                         </div>
@@ -533,7 +533,7 @@ export default function DepartmentsPage() {
                             </span>
                             {dept.head && (
                               <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                                {locale === 'ar' ? 'مدير:' : 'Head:'} {dept.head}
+                                {locale === 'ar' ? 'Ùâ¦Ø¯ÙØ±:' : 'Head:'} {dept.head}
                               </span>
                             )}
                           </div>
@@ -546,7 +546,7 @@ export default function DepartmentsPage() {
                         }} />
                       </button>
 
-                      {/* Action buttons -- Super Admin only */}
+                      {/* Action buttons ââ Super Admin only */}
                       {isSA && (
                         <div style={{ display: 'flex', gap: '0.25rem', flexShrink: 0 }}>
                           <button
@@ -567,7 +567,7 @@ export default function DepartmentsPage() {
                       )}
                     </div>
 
-                    {/* ── Expanded employees panel ── */}
+                    {/* ââââ Expanded employees panel ââââ */}
                     {isOpen && (
                       <div style={{ borderTop: '1px solid var(--border-default)', padding: '1rem' }}>
                         {/* Sub-header */}
@@ -601,7 +601,7 @@ export default function DepartmentsPage() {
                         {emps.length === 0 ? (
                           <EmptyState
                             icon={Users}
-                            heading={empQuery ? (locale === 'ar' ? 'لا توجد نتائج' : 'No results') : t('emp_no_employees')}
+                            heading={empQuery ? (locale === 'ar' ? 'ÙØ§ ØªÙØ¬Ø¯ ÙØªØ§Ø¦Ø¬' : 'No results') : t('emp_no_employees')}
                             hint=""
                             compact
                           />
@@ -634,11 +634,11 @@ export default function DepartmentsPage() {
         </CardContent>
       </Card>
 
-      {/* ══════════════════════════════════════════════════════
+      {/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
           MODALS
-         ══════════════════════════════════════════════════════ */}
+         ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */}
 
-      {/* ── Add / Edit Department modal ── */}
+      {/* ââââ Add / Edit Department modal ââââ */}
       {(modalMode === 'add-dept' || modalMode === 'edit-dept') && (
         <div style={backdropStyle}>
           <div style={{ ...panelStyle, maxWidth: '520px' }} dir={dir}>
@@ -658,7 +658,7 @@ export default function DepartmentsPage() {
                   required value={deptForm.name}
                   onChange={e => setDeptForm({ ...deptForm, name: e.target.value })}
                   style={{ ...inputStyle, minHeight: '44px' }}
-                  placeholder={locale === 'ar' ? 'مثال: إدارة المبيعات' : 'e.g. Sales Department'}
+                  placeholder={locale === 'ar' ? 'Ùâ¦Ø«Ø§Ù: Ø¥Ø¯Ø§Ø±Ø© Ø§ÙÙâ¦Ø¨ÙØ¹Ø§Øª' : 'e.g. Sales Department'}
                 />
               </Field>
               <Field label={t('dept_code')}>
@@ -675,7 +675,7 @@ export default function DepartmentsPage() {
                   value={deptForm.head}
                   onChange={e => setDeptForm({ ...deptForm, head: e.target.value })}
                   style={{ ...inputStyle, minHeight: '44px' }}
-                  placeholder={locale === 'ar' ? 'اسم مدير القسم' : 'Head name'}
+                  placeholder={locale === 'ar' ? 'Ø§Ø³Ùâ¦ Ùâ¦Ø¯ÙØ± Ø§ÙÙØ³Ùâ¦' : 'Head name'}
                 />
               </Field>
               <Field label={t('dept_status')}>
@@ -694,7 +694,7 @@ export default function DepartmentsPage() {
                   onChange={e => setDeptForm({ ...deptForm, description: e.target.value })}
                   rows={2}
                   style={{ ...inputStyle, resize: 'vertical', minHeight: '72px' }}
-                  placeholder={locale === 'ar' ? 'وصف مختصر للقسم...' : 'Brief description...'}
+                  placeholder={locale === 'ar' ? 'ÙØµÙ Ùâ¦Ø®ØªØµØ± ÙÙÙØ³Ùâ¦...' : 'Brief description...'}
                 />
               </Field>
 
@@ -714,7 +714,7 @@ export default function DepartmentsPage() {
         </div>
       )}
 
-      {/* ── Add / Edit Employee modal ── */}
+      {/* ââââ Add / Edit Employee modal ââââ */}
       {(modalMode === 'add-emp' || modalMode === 'edit-emp') && (
         <div style={backdropStyle}>
           <div style={{ ...panelStyle, maxWidth: '560px' }} dir={dir}>
@@ -734,7 +734,7 @@ export default function DepartmentsPage() {
                   required value={empForm.name}
                   onChange={e => setEmpForm({ ...empForm, name: e.target.value })}
                   style={{ ...inputStyle, minHeight: '44px' }}
-                  placeholder={locale === 'ar' ? 'الاسم الكامل' : 'Full name'}
+                  placeholder={locale === 'ar' ? 'Ø§ÙØ§Ø³Ùâ¦ Ø§ÙÙØ§Ùâ¦Ù' : 'Full name'}
                 />
               </Field>
               <Field label={`${t('emp_job_title')} *`}>
@@ -742,7 +742,7 @@ export default function DepartmentsPage() {
                   required value={empForm.jobTitle}
                   onChange={e => setEmpForm({ ...empForm, jobTitle: e.target.value })}
                   style={{ ...inputStyle, minHeight: '44px' }}
-                  placeholder={locale === 'ar' ? 'مثال: مسؤول مبيعات' : 'e.g. Sales Executive'}
+                  placeholder={locale === 'ar' ? 'Ùâ¦Ø«Ø§Ù: Ùâ¦Ø³Ø¤ÙÙ Ùâ¦Ø¨ÙØ¹Ø§Øª' : 'e.g. Sales Executive'}
                 />
               </Field>
               <Field label={t('emp_phone')}>
@@ -805,7 +805,7 @@ export default function DepartmentsPage() {
                   onChange={e => setEmpForm({ ...empForm, notes: e.target.value })}
                   rows={2}
                   style={{ ...inputStyle, resize: 'vertical', minHeight: '72px' }}
-                  placeholder={locale === 'ar' ? 'ملاحظات...' : 'Notes...'}
+                  placeholder={locale === 'ar' ? 'Ùâ¦ÙØ§Ø­Ø¸Ø§Øª...' : 'Notes...'}
                 />
               </Field>
 
@@ -825,7 +825,7 @@ export default function DepartmentsPage() {
         </div>
       )}
 
-      {/* ── Transfer Employee modal ── */}
+      {/* ââââ Transfer Employee modal ââââ */}
       {modalMode === 'transfer-emp' && editEmp && (
         <div style={backdropStyle}>
           <div style={{ ...panelStyle, maxWidth: '400px' }} dir={dir}>
@@ -839,7 +839,7 @@ export default function DepartmentsPage() {
             </div>
 
             <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-              {locale === 'ar' ? `نقل "${editEmp.name}" إلى قسم آخر` : `Transfer "${editEmp.name}" to another department`}
+              {locale === 'ar' ? `ÙÙÙ "${editEmp.name}" Ø¥ÙÙ ÙØ³Ùâ¦ Ø¢Ø®Ø±` : `Transfer "${editEmp.name}" to another department`}
             </p>
 
             <form onSubmit={transferEmp}>
@@ -850,7 +850,7 @@ export default function DepartmentsPage() {
                   required
                   style={{ ...inputStyle, minHeight: '44px' }}
                 >
-                  <option value="">{locale === 'ar' ? '-- اختر القسم --' : '-- Select department --'}</option>
+                  <option value="">{locale === 'ar' ? 'ââ Ø§Ø®ØªØ± Ø§ÙÙØ³Ùâ¦ ââ' : 'ââ Select department ââ'}</option>
                   {departments
                     .filter(d => d.id !== editEmp.departmentId)
                     .map(d => (
@@ -874,7 +874,7 @@ export default function DepartmentsPage() {
         </div>
       )}
 
-      {/* ── Confirm dialog ── */}
+      {/* ââââ Confirm dialog ââââ */}
       {confirmTarget && (
         <ConfirmDialog
           dir={dir}
@@ -889,13 +889,13 @@ export default function DepartmentsPage() {
         />
       )}
 
-      {/* ── Toast ── */}
+      {/* ââââ Toast ââââ */}
       {toast && <Toast msg={toast.msg} type={toast.type} onDone={toastClear} />}
     </div>
   )
 }
 
-/* ── Employee row sub-component ──────────────────────────────────────── */
+/* ââââ Employee row sub-component ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 function EmployeeRow({
   emp, isSA, dir, locale, t, empStatusLabel, empStatusVariant, onEdit, onTransfer, onDelete,
 }: {
@@ -993,7 +993,7 @@ function EmployeeRow({
               <EmpChip icon={Mail} label={t('emp_email')} value={emp.email} ltr />
             )}
             {emp.salary > 0 && (
-              <EmpChip icon={Banknote} label={t('emp_salary')} value={`${emp.salary.toLocaleString()} ${locale === 'ar' ? 'ج.م' : 'EGP'}`} />
+              <EmpChip icon={Banknote} label={t('emp_salary')} value={`${emp.salary.toLocaleString()} ${locale === 'ar' ? 'Ø¬.Ùâ¦' : 'EGP'}`} />
             )}
             {emp.joinDate && (
               <EmpChip icon={Calendar} label={t('emp_join_date')} value={new Date(emp.joinDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-GB')} />
@@ -1011,7 +1011,7 @@ function EmployeeRow({
   )
 }
 
-/* ── Small detail chip ───────────────────────────────────────────────── */
+/* ââââ Small detail chip ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 function EmpChip({ icon: Icon, label, value, ltr }: {
   icon: typeof Users; label: string; value: string; ltr?: boolean
 }) {
@@ -1032,7 +1032,7 @@ function EmpChip({ icon: Icon, label, value, ltr }: {
   )
 }
 
-/* ── Empty state ─────────────────────────────────────────────────────── */
+/* ââââ Empty state ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
 function EmptyState({ icon: Icon, heading, hint, compact }: {
   icon: typeof Layers; heading: string; hint: string; compact?: boolean
 }) {

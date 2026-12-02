@@ -1,6 +1,6 @@
 /**
  * GET  /api/pricing-config
- *   Returns all (ageGroup × trainingType) pricing rows for the current
+ *   Returns all (ageGroup Ãââ trainingType) pricing rows for the current
  *   age groups and training types, plus both config lists.
  *   Missing combinations return price 0.
  *
@@ -32,8 +32,8 @@ async function ensureAgeGroups(): Promise<AgeGroupOption[]> {
   if (existing.length > 0) return existing
   await prisma.ageGroupConfig.createMany({
     data: [
-      { key: 'junior', label: 'ناشئين', labelEn: 'Juniors', order: 0 },
-      { key: 'senior', label: 'كبار',   labelEn: 'Seniors', order: 1 },
+      { key: 'junior', label: 'ÙØ§Ø´Ø¦ÙÙ', labelEn: 'Juniors', order: 0 },
+      { key: 'senior', label: 'ÙØ¨Ø§Ø±',   labelEn: 'Seniors', order: 1 },
     ],
   })
   return prisma.ageGroupConfig.findMany({ orderBy: [{ order: 'asc' }, { id: 'asc' }] })
@@ -46,9 +46,9 @@ async function ensureTrainingTypes(): Promise<TrainingTypeOption[]> {
   if (existing.length > 0) return existing
   await prisma.trainingTypeConfig.createMany({
     data: [
-      { key: 'fitness',  label: 'فتنس',    icon: '🏋️', order: 0 },
-      { key: 'football', label: 'كورة',    icon: '⚽',  order: 1 },
-      { key: 'pro',      label: 'احترافي', icon: '🏆', order: 2 },
+      { key: 'fitness',  label: 'ÙØªÙØ³',    icon: 'ðï¸', order: 0 },
+      { key: 'football', label: 'ÙÙØ±Ø©',    icon: 'â½',  order: 1 },
+      { key: 'pro',      label: 'Ø§Ø­ØªØ±Ø§ÙÙ', icon: 'ð', order: 2 },
     ],
   })
   return prisma.trainingTypeConfig.findMany({ orderBy: [{ order: 'asc' }, { id: 'asc' }] })

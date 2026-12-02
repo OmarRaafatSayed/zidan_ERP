@@ -44,7 +44,7 @@ export async function GET(req: Request) {
     return NextResponse.json(players)
   } catch (error) {
     console.error('[API ERROR] GET /api/players', error)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 export async function POST(req: Request) {
@@ -120,7 +120,7 @@ export async function DELETE(req: Request) {
   } catch (error) {
     console.error('[API ERROR] DELETE /api/players', error)
     return NextResponse.json(
-      { error: 'لا يمكن حذف اللاعب لوجود بيانات مرتبطة به' },
+      { error: 'ÙØ§ ÙÙâ¦ÙÙ Ø­Ø°Ù Ø§ÙÙØ§Ø¹Ø¨ ÙÙØ¬ÙØ¯ Ø¨ÙØ§ÙØ§Øª Ùâ¦Ø±ØªØ¨Ø·Ø© Ø¨Ù' },
       { status: 409 }
     )
   }

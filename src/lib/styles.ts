@@ -1,19 +1,19 @@
 import type { CSSProperties } from 'react'
 
 /**
- * Shared style tokens — ALL values reference CSS custom properties
+ * Shared style tokens ââ ALL values reference CSS custom properties
  * defined in globals.css so they respond correctly to both
  * light and dark themes without any inline hardcoding.
  *
  * Brand palette (defined in :root, never changed):
- *   --brand-lime     #AFFE3D   Neon Lime   — primary CTA / active
- *   --brand-emerald  #2A8754   Deep Emerald— secondary / success
- *   --brand-sand     #C2BDAC   Warm Sand   — neutral accent
- *   --brand-void     #0A0D09   Deep Black  — dark surface / text on lime
- *   --brand-white    #FFFFFF   Pure White  — light surface
+ *   --brand-lime     #AFFE3D   Neon Lime   ââ primary CTA / active
+ *   --brand-emerald  #2A8754   Deep Emeraldââ secondary / success
+ *   --brand-sand     #C2BDAC   Warm Sand   ââ neutral accent
+ *   --brand-void     #0A0D09   Deep Black  ââ dark surface / text on lime
+ *   --brand-white    #FFFFFF   Pure White  ââ light surface
  */
 
-/* ── Inputs & Selects ── */
+/* ââââ Inputs & Selects ââââ */
 export const inputStyle: CSSProperties = {
   width: '100%',
   border: '1.5px solid var(--border-strong)',
@@ -44,14 +44,14 @@ export const hintStyle: CSSProperties = {
   marginTop: '0.25rem',
 }
 
-/* ── Buttons ── */
+/* ââââ Buttons ââââ */
 export const btnPrimary: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
   gap: '0.4rem',
   backgroundColor: 'var(--accent)',
-  color: 'var(--text-on-lime)',        /* ALWAYS dark on lime — #0A0D09 */
+  color: 'var(--text-on-lime)',        /* ALWAYS dark on lime ââ #0A0D09 */
   fontWeight: 700,
   fontSize: '0.875rem',
   letterSpacing: '0.01em',
@@ -111,7 +111,7 @@ export const selectStyle: CSSProperties = {
   WebkitAppearance: 'none',
 }
 
-/* ── Page heading ── */
+/* ââââ Page heading ââââ */
 export const pageTitle: CSSProperties = {
   fontSize: '1.45rem',
   fontWeight: 900,
@@ -126,7 +126,7 @@ export const pageSubtitle: CSSProperties = {
   marginTop: '0.2rem',
 }
 
-/* ── Callouts ── */
+/* ââââ Callouts ââââ */
 export const calloutWarn: CSSProperties = {
   backgroundColor: 'var(--status-warn-bg)',
   border: '1px solid var(--accent-border)',
@@ -147,7 +147,7 @@ export const calloutInfo: CSSProperties = {
   color: 'var(--status-info-text)',
 }
 
-/* ── Progress track ── */
+/* ââââ Progress track ââââ */
 export const progressTrack: CSSProperties = {
   width: '100%',
   backgroundColor: 'var(--progress-track)',
@@ -156,7 +156,7 @@ export const progressTrack: CSSProperties = {
   overflow: 'hidden',
 }
 
-/* ── Table ── */
+/* ââââ Table ââââ */
 export const thStyle: CSSProperties = {
   paddingBottom: '0.65rem',
   paddingTop: '0.25rem',
@@ -173,7 +173,7 @@ export const trDivider: CSSProperties = {
   borderBottom: '1px solid var(--border-default)',
 }
 
-/* ── Row item ── */
+/* ââââ Row item ââââ */
 export const rowItem: CSSProperties = {
   backgroundColor: 'var(--bg-surface)',
   borderRadius: '10px',
@@ -183,7 +183,7 @@ export const rowItem: CSSProperties = {
   justifyContent: 'space-between',
 }
 
-/* ── Delete / destructive icon button ── */
+/* ââââ Delete / destructive icon button ââââ */
 export const btnDestructive: CSSProperties = {
   background: 'none',
   border: 'none',

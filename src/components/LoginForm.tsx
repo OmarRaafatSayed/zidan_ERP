@@ -39,7 +39,7 @@ export default function LoginForm() {
           borderRadius: '14px', backgroundColor: 'var(--accent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <span style={{ color: 'var(--text-on-lime)', fontWeight: 900, fontSize: '1.75rem' }}>Z</span>
+          <span style={{ color: 'var(--text-on-volt)', fontWeight: 900, fontSize: '1.75rem' }}>Z</span>
         </div>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
           {t('login_title')}

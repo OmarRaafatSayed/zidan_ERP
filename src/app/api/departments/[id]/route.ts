@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
-/** PUT /api/departments/[id] — update a department */
+/** PUT /api/departments/[id] ââ update a department */
 export async function PUT(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -45,7 +45,7 @@ export async function PUT(
     return NextResponse.json({ error: 'Failed to update department' }, { status: 500 })
   }
 }
-/** DELETE /api/departments/[id] — delete a department (unassigns employees first) */
+/** DELETE /api/departments/[id] ââ delete a department (unassigns employees first) */
 export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }

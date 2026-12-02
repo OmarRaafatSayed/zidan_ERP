@@ -23,7 +23,7 @@ export default function CheckInPage() {
   const [branches,  setBranches]  = useState<Branch[]>([])
   const [checkIns,  setCheckIns]  = useState<CheckIn[]>([])
 
-  /* branch selector -- empty string = "اختر الفرع", ALL_BRANCHES = "الكل" */
+  /* branch selector ââ empty string = "Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹", ALL_BRANCHES = "Ø§ÙÙÙ" */
   const [branchId,  setBranchId]  = useState('')
 
   /* SmartSearch state */
@@ -41,22 +41,22 @@ export default function CheckInPage() {
 
   function loadToday() {
     // new Date() is called inside a plain function that is only ever
-    // invoked from useEffect or event handlers -- never during render.
+    // invoked from useEffect or event handlers ââ never during render.
     const today = new Date().toISOString().split('T')[0]
     fetch(`/api/checkin?date=${today}`).then(r => r.json()).then(setCheckIns)
   }
 
-  /* ── Branch-change handler: clear player selection ── */
+  /* ââââ Branch-change handler: clear player selection ââââ */
   function handleBranchChange(val: string) {
     setBranchId(val)
     setSelected(null)
     setQuery('')
   }
 
-  /* ── SmartSearch callbacks ── */
+  /* ââââ SmartSearch callbacks ââââ */
   function handleSelect(player: PlayerResult) {
     setSelected(player)
-    setQuery(player.name + (player.phone ? '  ·  ' + player.phone : ''))
+    setQuery(player.name + (player.phone ? '  Â·  ' + player.phone : ''))
   }
 
   function handleClear() {
@@ -64,14 +64,14 @@ export default function CheckInPage() {
     setQuery('')
   }
 
-  /* ── "Search all branches" escape hatch (triggered from not-found state) ── */
+  /* ââââ "Search all branches" escape hatch (triggered from not-found state) ââââ */
   const handleSearchAll = useCallback(() => {
     setBranchId(ALL_BRANCHES)
     setSelected(null)
     /* keep the query so the search re-fires against all branches */
   }, [])
 
-  /* Actual branchId to send to API -- null when "all" or nothing selected */
+  /* Actual branchId to send to API ââ null when "all" or nothing selected */
   const apibranchId =
     branchId === '' || branchId === ALL_BRANCHES ? null : branchId
 
@@ -97,7 +97,7 @@ export default function CheckInPage() {
     }
 
     if (selected) {
-      /* Confirmed pick -- send by ID to avoid ambiguity */
+      /* Confirmed pick ââ send by ID to avoid ambiguity */
       payload.playerId = selected.id
     } else if (isPhone) {
       payload.phone = query.trim()
@@ -121,7 +121,7 @@ export default function CheckInPage() {
     }
   }
 
-  /* ── Submission guard ── */
+  /* ââââ Submission guard ââââ */
   const needsBranch   = branchId === '' || branchId === ALL_BRANCHES
   const submitBranch  = needsBranch ? '' : branchId
   const canSubmit     = !!submitBranch && query.trim().length >= 2 && !loading
@@ -129,16 +129,16 @@ export default function CheckInPage() {
   return (
     <div className="animate-fade-in" dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-      <PageHeader title="تسجيل الحضور" subtitle="تسجيل سريع باستخدام رقم الموبايل أو الاسم" />
+      <PageHeader title="ØªØ³Ø¬ÙÙ Ø§ÙØ­Ø¶ÙØ±" subtitle="ØªØ³Ø¬ÙÙ Ø³Ø±ÙØ¹ Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ùâ¦ Ø±ÙÙâ¦ Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ Ø£Ù Ø§ÙØ§Ø³Ùâ¦" />
 
       <div className="grid-2col">
 
-        {/* ── Quick check-in form ── */}
+        {/* ââââ Quick check-in form ââââ */}
         <Card>
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <UserCheck size={17} strokeWidth={2} style={{ color: 'var(--color-volt-blue)', flexShrink: 0 }} />
-              <CardTitle>تسجيل حضور سريع</CardTitle>
+              <CardTitle>ØªØ³Ø¬ÙÙ Ø­Ø¶ÙØ± Ø³Ø±ÙØ¹</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
@@ -159,14 +159,14 @@ export default function CheckInPage() {
                     fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)',
                     minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   }}>
-                    تم تسجيل حضور: {success}
+                    ØªÙâ¦ ØªØ³Ø¬ÙÙ Ø­Ø¶ÙØ±: {success}
                   </span>
                 </div>
               )}
 
               {/* Branch selector */}
               <div>
-                <label style={labelStyle}>الفرع</label>
+                <label style={labelStyle}>Ø§ÙÙØ±Ø¹</label>
                 <div style={{ position: 'relative' }}>
                   <Building2
                     size={15} strokeWidth={2}
@@ -195,10 +195,10 @@ export default function CheckInPage() {
                     }}
                   >
                     <option value="" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
-                      اختر الفرع...
+                      Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹...
                     </option>
                     <option value={ALL_BRANCHES} style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
-                      🔍 الكل -- كل الفروع
+                      ðâ Ø§ÙÙÙ ââ ÙÙ Ø§ÙÙØ±ÙØ¹
                     </option>
                     {branches.map(b => (
                       <option key={b.id} value={b.id} style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
@@ -211,15 +211,15 @@ export default function CheckInPage() {
                 {/* Branch context hint */}
                 {branchId === ALL_BRANCHES && (
                   <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
-                    البحث في كل الفروع · اختر فرعاً محدداً للتسجيل
+                    Ø§ÙØ¨Ø­Ø« ÙÙ ÙÙ Ø§ÙÙØ±ÙØ¹ Â· Ø§Ø®ØªØ± ÙØ±Ø¹Ø§Ù Ùâ¦Ø­Ø¯Ø¯Ø§Ù ÙÙØªØ³Ø¬ÙÙ
                   </p>
                 )}
               </div>
 
-              {/* Smart search -- branch-aware */}
+              {/* Smart search ââ branch-aware */}
               <SmartSearch
-                label="بحث سريع (موبايل أو اسم)"
-                placeholder="اكتب رقم الموبايل أو الاسم..."
+                label="Ø¨Ø­Ø« Ø³Ø±ÙØ¹ (Ùâ¦ÙØ¨Ø§ÙÙ Ø£Ù Ø§Ø³Ùâ¦)"
+                placeholder="Ø§ÙØªØ¨ Ø±ÙÙâ¦ Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ Ø£Ù Ø§ÙØ§Ø³Ùâ¦..."
                 value={query}
                 onChange={val => { setQuery(val); if (selected) setSelected(null) }}
                 onSelect={handleSelect}
@@ -227,7 +227,7 @@ export default function CheckInPage() {
                 branchId={apibranchId}
                 branchLabel={branchLabel}
                 confirmed={!!selected}
-                hint="أرقام فقط = موبايل · حروف = اسم"
+                hint="Ø£Ø±ÙØ§Ùâ¦ ÙÙØ· = Ùâ¦ÙØ¨Ø§ÙÙ Â· Ø­Ø±ÙÙ = Ø§Ø³Ùâ¦"
                 minChars={2}
                 autoFocus
               />
@@ -245,7 +245,7 @@ export default function CheckInPage() {
                     width: '28px', height: '28px', borderRadius: '8px', flexShrink: 0,
                     backgroundColor: 'var(--accent)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '0.75rem', fontWeight: 900, color: 'var(--text-on-lime)',
+                    fontSize: '0.75rem', fontWeight: 900, color: 'var(--text-on-volt)',
                   }}>
                     {selected.name.charAt(0)}
                   </div>
@@ -276,18 +276,18 @@ export default function CheckInPage() {
                   borderRadius: '10px',
                   fontSize: '0.78rem', color: 'var(--text-secondary)',
                 }}>
-                  يرجى اختيار فرع محدد للتسجيل
+                  ÙØ±Ø¬Ù Ø§Ø®ØªÙØ§Ø± ÙØ±Ø¹ Ùâ¦Ø­Ø¯Ø¯ ÙÙØªØ³Ø¬ÙÙ
                 </div>
               )}
 
               {/* Notes */}
               <div>
-                <label style={labelStyle}>ملاحظة (اختياري)</label>
+                <label style={labelStyle}>Ùâ¦ÙØ§Ø­Ø¸Ø© (Ø§Ø®ØªÙØ§Ø±Ù)</label>
                 <input
                   type="text"
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
-                  placeholder="ملاحظة اختيارية..."
+                  placeholder="Ùâ¦ÙØ§Ø­Ø¸Ø© Ø§Ø®ØªÙØ§Ø±ÙØ©..."
                   style={{
                     width: '100%',
                     border: '1.5px solid var(--border-strong)',
@@ -319,20 +319,20 @@ export default function CheckInPage() {
                 }}
               >
                 <UserCheck size={18} strokeWidth={2.3} />
-                {loading ? 'جاري التسجيل...' : 'تسجيل الحضور'}
+                {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØªØ³Ø¬ÙÙ...' : 'ØªØ³Ø¬ÙÙ Ø§ÙØ­Ø¶ÙØ±'}
               </button>
             </form>
           </CardContent>
         </Card>
 
-        {/* ── Today's list ── */}
+        {/* ââââ Today's list ââââ */}
         <Card>
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
                 <Clock size={17} strokeWidth={2}
                   style={{ color: 'var(--color-volt-blue)', flexShrink: 0 }} />
-                <CardTitle>حضور اليوم</CardTitle>
+                <CardTitle>Ø­Ø¶ÙØ± Ø§ÙÙÙÙâ¦</CardTitle>
               </div>
               <span style={{
                 display: 'inline-flex', alignItems: 'center',
@@ -342,7 +342,7 @@ export default function CheckInPage() {
                 color: 'var(--color-cloud-ash)',
                 flexShrink: 0, fontVariantNumeric: 'tabular-nums',
               }}>
-                {checkIns.length} مسجل
+                {checkIns.length} Ùâ¦Ø³Ø¬Ù
               </span>
             </div>
           </CardHeader>
@@ -361,10 +361,10 @@ export default function CheckInPage() {
                   <ScanLine size={22} strokeWidth={1.5} color="var(--text-disabled)" />
                 </div>
                 <p style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                  لا توجد تسجيلات اليوم
+                  ÙØ§ ØªÙØ¬Ø¯ ØªØ³Ø¬ÙÙØ§Øª Ø§ÙÙÙÙâ¦
                 </p>
                 <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  استخدم النموذج لتسجيل الحضور
+                  Ø§Ø³ØªØ®Ø¯Ùâ¦ Ø§ÙÙÙâ¦ÙØ°Ø¬ ÙØªØ³Ø¬ÙÙ Ø§ÙØ­Ø¶ÙØ±
                 </p>
               </div>
             ) : (

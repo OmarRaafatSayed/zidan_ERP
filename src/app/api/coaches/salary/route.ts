@@ -15,7 +15,7 @@ export async function GET(req: Request) {
     return NextResponse.json(salaries)
   } catch (error) {
     console.error('[API ERROR] GET /api/coaches/salary', error)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 export async function POST(req: Request) {

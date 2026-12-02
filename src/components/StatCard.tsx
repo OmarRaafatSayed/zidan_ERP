@@ -25,17 +25,17 @@ const schemes: Record<StatCardColor, {
   hintColor: string
   divider: string
 }> = {
-  /* Lime fill -- primary brand card. ALWAYS dark text on #AFFE3D */
+  /* Volt Blue fill ââ primary brand card */
   blue: {
     card:       { backgroundColor: 'var(--accent)', border: 'none', boxShadow: 'none' },
-    iconWrap:   { backgroundColor: 'rgba(10,13,9,0.12)' },
-    iconColor:  'var(--text-on-lime)',
-    valueColor: 'var(--text-on-lime)',
-    labelColor: 'rgba(10,13,9,0.60)',
-    hintColor:  'rgba(10,13,9,0.42)',
-    divider:    'rgba(10,13,9,0.15)',
+    iconWrap:   { backgroundColor: 'rgba(255,255,255,0.15)' },
+    iconColor:  'var(--text-on-volt)',
+    valueColor: 'var(--text-on-volt)',
+    labelColor: 'rgba(255,255,255,0.65)',
+    hintColor:  'rgba(255,255,255,0.45)',
+    divider:    'rgba(255,255,255,0.18)',
   },
-  /* Neon accent -- dark card, neon text only (no full neon fill) */
+  /* Neon accent ââ dark card, neon text only (no full neon fill) */
   yellow: {
     card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--neon-border)', boxShadow: 'var(--shadow-sm)' },
     iconWrap:   { backgroundColor: 'var(--neon-subtle)' },
@@ -45,7 +45,7 @@ const schemes: Record<StatCardColor, {
     hintColor:  'var(--text-muted)',
     divider:    'var(--border-default)',
   },
-  /* Success / positive -- volt blue border accent */
+  /* Success / positive ââ volt blue border accent */
   green: {
     card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--accent)', boxShadow: 'var(--shadow-sm)' },
     iconWrap:   { backgroundColor: 'var(--accent-subtle)' },
@@ -55,7 +55,7 @@ const schemes: Record<StatCardColor, {
     hintColor:  'var(--text-muted)',
     divider:    'var(--border-default)',
   },
-  /* Loss / alert -- neon border, neon value */
+  /* Loss / alert ââ neon border, neon value */
   red: {
     card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--neon-border)', boxShadow: 'var(--shadow-sm)' },
     iconWrap:   { backgroundColor: 'var(--neon-subtle)' },
@@ -65,7 +65,7 @@ const schemes: Record<StatCardColor, {
     hintColor:  'var(--text-muted)',
     divider:    'var(--border-default)',
   },
-  /* Muted -- secondary context */
+  /* Muted ââ secondary context */
   muted: {
     card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-default)', boxShadow: 'var(--shadow-sm)' },
     iconWrap:   { backgroundColor: 'var(--bg-surface)' },
@@ -136,7 +136,7 @@ export default function StatCard({
                 fontSize: '0.72rem', fontWeight: 700,
                 color: trend.positive ? 'var(--neon-text)' : 'var(--text-muted)',
               }}>
-                {trend.positive ? '↑' : '↓'} {trend.label}
+                {trend.positive ? 'ââ' : 'ââ'} {trend.label}
               </span>
             )}
             {subtitle && (

@@ -1,7 +1,7 @@
 'use client'
 /**
- * SmartSearch -- shared instant-autocomplete / typeahead.
- * All colors reference CSS custom-property tokens -- theme-aware.
+ * SmartSearch ââ shared instant-autocomplete / typeahead.
+ * All colors reference CSS custom-property tokens ââ theme-aware.
  */
 import React, { useState, useEffect, useRef, useCallback, useId } from 'react'
 import { Search, X, AlertCircle, ChevronRight } from 'lucide-react'
@@ -31,12 +31,12 @@ export interface SmartSearchProps {
 
 function normalise(s: string) {
   return s.trim()
-    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[Ø£Ø¥Ø¢]/g, 'Ø§').replace(/Ø©/g, 'Ù').replace(/Ù/g, 'Ù')
     .replace(/\s+/g, ' ').toLowerCase()
 }
 
 export default function SmartSearch({
-  label, placeholder = 'ابحث بالاسم أو الموبايل...',
+  label, placeholder = 'Ø§Ø¨Ø­Ø« Ø¨Ø§ÙØ§Ø³Ùâ¦ Ø£Ù Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ...',
   value, onChange, onSelect, onClear,
   branchId, branchLabel, confirmed = false,
   hint, minChars = 2, autoFocus = false,
@@ -119,8 +119,8 @@ export default function SmartSearch({
   const isScoped  = Boolean(branchId)
   const showClear = value.length > 0 && !confirmed
   const notFoundMsg = isScoped
-    ? (branchLabel ? `غير موجود في ${branchLabel}` : 'غير موجود في هذا الفرع')
-    : 'غير موجود في النظام'
+    ? (branchLabel ? `ØºÙØ± Ùâ¦ÙØ¬ÙØ¯ ÙÙ ${branchLabel}` : 'ØºÙØ± Ùâ¦ÙØ¬ÙØ¯ ÙÙ ÙØ°Ø§ Ø§ÙÙØ±Ø¹')
+    : 'ØºÙØ± Ùâ¦ÙØ¬ÙØ¯ ÙÙ Ø§ÙÙØ¸Ø§Ùâ¦'
 
   return (
     <div ref={wrapRef} style={{ position: 'relative' }}>
@@ -151,7 +151,7 @@ export default function SmartSearch({
           }}
         />
         {showClear && (
-          <button type="button" onClick={handleClear} aria-label="مسح البحث" tabIndex={-1}
+          <button type="button" onClick={handleClear} aria-label="Ùâ¦Ø³Ø­ Ø§ÙØ¨Ø­Ø«" tabIndex={-1}
             style={{
               position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)',
               background: 'none', border: 'none', cursor: 'pointer',
@@ -169,7 +169,7 @@ export default function SmartSearch({
       )}
 
       {open && !confirmed && (
-        <ul ref={listRef} id={listboxId} role="listbox" aria-label="نتائج البحث"
+        <ul ref={listRef} id={listboxId} role="listbox" aria-label="ÙØªØ§Ø¦Ø¬ Ø§ÙØ¨Ø­Ø«"
           style={{
             ...dropdownStyle, margin: 0, padding: '0.375rem',
             backgroundColor: 'var(--bg-card)',
@@ -199,7 +199,7 @@ export default function SmartSearch({
                   onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent')}
                 >
                   <ChevronRight size={12} strokeWidth={2.5} style={{ transform: 'rotate(180deg)' }} />
-                  البحث في كل الفروع
+                  Ø§ÙØ¨Ø­Ø« ÙÙ ÙÙ Ø§ÙÙØ±ÙØ¹
                 </button>
               )}
             </li>
@@ -221,7 +221,7 @@ export default function SmartSearch({
                   backgroundColor: isActive ? 'var(--accent)' : 'var(--accent-subtle)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: '0.75rem', fontWeight: 900,
-                  color: isActive ? 'var(--text-on-lime)' : 'var(--accent)',
+                  color: isActive ? 'var(--text-on-volt)' : 'var(--accent)',
                 }}>
                   {p.name.charAt(0)}
                 </div>

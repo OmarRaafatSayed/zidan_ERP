@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     return NextResponse.json(checkIns)
   } catch (err) {
     console.error('[API ERROR] GET /api/checkin', err)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       }
       player = await prisma.player.create({
         data: {
-          name:  body.name  || 'زائر',
+          name:  body.name  || 'Ø²Ø§Ø¦Ø±',
           phone: body.phone || null,
         },
       })

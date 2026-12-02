@@ -38,7 +38,7 @@ export async function GET(req: Request) {
     return NextResponse.json(result)
   } catch (err) {
     console.error('[API ERROR] GET /api/branch-age-groups', err)
-    return NextResponse.json([]) // graceful fallback — render empty state
+    return NextResponse.json([]) // graceful fallback ââ render empty state
   }
 }
 
