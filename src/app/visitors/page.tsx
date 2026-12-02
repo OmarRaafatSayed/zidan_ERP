@@ -1,4 +1,4 @@
-'use client'
+﻿﻿﻿﻿'use client'
 import {
   useState, useEffect, useRef, useCallback, useId,
 } from 'react'
@@ -19,9 +19,9 @@ import { fmtDate } from '@/lib/export'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
 import { useLocale } from '@/lib/LocaleContext'
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    TYPES
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 interface Visitor {
   id: number
   name: string
@@ -64,23 +64,23 @@ interface ConvertForm {
   amount: string; duration: string; notes: string
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    CONSTANTS
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 /** Source options -- keyed so the API stores stable English slugs */
 const SOURCE_OPTIONS = [
-  { value: 'walk_in',  label: 'Ø²ÙØ§Ø±Ø© Ùâ¦Ø¨Ø§Ø´Ø±Ø©',     labelEn: 'Direct Walk-in'  },
+  { value: 'walk_in',  label: 'زيارة مباشرة',     labelEn: 'Direct Walk-in'  },
   { value: 'social',   label: 'إعلانات / سوشيال', labelEn: 'Social Media'    },
-  { value: 'referral', label: 'ØªØ±Ø´ÙØ­ Ùâ¦Ù Ø¹Ø¶Ù',      labelEn: 'Member Referral' },
+  { value: 'referral', label: 'ترشيح من عضو',      labelEn: 'Member Referral' },
   { value: 'call',     label: 'اتصال هاتفي',       labelEn: 'Phone Call'      },
   { value: 'other',    label: 'أخرى',              labelEn: 'Other'           },
 ]
 
 const SOCIAL_PLATFORM_OPTIONS = [
   { value: 'facebook',  label: 'فيسبوك',    icon: '🟦' },
-  { value: 'instagram', label: 'Ø¥ÙØ³ØªØ¬Ø±Ø§Ùâ¦',  icon: 'ðâ¸' },
+  { value: 'instagram', label: 'إنستجرام',  icon: 'ð“¸' },
   { value: 'tiktok',    label: 'تيك توك',   icon: '🎵' },
-  { value: 'youtube',   label: 'ÙÙØªÙÙØ¨',    icon: 'âââ¶ï¸' },
+  { value: 'youtube',   label: 'يوتيوب',    icon: 'â•¶️' },
 ]
 
 function socialPlatformLabel(key: string | null): string {
@@ -91,10 +91,10 @@ function socialPlatformIcon(key: string | null): string {
 }
 
 const DURATION_OPTIONS = [
-  { value: '30',  label: 'Ø´ÙØ± (30 ÙÙÙâ¦)'    },
-  { value: '90',  label: '3 Ø´ÙÙØ± (90 ÙÙÙâ¦)' },
-  { value: '180', label: '6 Ø´ÙÙØ± (180 ÙÙÙâ¦)'},
-  { value: '365', label: 'Ø³ÙØ© (365 ÙÙÙâ¦)'   },
+  { value: '30',  label: 'شهر (30 يوم)'    },
+  { value: '90',  label: '3 شهور (90 يوم)' },
+  { value: '180', label: '6 شهور (180 يوم)'},
+  { value: '365', label: 'سنة (365 يوم)'   },
 ]
 
 /** Returns today as YYYY-MM-DD local string (safe on SSR too) */
@@ -123,10 +123,10 @@ const EMPTY_ADD_FORM: AddForm = {
   branchId: '', ageGroupKey: '',
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    PORTAL -- renders children on document.body, escaping any
    overflow/transform/stacking-context ancestors in the layout tree.
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function Portal({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false)
   useEffect(() => { setMounted(true) }, [])
@@ -134,9 +134,9 @@ function Portal({ children }: { children: React.ReactNode }) {
   return createPortal(children, document.body)
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    REFERRAL PLAYER SEARCH  (inline autocomplete)
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 interface ReferralSearchProps {
   value: string
   onChange: (text: string, playerId: string) => void
@@ -204,7 +204,7 @@ function ReferralSearch({ value, onChange, onClear, confirmed }: ReferralSearchP
   }, [open])
 
   function pick(p: PlayerResult) {
-    onChange(p.name + (p.phone ? '  Â·  ' + p.phone : ''), String(p.id))
+    onChange(p.name + (p.phone ? '  ·  ' + p.phone : ''), String(p.id))
     setOpen(false); setActiveIdx(-1)
   }
 
@@ -232,7 +232,7 @@ function ReferralSearch({ value, onChange, onClear, confirmed }: ReferralSearchP
           onChange={e => { if (confirmed) onClear(); else onChange(e.target.value, '') }}
           onKeyDown={handleKey}
           onFocus={() => { if (results.length > 0 && !confirmed) { position(); setOpen(true) } }}
-          placeholder="Ø§Ø¨Ø­Ø« Ø¨Ø§ÙØ§Ø³Ùâ¦ Ø£Ù Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ..."
+          placeholder="ابحث بالاسم أو الموبايل..."
           autoComplete="off" dir="rtl"
           aria-autocomplete="list"
           aria-controls={open ? listboxId : undefined}
@@ -269,7 +269,7 @@ function ReferralSearch({ value, onChange, onClear, confirmed }: ReferralSearchP
           {status === 'empty' ? (
             <li style={{ padding: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <AlertCircle size={14} color="var(--text-muted)" />
-              <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>ÙØ§ ÙÙØ¬Ø¯ Ø¹Ø¶Ù Ø¨ÙØ°Ø§ Ø§ÙØ§Ø³Ùâ¦</span>
+              <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>لا يوجد عضو بهذا الاسم</span>
             </li>
           ) : results.map((p, i) => (
             <li key={p.id} role="option" aria-selected={i === activeIdx}
@@ -307,9 +307,9 @@ function ReferralSearch({ value, onChange, onClear, confirmed }: ReferralSearchP
   )
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    PHONE INPUT with Egyptian validation indicator
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 interface PhoneInputProps {
   value: string
   onChange: (v: string) => void
@@ -341,16 +341,16 @@ function PhoneInput({ value, onChange, required = false }: PhoneInputProps) {
       />
       {invalid && (
         <p style={{ fontSize: '0.7rem', color: 'var(--status-danger-text)', marginTop: '0.25rem' }}>
-          Ø±ÙÙâ¦ ØºÙØ± ØµØ­ÙØ­ -- ÙØ¬Ø¨ Ø£Ù ÙØ¨Ø¯Ø£ Ø¨Ù 010/011/012/015 (11 Ø±ÙÙâ¦)
+          رقم غير صحيح -- يجب أن يبدأ بـ 010/011/012/015 (11 رقم)
         </p>
       )}
     </div>
   )
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    MAIN PAGE
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 export default function VisitorsPage() {
   const { t, dir } = useLocale()
 
@@ -362,7 +362,7 @@ export default function VisitorsPage() {
     visitors: Visitor[]; total: number; converted: number; conversionRate: string
   } | null>(null)
 
-  /* ââââ Add-visitor form ââââ */
+  /* â”â” Add-visitor form â”â” */
   const [showForm,  setShowForm]  = useState(false)
   const [form,      setForm]      = useState<AddForm>(EMPTY_ADD_FORM)
   const [loading,   setLoading]   = useState(false)
@@ -372,12 +372,12 @@ export default function VisitorsPage() {
   const [refSearch,    setRefSearch]    = useState('')
   const [refConfirmed, setRefConfirmed] = useState(false)
 
-  /* ââââ Domain data ââââ */
+  /* â”â” Domain data â”â” */
   const [branches,      setBranches]      = useState<Branch[]>([])
   const [ageGroups,     setAgeGroups]     = useState<AgeGroup[]>([])
   const [trainingTypes, setTrainingTypes] = useState<TrainingType[]>([])
 
-  /* ââââ Convert modal ââââ */
+  /* â”â” Convert modal â”â” */
   const [convertTarget,  setConvertTarget]  = useState<Visitor | null>(null)
   const [convertLoading, setConvertLoading] = useState(false)
   const [convertError,   setConvertError]   = useState<string | null>(null)
@@ -393,7 +393,7 @@ export default function VisitorsPage() {
   const convertBranchAgeGroups =
     branches.find(b => String(b.id) === cvForm.branchId)?.ageGroups ?? []
 
-  /* ââââ Bootstrap ââââ */
+  /* â”â” Bootstrap â”â” */
   useEffect(() => {
     const d = new Date()
     setMonth(d.getMonth() + 1)
@@ -423,7 +423,7 @@ export default function VisitorsPage() {
     fetch(`/api/visitors?month=${m}&year=${y}`).then(r => r.json()).then(setData)
   }
 
-  /* ââââ Add visitor submit ââââ */
+  /* â”â” Add visitor submit â”â” */
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!isValidEgPhone(form.phone)) { setPhoneErr(true); return }
@@ -457,7 +457,7 @@ export default function VisitorsPage() {
     setRefSearch(''); setRefConfirmed(false); setPhoneErr(false)
   }
 
-  /* ââââ Open convert modal ââââ */
+  /* â”â” Open convert modal â”â” */
   function openConvert(v: Visitor) {
     setConvertTarget(v)
     setConvertError(null)
@@ -507,13 +507,13 @@ export default function VisitorsPage() {
       load(monthRef.current, yearRef.current)
       setTimeout(closeConvert, 1800)
     } catch (err: unknown) {
-      setConvertError(err instanceof Error ? err.message : 'Ø­Ø¯Ø« Ø®Ø·Ø£ ØºÙØ± Ùâ¦ØªÙÙØ¹')
+      setConvertError(err instanceof Error ? err.message : 'حدث خطأ غير متوقع')
     } finally {
       setConvertLoading(false)
     }
   }
 
-  /* ââââ Add button (header) ââââ */
+  /* â”â” Add button (header) â”â” */
   const AddBtn = (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
       {data && data.total > 0 && (
@@ -522,7 +522,7 @@ export default function VisitorsPage() {
           onCSV={() => ({
             sheets: [{
               name: 'الزوار',
-              headers: ['Ø§ÙØ§Ø³Ùâ¦','Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ','Ø§ÙÙâ¦ØµØ¯Ø±','Ø§ÙÙâ¦ÙØ­ÙÙ','Ø§ÙÙØ±Ø¹','Ø§ÙÙØ¦Ø©','ØªØ§Ø±ÙØ® Ø§ÙØ²ÙØ§Ø±Ø©','Ø§ÙØ­Ø§ÙØ©'],
+              headers: ['الاسم','الموبايل','المصدر','المُحيل','الفرع','الفئة','تاريخ الزيارة','الحالة'],
               rows: (data?.visitors ?? []).map(v => [
                 v.name,
                 v.phone ?? '',
@@ -531,7 +531,7 @@ export default function VisitorsPage() {
                 branches.find(b => b.id === v.branchId)?.name ?? '',
                 v.ageGroupKey ?? '',
                 fmtDate(v.visitDate),
-                v.converted ? 'ØªØ­ÙÙâÙ ÙÙâ¦Ø´ØªØ±Ù' : 'Ø²ÙØ§Ø±Ø© ÙÙØ·',
+                v.converted ? 'تحوÙ‘ل لمشترك' : 'زيارة فقط',
               ]),
             } as CsvSheet],
             filename: 'الزوار',
@@ -545,20 +545,20 @@ export default function VisitorsPage() {
                 <td>${sourceLabelAr(v.source)}</td>
                 <td>${v.referredBy ?? '--'}</td>
                 <td dir="ltr" style="text-align:right">${fmtDate(v.visitDate)}</td>
-                <td>${v.converted ? 'Ùâ¦Ø´ØªØ±Ù' : 'Ø²ÙØ§Ø±Ø©'}</td>
+                <td>${v.converted ? 'مشترك' : 'زيارة'}</td>
               </tr>`).join('')
             const body = `
               <div class="pdf-section">
                 <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
-                  <div class="kpi-card"><div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ²ÙØ§Ø±Ø§Øª</div><div class="kpi-value">${data?.total ?? 0}</div></div>
+                  <div class="kpi-card"><div class="kpi-label">إجمالي الزيارات</div><div class="kpi-value">${data?.total ?? 0}</div></div>
                   <div class="kpi-card"><div class="kpi-label">تحولوا لاشتراكات</div><div class="kpi-value">${data?.converted ?? 0}</div></div>
                   <div class="kpi-card"><div class="kpi-label">نسبة التحويل</div><div class="kpi-value">${data?.conversionRate ?? 0}%</div></div>
                 </div>
               </div>
               <div class="pdf-section">
-                <div class="pdf-section-title">ÙØ§Ø¦Ùâ¦Ø© Ø§ÙØ²ÙØ§Ø±</div>
+                <div class="pdf-section-title">قائمة الزوار</div>
                 <table>
-                  <thead><tr><th>#</th><th>Ø§ÙØ§Ø³Ùâ¦</th><th>Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ</th><th>Ø§ÙÙâ¦ØµØ¯Ø±</th><th>Ø§ÙÙâ¦ÙØ­ÙÙ</th><th>Ø§ÙØªØ§Ø±ÙØ®</th><th>Ø§ÙØ­Ø§ÙØ©</th></tr></thead>
+                  <thead><tr><th>#</th><th>الاسم</th><th>الموبايل</th><th>المصدر</th><th>المُحيل</th><th>التاريخ</th><th>الحالة</th></tr></thead>
                   <tbody>${rows}</tbody>
                 </table>
               </div>`
@@ -576,9 +576,9 @@ export default function VisitorsPage() {
     </div>
   )
 
-  /* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+  /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      RENDER
-     ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
   return (
     <div className="animate-fade-in" dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
@@ -598,7 +598,7 @@ export default function VisitorsPage() {
         </div>
       )}
 
-      {/* ââ¢ââ¢ ADD VISITOR FORM ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */}
+      {/* â•â• ADD VISITOR FORM â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {showForm && (
         <Card>
           <CardHeader>
@@ -615,24 +615,24 @@ export default function VisitorsPage() {
               <div className="form-grid">
 
                 {/* Name */}
-                <Field label="Ø§ÙØ§Ø³Ùâ¦ Ø§ÙÙØ§Ùâ¦Ù *">
+                <Field label="الاسم الكامل *">
                   <input
                     required value={form.name}
                     onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                     style={{ ...inputStyle, minHeight: '44px' }}
-                    placeholder="Ø§Ø³Ùâ¦ Ø§ÙØ²Ø§Ø¦Ø±"
+                    placeholder="اسم الزائر"
                   />
                 </Field>
 
                 {/* Phone with Egyptian validation */}
-                <Field label="Ø±ÙÙâ¦ Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ">
+                <Field label="رقم الموبايل">
                   <PhoneInput
                     value={form.phone}
                     onChange={v => { setForm(f => ({ ...f, phone: v })); setPhoneErr(false) }}
                   />
                   {phoneErr && (
                     <p style={{ fontSize: '0.7rem', color: 'var(--status-danger-text)', marginTop: '0.2rem' }}>
-                      Ø±ÙÙâ¦ Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ ØºÙØ± ØµØ­ÙØ­
+                      رقم الموبايل غير صحيح
                     </p>
                   )}
                 </Field>
@@ -649,7 +649,7 @@ export default function VisitorsPage() {
                 </Field>
 
                 {/* Age Group */}
-                <Field label="Ø§ÙÙØ¦Ø© Ø§ÙØ¹Ùâ¦Ø±ÙØ© Ø§ÙÙâ¦ÙØªÙâ¦ Ø¨ÙØ§">
+                <Field label="الفئة العمرية المهتم بها">
                   <CustomSelect
                     value={form.ageGroupKey}
                     onChange={v => setForm(f => ({ ...f, ageGroupKey: v }))}
@@ -665,7 +665,7 @@ export default function VisitorsPage() {
                 </Field>
 
                 {/* Source */}
-                <Field label="Ùâ¦ØµØ¯Ø± Ø§ÙØ²ÙØ§Ø±Ø©">
+                <Field label="مصدر الزيارة">
                   <CustomSelect
                     value={form.source}
                     onChange={src => {
@@ -678,18 +678,18 @@ export default function VisitorsPage() {
                       }))
                       setRefSearch(''); setRefConfirmed(false)
                     }}
-                    placeholder="Ø§Ø®ØªØ± Ø§ÙÙâ¦ØµØ¯Ø±..."
+                    placeholder="اختر المصدر..."
                     options={SOURCE_OPTIONS.map(s => ({ value: s.value, label: s.label }))}
                   />
                 </Field>
 
                 {/* Social Platform sub-selector -- only when source === 'social' */}
                 {form.source === 'social' ? (
-                  <Field label="Ùâ¦ÙØµØ© Ø§ÙØ³ÙØ´ÙØ§Ù Ùâ¦ÙØ¯ÙØ§">
+                  <Field label="منصة السوشيال ميديا">
                     <CustomSelect
                       value={form.socialPlatform}
                       onChange={v => setForm(f => ({ ...f, socialPlatform: v }))}
-                      placeholder="Ø§Ø®ØªØ± Ø§ÙÙâ¦ÙØµØ©..."
+                      placeholder="اختر المنصة..."
                       options={SOCIAL_PLATFORM_OPTIONS.map(p => ({
                         value: p.value,
                         label: p.label,
@@ -700,7 +700,7 @@ export default function VisitorsPage() {
                 ) : (
                   /* Referral search when source = referral */
                   form.source === 'referral' ? (
-                    <Field label="Ø¨Ø­Ø« Ø¹Ù Ø§ÙØ¹Ø¶Ù Ø§ÙÙâ¦ÙØ­ÙÙ">
+                    <Field label="بحث عن العضو المُحيل">
                       <ReferralSearch
                         value={refSearch}
                         confirmed={refConfirmed}
@@ -708,7 +708,7 @@ export default function VisitorsPage() {
                           setRefSearch(text)
                           if (pid) {
                             setRefConfirmed(true)
-                            setForm(f => ({ ...f, referredByPlayerId: pid, referredBy: text.split('  Â·  ')[0] }))
+                            setForm(f => ({ ...f, referredByPlayerId: pid, referredBy: text.split('  ·  ')[0] }))
                           }
                         }}
                         onClear={() => {
@@ -718,19 +718,19 @@ export default function VisitorsPage() {
                       />
                       {refConfirmed && (
                         <p style={{ fontSize: '0.7rem', color: 'var(--secondary)', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                          <CheckCircle size={11} strokeWidth={2.5} /> ØªÙâ¦ ØªØ­Ø¯ÙØ¯ Ø§ÙØ¹Ø¶Ù Ø§ÙÙâ¦ÙØ­ÙÙ
+                          <CheckCircle size={11} strokeWidth={2.5} /> تم تحديد العضو المُحيل
                         </p>
                       )}
                     </Field>
                   ) : (
                     /* Free-text referral for other sources */
                     form.source && form.source !== 'walk_in' && form.source !== 'call' ? (
-                      <Field label="Ùâ¦ÙØ­ÙÙ Ø¨ÙØ§Ø³Ø·Ø© (Ø§Ø®ØªÙØ§Ø±Ù)">
+                      <Field label="مُحيل بواسطة (اختياري)">
                         <input
                           value={form.referredBy}
                           onChange={e => setForm(f => ({ ...f, referredBy: e.target.value }))}
                           style={{ ...inputStyle, minHeight: '44px' }}
-                          placeholder="Ø§Ø³Ùâ¦ Ø§ÙØ´Ø®Øµ Ø£Ù Ø§ÙØ­Ø³Ø§Ø¨..."
+                          placeholder="اسم الشخص أو الحساب..."
                         />
                       </Field>
                     ) : <div />
@@ -747,12 +747,12 @@ export default function VisitorsPage() {
                 </Field>
 
                 {/* Notes */}
-                <Field label="Ùâ¦ÙØ§Ø­Ø¸Ø§Øª">
+                <Field label="ملاحظات">
                   <input
                     value={form.notes}
                     onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                     style={{ ...inputStyle, minHeight: '44px' }}
-                    placeholder="Ùâ¦ÙØ§Ø­Ø¸Ø§Øª..."
+                    placeholder="ملاحظات..."
                   />
                 </Field>
 
@@ -777,13 +777,13 @@ export default function VisitorsPage() {
         </Card>
       )}
 
-      {/* ââ¢ââ¢ VISITORS LIST ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */}
+      {/* â•â• VISITORS LIST â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <Card>
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
               <Users size={17} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-              <CardTitle>ÙØ§Ø¦Ùâ¦Ø© Ø§ÙØ²ÙØ§Ø±</CardTitle>
+              <CardTitle>قائمة الزوار</CardTitle>
             </div>
             {data && data.total > 0 && (
               <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
@@ -802,7 +802,7 @@ export default function VisitorsPage() {
                 لا توجد زيارات في هذا الشهر
               </p>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '220px', lineHeight: 1.5 }}>
-                Ø³Ø¬ÙâÙ Ø²Ø§Ø¦Ø±Ø§Ù Ø¬Ø¯ÙØ¯Ø§Ù Ø¨Ø§ÙØ¶ØºØ· Ø¹ÙÙ Ø²Ø± Â«Ø¥Ø¶Ø§ÙØ© Ø²Ø§Ø¦Ø±Â»
+                سجÙ‘ل زائراً جديداً بالضغط على زر «إضافة زائر»
               </p>
             </div>
           ) : (
@@ -819,7 +819,7 @@ export default function VisitorsPage() {
                 <table style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
                   <thead>
                     <tr>
-                      {['Ø§ÙØ§Ø³Ùâ¦','Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ','Ø§ÙÙâ¦ØµØ¯Ø±','Ø§ÙÙØ±Ø¹','Ø§ÙØªØ§Ø±ÙØ®','Ø§ÙØ­Ø§ÙØ©',''].map((h, i) => (
+                      {['الاسم','الموبايل','المصدر','الفرع','التاريخ','الحالة',''].map((h, i) => (
                         <th key={i} style={{
                           padding: '0 0.5rem 0.75rem 0',
                           fontWeight: 700, fontSize: '0.7rem',
@@ -852,7 +852,7 @@ export default function VisitorsPage() {
                           )}
                           {v.referredBy && (
                             <span style={{ display: 'block', fontSize: '0.68rem', color: 'var(--text-muted)' }}>
-                              â³ {v.referredBy}
+                              ↳ {v.referredBy}
                             </span>
                           )}
                         </td>
@@ -864,7 +864,7 @@ export default function VisitorsPage() {
                         </td>
                         <td style={{ padding: '0.75rem 0.5rem' }}>
                           <Badge variant={v.converted ? 'neon' : 'warning'}>
-                            {v.converted ? 'Ùâ¦Ø´ØªØ±Ù' : 'Ø²ÙØ§Ø±Ø© ÙÙØ·'}
+                            {v.converted ? 'مشترك' : 'زيارة فقط'}
                           </Badge>
                         </td>
                         <td style={{ padding: '0.75rem 0', textAlign: 'left', whiteSpace: 'nowrap' }}>
@@ -880,7 +880,7 @@ export default function VisitorsPage() {
         </CardContent>
       </Card>
 
-      {/* ââ¢ââ¢ CONVERT MODAL ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */}
+      {/* â•â• CONVERT MODAL â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {convertTarget && (
         <Portal>
           <ConvertModal
@@ -901,13 +901,13 @@ export default function VisitorsPage() {
   )
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    CONVERT BUTTON
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function ConvertButton({ onClick }: { onClick: () => void }) {
   return (
     <button
-      type="button" onClick={onClick} title="ØªØ­ÙÙÙ Ø¥ÙÙ Ùâ¦Ø´ØªØ±Ù"
+      type="button" onClick={onClick} title="تحويل إلى مشترك"
       style={{
         display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
         backgroundColor: 'var(--accent)', color: 'var(--text-on-lime)',
@@ -925,9 +925,9 @@ function ConvertButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    CONVERT MODAL
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 interface ConvertModalProps {
   visitor: Visitor
   form: ConvertForm
@@ -990,7 +990,7 @@ function ConvertModal({
             </div>
             <div>
               <h2 style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-                ØªØ­ÙÙÙ Ø¥ÙÙ Ùâ¦Ø´ØªØ±Ù
+                تحويل إلى مشترك
               </h2>
               <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0 }}>{visitor.name}</p>
             </div>
@@ -1010,9 +1010,9 @@ function ConvertModal({
             <div style={{ width: '56px', height: '56px', borderRadius: '18px', backgroundColor: 'var(--status-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <CheckCircle size={28} strokeWidth={2} style={{ color: 'var(--accent)' }} />
             </div>
-            <p style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>ØªÙâ¦ Ø§ÙØªØ­ÙÙÙ Ø¨ÙØ¬Ø§Ø­!</p>
+            <p style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>تم التحويل بنجاح!</p>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              ØªÙâ¦ ØªØ³Ø¬ÙÙ <strong>{visitor.name}</strong> ÙÙâ¦Ø´ØªØ±Ù ÙØ¥ÙØ´Ø§Ø¡ Ø§Ø´ØªØ±Ø§Ù ÙØ´Ø·.
+              تم تسجيل <strong>{visitor.name}</strong> كمشترك وإنشاء اشتراك نشط.
             </p>
           </div>
         ) : (
@@ -1024,18 +1024,18 @@ function ConvertModal({
               borderRadius: '10px', padding: '0.65rem 0.875rem',
               fontSize: '0.78rem', lineHeight: 1.6, color: 'var(--text-secondary)',
             }}>
-              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>Ø¨ÙØ§ÙØ§Øª Ùâ¦Ø³Ø¨ÙØ© Ø§ÙØªØ¹Ø¨Ø¦Ø© </span>
-              Ùâ¦Ù Ùâ¦ÙÙ Ø§ÙØ²Ø§Ø¦Ø± -- ØªØ­ÙÙ ÙØ£ÙÙâ¦Ù Ø§ÙØ­ÙÙÙ Ø§ÙÙâ¦Ø·ÙÙØ¨Ø©.
+              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>بيانات مسبقة التعبئة </span>
+              من ملف الزائر -- تحقق وأكمل الحقول المطلوبة.
             </div>
 
             <div className="form-grid">
-              <Field label="Ø§ÙØ§Ø³Ùâ¦ Ø§ÙÙØ§Ùâ¦Ù *">
+              <Field label="الاسم الكامل *">
                 <input required value={form.name}
                   onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                  style={{ ...inputStyle, minHeight: '44px' }} placeholder="Ø§ÙØ§Ø³Ùâ¦ Ø§ÙÙØ§Ùâ¦Ù" />
+                  style={{ ...inputStyle, minHeight: '44px' }} placeholder="الاسم الكامل" />
               </Field>
 
-              <Field label="Ø±ÙÙâ¦ Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ">
+              <Field label="رقم الموبايل">
                 <PhoneInput value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} />
               </Field>
 
@@ -1049,7 +1049,7 @@ function ConvertModal({
                 />
               </Field>
 
-              <Field label="Ø§ÙÙØ¦Ø© Ø§ÙØ¹Ùâ¦Ø±ÙØ©">
+              <Field label="الفئة العمرية">
                 <CustomSelect
                   value={form.ageGroupKey}
                   onChange={v => setForm(f => ({ ...f, ageGroupKey: v }))}
@@ -1075,32 +1075,32 @@ function ConvertModal({
                 />
               </Field>
 
-              <Field label="Ø§ÙÙâ¦Ø¨ÙØº (Ø¬) *">
+              <Field label="المبلغ (ج) *">
                 <input required type="number" min="0" value={form.amount}
                   onChange={e => setForm(f => ({ ...f, amount: e.target.value }))}
                   style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
               </Field>
 
               <div style={{ gridColumn: '1 / -1' }}>
-                <Field label="Ùâ¦Ø¯Ø© Ø§ÙØ§Ø´ØªØ±Ø§Ù">
+                <Field label="مدة الاشتراك">
                   <CustomSelect
                     value={form.duration}
                     onChange={v => setForm(f => ({ ...f, duration: v }))}
-                    placeholder="Ø§Ø®ØªØ± Ø§ÙÙâ¦Ø¯Ø©..."
+                    placeholder="اختر المدة..."
                     options={DURATION_OPTIONS}
                   />
                 </Field>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.4rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                   <ClipboardList size={12} strokeWidth={2} />
-                  <span>ØªØ§Ø±ÙØ® Ø§ÙØ§ÙØªÙØ§Ø¡ Ø§ÙÙâ¦ØªÙÙØ¹: <strong style={{ color: 'var(--text-secondary)' }}>{endPreview}</strong></span>
+                  <span>تاريخ الانتهاء المتوقع: <strong style={{ color: 'var(--text-secondary)' }}>{endPreview}</strong></span>
                 </div>
               </div>
 
               <div style={{ gridColumn: '1 / -1' }}>
-                <Field label="Ùâ¦ÙØ§Ø­Ø¸Ø§Øª">
+                <Field label="ملاحظات">
                   <input value={form.notes}
                     onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
-                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="Ùâ¦ÙØ§Ø­Ø¸Ø§Øª Ø¥Ø¶Ø§ÙÙØ©..." />
+                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="ملاحظات إضافية..." />
                 </Field>
               </div>
             </div>
@@ -1123,7 +1123,7 @@ function ConvertModal({
                   opacity: (loading || !form.branchId || !form.amount) ? 0.5 : 1 }}>
                 {loading
                   ? 'جاري التحويل...'
-                  : <><ArrowRightLeft size={15} strokeWidth={2.5} /> ØªØ­ÙÙÙ Ø¥ÙÙ Ùâ¦Ø´ØªØ±Ù</>}
+                  : <><ArrowRightLeft size={15} strokeWidth={2.5} /> تحويل إلى مشترك</>}
               </button>
               <button type="button" onClick={onClose}
                 style={{ ...btnSecondary, minHeight: '48px', flex: '0 0 auto' }}>
@@ -1137,9 +1137,9 @@ function ConvertModal({
   )
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    MOBILE VISITOR CARD
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function VisitorMobileCard({
   visitor: v, onConvert, branches,
 }: {
@@ -1176,7 +1176,7 @@ function VisitorMobileCard({
           )}
           {v.source && (
             <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              Â· {sourceLabelAr(v.source)}
+              · {sourceLabelAr(v.source)}
               {v.source === 'social' && v.socialPlatform && ` (${socialPlatformLabel(v.socialPlatform)})`}
             </span>
           )}
@@ -1189,7 +1189,7 @@ function VisitorMobileCard({
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.375rem', flexShrink: 0 }}>
         <Badge variant={v.converted ? 'neon' : 'warning'}>
-          {v.converted ? 'Ùâ¦Ø´ØªØ±Ù' : 'Ø²ÙØ§Ø±Ø©'}
+          {v.converted ? 'مشترك' : 'زيارة'}
         </Badge>
         <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', direction: 'ltr' }}>
           {new Date(v.visitDate).toLocaleDateString('ar-EG')}
@@ -1212,9 +1212,9 @@ function VisitorMobileCard({
   )
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    FIELD WRAPPER
-   ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>

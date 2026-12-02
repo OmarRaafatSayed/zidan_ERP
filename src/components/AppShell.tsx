@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
@@ -55,7 +55,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             borderRadius: 12, border: '1px solid var(--border-default)',
             textAlign: 'center',
           }}>
-            {t('access_denied')} ââ {t('access_redirecting')}
+            {t('access_denied')}   {t('access_redirecting')}
           </div>
         </div>
       )}

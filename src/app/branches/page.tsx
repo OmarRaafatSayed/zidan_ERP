@@ -1,4 +1,4 @@
-'use client'
+﻿﻿'use client'
 import { useState, useEffect } from 'react'
 import {
   Building2, PlusCircle, Pencil, Trash2,
@@ -9,7 +9,7 @@ import StatCard from '@/components/StatCard'
 import PageHeader from '@/components/PageHeader'
 import { inputStyle, labelStyle, btnPrimary, btnSecondary } from '@/lib/styles'
 
-/* ââââ Types ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+/* â”â” Types â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â” */
 interface AgeGroupOption {
   id: number; key: string; label: string; labelEn: string; order: number
 }
@@ -24,7 +24,7 @@ interface Branch {
   _count: { subscriptions: number; checkIns: number }
 }
 
-/* ââââ Helpers ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+/* â”â” Helpers â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â” */
 const chip: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
   padding: '0.15rem 0.5rem', borderRadius: '6px',
@@ -134,7 +134,7 @@ export default function BranchesPage() {
       {/* Header */}
       <PageHeader
         title="الفروع"
-        subtitle="Ø¥Ø¯Ø§Ø±Ø© ÙØ±ÙØ¹ Ø§ÙØ£ÙØ§Ø¯ÙÙâ¦ÙØ©"
+        subtitle="إدارة فروع الأكاديمية"
         actions={
           <button onClick={startAdd}
             style={{ ...btnPrimary, minHeight: '44px', padding: '0.5rem 1rem' }}>
@@ -147,11 +147,11 @@ export default function BranchesPage() {
       {/* KPIs */}
       <div className="grid-3col">
         <StatCard title="عدد الفروع"        value={branches.length} icon={Building2}    color="blue"  />
-        <StatCard title="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª" value={totalSubs}       icon={ClipboardList} color="muted" />
-        <StatCard title="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ­Ø¶ÙØ±"      value={totalChecks}     icon={CheckSquare}  color="muted" />
+        <StatCard title="إجمالي الاشتراكات" value={totalSubs}       icon={ClipboardList} color="muted" />
+        <StatCard title="إجمالي الحضور"      value={totalChecks}     icon={CheckSquare}  color="muted" />
       </div>
 
-      {/* ââââ Add / Edit Form ââââ */}
+      {/* â”â” Add / Edit Form â”â” */}
       {showForm && (
         <div id="branch-form">
           <Card>
@@ -166,24 +166,24 @@ export default function BranchesPage() {
 
                 {/* Branch name */}
                 <div>
-                  <label style={labelStyle}>Ø§Ø³Ùâ¦ Ø§ÙÙØ±Ø¹ *</label>
+                  <label style={labelStyle}>اسم الفرع *</label>
                   <input
                     required
                     value={formName}
                     onChange={e => setFormName(e.target.value)}
                     style={{ ...inputStyle, minHeight: '44px' }}
-                    placeholder="Ùâ¦Ø«Ø§Ù: ÙØ±Ø¹ Ø§ÙÙâ¦ÙØ·Ùâ¦Ø Ø§ÙÙØ±Ø¹ Ø§ÙØ±Ø¦ÙØ³Ù..."
+                    placeholder="مثال: فرع المقطم، الفرع الرئيسي..."
                   />
                 </div>
 
                 {/* Age groups multi-select */}
                 <div>
                   <label style={{ ...labelStyle, marginBottom: '0.5rem', display: 'block' }}>
-                    Ø§ÙÙØ¦Ø§Øª Ø§ÙØ¹Ùâ¦Ø±ÙØ© Ø§ÙÙâ¦ØªØ§Ø­Ø© ÙÙ ÙØ°Ø§ Ø§ÙÙØ±Ø¹
+                    الفئات العمرية المتاحة في هذا الفرع
                   </label>
                   {ageGroups.length === 0 ? (
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      ÙØ§ ØªÙØ¬Ø¯ ÙØ¦Ø§Øª Ø¹Ùâ¦Ø±ÙØ© ââ Ø£Ø¶ÙÙØ§ Ø£ÙÙØ§Ù Ùâ¦Ù Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯Ø§Øª â Ø§ÙØ£Ø³Ø¹Ø§Ø±
+                      لا توجد فئات عمرية  � أضفها أولاً من الإعدادات ← الأسعار
                     </p>
                   ) : (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -219,7 +219,7 @@ export default function BranchesPage() {
                   )}
                   {selectedKeys.length > 0 && (
                     <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
-                      {selectedKeys.length} ÙØ¦Ø© Ùâ¦Ø®ØªØ§Ø±Ø©
+                      {selectedKeys.length} فئة مختارة
                     </p>
                   )}
                 </div>
@@ -244,7 +244,7 @@ export default function BranchesPage() {
         </div>
       )}
 
-      {/* ââââ Delete confirmation modal ââââ */}
+      {/* â”â” Delete confirmation modal â”â” */}
       {delId !== null && (
         <>
           <div onClick={() => setDelId(null)} style={{
@@ -273,12 +273,12 @@ export default function BranchesPage() {
               <div>
                 <p style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-primary)' }}>حذف الفرع</p>
                 <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                  ÙØ°Ø§ Ø§ÙØ¥Ø¬Ø±Ø§Ø¡ ÙØ§ ÙÙâ¦ÙÙ Ø§ÙØªØ±Ø§Ø¬Ø¹ Ø¹ÙÙ
+                  هذا الإجراء لا يمكن التراجع عنه
                 </p>
               </div>
             </div>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              Ø­Ø°Ù Ø§ÙÙØ±Ø¹ Ø³ÙØ¤Ø«Ø± Ø¹ÙÙ ÙÙ Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª ÙØ§ÙØ­Ø¶ÙØ± Ø§ÙÙâ¦Ø±ØªØ¨Ø·Ø© Ø¨Ù. ÙÙ Ø£ÙØª Ùâ¦ØªØ£ÙØ¯Ø
+              حذف الفرع سيؤثر على كل الاشتراكات والحضور المرتبطة به. هل أنت متأكد؟
             </p>
             <div style={{ display: 'flex', gap: '0.75rem' }}>
               <button
@@ -292,7 +292,7 @@ export default function BranchesPage() {
                   fontWeight: 800, fontSize: '0.875rem', cursor: 'pointer',
                   opacity: loading ? 0.6 : 1,
                 }}>
-                {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­Ø°Ù...' : 'ÙØ¹Ùâ¦Ø Ø§Ø­Ø°Ù'}
+                {loading ? 'جاري الحذف...' : 'نعم، احذف'}
               </button>
               <button onClick={() => setDelId(null)} style={{ ...btnSecondary, flex: 1, minHeight: '44px' }}>
                 إلغاء
@@ -302,13 +302,13 @@ export default function BranchesPage() {
         </>
       )}
 
-      {/* ââââ Branches list ââââ */}
+      {/* â”â” Branches list â”â” */}
       <Card>
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Building2 size={17} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-              <CardTitle>ÙØ§Ø¦Ùâ¦Ø© Ø§ÙÙØ±ÙØ¹</CardTitle>
+              <CardTitle>قائمة الفروع</CardTitle>
             </div>
             {branches.length > 0 && (
               <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)' }}>

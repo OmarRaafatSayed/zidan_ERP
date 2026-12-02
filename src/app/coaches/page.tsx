@@ -1,4 +1,4 @@
-'use client'
+﻿﻿'use client'
 import { useState, useEffect } from 'react'
 import { PersonStanding, PlusCircle, Pencil, Banknote, Award } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -13,10 +13,10 @@ interface Coach {
   salaries: { id: number; month: number; year: number; baseSalary: number; bonusAmount: number; totalPaid: number; paid: boolean }[]
 }
 
-const MONTHS = ['ÙÙØ§ÙØ±','ÙØ¨Ø±Ø§ÙØ±','Ùâ¦Ø§Ø±Ø³','Ø£Ø¨Ø±ÙÙ','Ùâ¦Ø§ÙÙ','ÙÙÙÙÙ','ÙÙÙÙÙ','Ø£ØºØ³Ø·Ø³','Ø³Ø¨ØªÙâ¦Ø¨Ø±','Ø£ÙØªÙØ¨Ø±','ÙÙÙÙâ¦Ø¨Ø±','Ø¯ÙØ³Ùâ¦Ø¨Ø±']
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
 
 export default function CoachesPage() {
-  // Lazy initialisers ââ evaluated client-side only, not during SSR render.
+  // Lazy initialisers  � evaluated client-side only, not during SSR render.
   const [coaches,      setCoaches]      = useState<Coach[]>([])
   const [showAddCoach, setShowAddCoach] = useState(false)
   const [showSalary,   setShowSalary]   = useState<number | null>(null)
@@ -62,14 +62,14 @@ export default function CoachesPage() {
     <button onClick={() => { setShowAddCoach(!showAddCoach); setEditId(null); setCoachForm({ name:'', phone:'', baseSalary:'', bonusRate:'' }) }}
       style={{ ...btnPrimary, padding: '0.5rem 1rem', minHeight: '44px' }}>
       <PlusCircle size={15} strokeWidth={2.5} />
-      Ø¥Ø¶Ø§ÙØ© Ùâ¦Ø¯Ø±Ø¨
+      إضافة مدرب
     </button>
   )
 
   return (
     <div className="animate-fade-in" dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-      <PageHeader title="Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ ÙØ§ÙÙâ¦Ø±ØªØ¨Ø§Øª" subtitle="Ø¥Ø¯Ø§Ø±Ø© Ø¨ÙØ§ÙØ§Øª Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ ÙØ§ÙØ¨ÙÙØµ" actions={AddBtn} />
+      <PageHeader title="المدربون والمرتبات" subtitle="إدارة بيانات المدربين والبونص" actions={AddBtn} />
 
       {/* Add/Edit Coach */}
       {showAddCoach && (
@@ -77,18 +77,18 @@ export default function CoachesPage() {
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <PersonStanding size={16} strokeWidth={2} style={{ color: 'var(--color-volt-blue)', flexShrink: 0 }} />
-              <CardTitle>{editId ? 'ØªØ¹Ø¯ÙÙ Ø¨ÙØ§ÙØ§Øª Ùâ¦Ø¯Ø±Ø¨' : 'Ø¥Ø¶Ø§ÙØ© Ùâ¦Ø¯Ø±Ø¨ Ø¬Ø¯ÙØ¯'}</CardTitle>
+              <CardTitle>{editId ? 'تعديل بيانات مدرب' : 'إضافة مدرب جديد'}</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
             <form onSubmit={saveCoach} className="form-grid">
               <div>
-                <label style={labelStyle}>Ø§ÙØ§Ø³Ùâ¦</label>
+                <label style={labelStyle}>الاسم</label>
                 <input required value={coachForm.name} onChange={e => setCoachForm({...coachForm, name: e.target.value})}
-                  style={{ ...inputStyle, minHeight: '44px' }} placeholder="Ø§Ø³Ùâ¦ Ø§ÙÙâ¦Ø¯Ø±Ø¨" />
+                  style={{ ...inputStyle, minHeight: '44px' }} placeholder="اسم المدرب" />
               </div>
               <div>
-                <label style={labelStyle}>Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ</label>
+                <label style={labelStyle}>الموبايل</label>
                 <input value={coachForm.phone} onChange={e => setCoachForm({...coachForm, phone: e.target.value})}
                   style={{ ...inputStyle, minHeight: '44px' }} placeholder="01xxxxxxxxx" inputMode="tel" />
               </div>
@@ -101,11 +101,11 @@ export default function CoachesPage() {
                 <label style={labelStyle}>نسبة البونص (%)</label>
                 <input type="number" min="0" max="100" value={coachForm.bonusRate} onChange={e => setCoachForm({...coachForm, bonusRate: e.target.value})}
                   style={{ ...inputStyle, minHeight: '44px' }} placeholder="20" inputMode="decimal" />
-                <p style={hintStyle}>ÙØ³Ø¨Ø© Ùâ¦Ø¦ÙÙØ© Ùâ¦Ù Ø§ÙØ±Ø§ØªØ¨ Ø¹ÙØ¯ ØªØ­ÙÙÙ Ø§ÙÙØ¯Ù</p>
+                <p style={hintStyle}>نسبة مئوية من الراتب عند تحقيق الهدف</p>
               </div>
               <div style={{ gridColumn: '1/-1', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button type="submit" disabled={loading} style={{ ...btnPrimary, minHeight: '44px', opacity: loading ? 0.6 : 1 }}>
-                  {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : (editId ? 'Ø­ÙØ¸ Ø§ÙØªØ¹Ø¯ÙÙØ§Øª' : 'Ø¥Ø¶Ø§ÙØ© Ø§ÙÙâ¦Ø¯Ø±Ø¨')}
+                  {loading ? 'جاري الحفظ...' : (editId ? 'حفظ التعديلات' : 'إضافة المدرب')}
                 </button>
                 <button type="button" onClick={() => setShowAddCoach(false)} style={{ ...btnSecondary, minHeight: '44px' }}>إلغاء</button>
               </div>
@@ -120,7 +120,7 @@ export default function CoachesPage() {
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <div style={{ width: '4px', height: '20px', borderRadius: '99px', backgroundColor: 'var(--color-neon-beam)', flexShrink: 0 }} />
-              <CardTitle>ØµØ±Ù Ùâ¦Ø±ØªØ¨ ââ {selectedCoach.name}</CardTitle>
+              <CardTitle>صرف مرتب  � {selectedCoach.name}</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
@@ -173,14 +173,14 @@ export default function CoachesPage() {
               )}
 
               <div>
-                <label style={labelStyle}>Ùâ¦ÙØ§Ø­Ø¸Ø§Øª</label>
+                <label style={labelStyle}>ملاحظات</label>
                 <input value={salaryForm.notes} onChange={e => setSalaryForm({...salaryForm, notes: e.target.value})}
                   style={{ ...inputStyle, minHeight: '44px' }} />
               </div>
 
               {/* Total preview */}
               <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '1rem', borderRadius: '12px', backgroundColor: 'var(--accent-subtle)', border: '1.5px solid var(--accent-border)' }}>
-                <p style={{ fontSize: '0.75rem', color: 'var(--accent)', marginBottom: '0.25rem' }}>Ø§ÙØ¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØªÙÙØ¹</p>
+                <p style={{ fontSize: '0.75rem', color: 'var(--accent)', marginBottom: '0.25rem' }}>الإجمالي المتوقع</p>
                 <p style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
                   {(selectedCoach.baseSalary + (salaryForm.applyBonus
                     ? selectedCoach.baseSalary * selectedCoach.bonusRate
@@ -191,7 +191,7 @@ export default function CoachesPage() {
               <div style={{ gridColumn: '1/-1', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button type="submit" disabled={loading} style={{ ...btnNeon, minHeight: '44px', opacity: loading ? 0.6 : 1 }}>
                   <Banknote size={15} strokeWidth={2.5} />
-                  {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : 'ØµØ±Ù Ø§ÙÙâ¦Ø±ØªØ¨'}
+                  {loading ? 'جاري الحفظ...' : 'صرف المرتب'}
                 </button>
                 <button type="button" onClick={() => setShowSalary(null)} style={{ ...btnSecondary, minHeight: '44px' }}>إلغاء</button>
               </div>
@@ -200,10 +200,10 @@ export default function CoachesPage() {
         </Card>
       )}
 
-      {/* Coaches grid: 1 col mobile ââ 2 col md+ */}
+      {/* Coaches grid: 1 col mobile â’ 2 col md+ */}
       <div className="grid-2col">
         {coaches.length === 0 ? (
-          <p style={{ gridColumn: '1/-1', textAlign: 'center', padding: '3rem 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>ÙØ§ ÙÙØ¬Ø¯ Ùâ¦Ø¯Ø±Ø¨ÙÙ Ø¨Ø¹Ø¯</p>
+          <p style={{ gridColumn: '1/-1', textAlign: 'center', padding: '3rem 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>لا يوجد مدربون بعد</p>
         ) : coaches.map(coach => (
           <Card key={coach.id}>
             <CardContent>
@@ -226,7 +226,7 @@ export default function CoachesPage() {
                   <button onClick={() => setShowSalary(coach.id)}
                     style={{ ...btnNeon, padding: '0.4rem 0.75rem', fontSize: '0.75rem', minHeight: '36px' }}>
                     <Banknote size={12} strokeWidth={2.5} />
-                    Ùâ¦Ø±ØªØ¨
+                    مرتب
                   </button>
                 </div>
               </div>
@@ -250,14 +250,14 @@ export default function CoachesPage() {
               {/* Recent salaries */}
               {coach.salaries.length > 0 && (
                 <div>
-                  <p style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.4rem' }}>Ø¢Ø®Ø± Ø§ÙÙâ¦Ø±ØªØ¨Ø§Øª</p>
+                  <p style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.4rem' }}>آخر المرتبات</p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                     {coach.salaries.slice(0, 2).map(s => (
                       <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-surface)' }}>
                         <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', flexShrink: 0 }}>{MONTHS[s.month - 1]} {s.year}</span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
                           <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{s.totalPaid.toLocaleString()} ج</span>
-                          <Badge variant={s.paid ? 'neon' : 'warning'}>{s.paid ? 'Ùâ¦ØµØ±ÙÙ' : 'Ùâ¦Ø¹ÙÙ'}</Badge>
+                          <Badge variant={s.paid ? 'neon' : 'warning'}>{s.paid ? 'مصروف' : 'معلق'}</Badge>
                         </div>
                       </div>
                     ))}

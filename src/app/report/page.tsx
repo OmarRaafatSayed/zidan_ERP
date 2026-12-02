@@ -1,4 +1,4 @@
-'use client'
+﻿﻿'use client'
 import { useEffect, useState, useCallback } from 'react'
 import {
   Banknote, ShoppingBag, Wallet, TrendingUp, TrendingDown,
@@ -48,7 +48,7 @@ export default function ReportPage() {
   const r = data?.report
   const monthLabel = `${monthName(month)} ${year}`
 
-  // ââââ Monthly targets ââââ
+  // â”â” Monthly targets â”â”
   const [targets,       setTargets]       = useState<TargetMap>({})
   const [showEditor,    setShowEditor]    = useState(false)
 
@@ -65,32 +65,32 @@ export default function ReportPage() {
 
   useEffect(() => { loadTargets() }, [loadTargets])
 
-  /* ââââ CSV builder ââââ */
+  /* â”â” CSV builder â”â” */
   function buildCSV(): { sheets: CsvSheet[]; filename: string } {
     if (!r) return { sheets: [], filename: 'report' }
 
     const expRows = [
-      ['Ø§ÙÙâ¦ÙØ¹Ø¨ / Ø§ÙØ¥ÙØ¬Ø§Ø±',    r.expenses.field],
-      ['Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª',    r.expenses.tools],
-      ['Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±',   r.expenses.meetings],
+      ['الملعب / الإيجار',    r.expenses.field],
+      ['الأدوات والمعدات',    r.expenses.tools],
+      ['الاجتماعات والسفر',   r.expenses.meetings],
       ['التسويق والإعلانات',  r.expenses.marketing],
       ['بنود أخرى',           r.expenses.other],
-      ['Ø±ÙØ§ØªØ¨ Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ',       r.expenses.salaries],
+      ['رواتب المدربين',       r.expenses.salaries],
     ].filter(([, v]) => (v as number) > 0)
 
     const sheets: CsvSheet[] = [
       {
         name: 'الإيرادات',
-        headers: ['Ø§ÙØ¨ÙØ¯', 'Ø§ÙÙâ¦Ø¨ÙØº (Ø¬)'],
+        headers: ['البند', 'المبلغ (ج)'],
         rows: [
           ['إيرادات الاشتراكات', fmt(r.incomeFromSubscription)],
           ['إيرادات جانبية / أخرى', fmt(r.otherRevenues)],
-          ['Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù', fmt(r.totalIncome)],
+          ['إجمالي الدخل', fmt(r.totalIncome)],
         ],
       },
       {
-        name: 'Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª',
-        headers: ['Ø§ÙØ¨ÙØ¯', 'Ø§ÙÙâ¦Ø¨ÙØº (Ø¬)', 'Ø§ÙÙØ³Ø¨Ø© %'],
+        name: 'المصروفات',
+        headers: ['البند', 'المبلغ (ج)', 'النسبة %'],
         rows: [
           ...expRows.map(([label, amt]) => [
             label,
@@ -99,31 +99,31 @@ export default function ReportPage() {
               ? ((amt as number / r.expenses.total) * 100).toFixed(1) + '%'
               : '0%',
           ]),
-          ['Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª', fmt(r.expenses.total), '100%'],
+          ['إجمالي المصروفات', fmt(r.expenses.total), '100%'],
           ['صافي الربح', fmt(r.netProfit), ''],
         ],
       },
       {
         name: 'اللاعبون والاحتفاظ',
-        headers: ['Ø§ÙÙâ¦Ø¤Ø´Ø±', 'Ø§ÙÙÙÙâ¦Ø©'],
+        headers: ['المؤشر', 'القيمة'],
         rows: [
-          ['Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙØ§Ø¹Ø¨ÙÙ', r.playersCount],
-          ['Ø¬Ø¯ÙâØ¯ÙØ§ Ø§ÙØ§Ø´ØªØ±Ø§Ù', r.customerRetention.renewedCount],
-          ['ÙØ§ÙÙØ§ Ùâ¦Ø´ØªØ±ÙÙÙ Ø§ÙØ´ÙØ± Ø§ÙØ³Ø§Ø¨Ù', r.customerRetention.previousMonthCount],
+          ['إجمالي اللاعبين', r.playersCount],
+          ['جدÙ‘دوا الاشتراك', r.customerRetention.renewedCount],
+          ['كانوا مشتركين الشهر السابق', r.customerRetention.previousMonthCount],
           ['نسبة الاحتفاظ %', r.customerRetention.percentage + '%'],
-          ['Ø¹Ùâ¦ÙØ§Ø¡ Ø¬Ø¯Ø¯ Ùâ¦ÙØªØ³Ø¨ÙÙ', r.customerAcquisition],
-          ['ÙØ³Ø¨Ø© Ø§ÙØªØ­ÙÙÙ Ùâ¦Ù Ø§ÙØ²ÙØ§Ø±Ø§Øª %', r.acquisitionFromVisits.percentage + '%'],
+          ['عملاء جدد مكتسبون', r.customerAcquisition],
+          ['نسبة التحويل من الزيارات %', r.acquisitionFromVisits.percentage + '%'],
         ],
       },
       {
-        name: 'Ø§ÙØ­Ùâ¦ÙØ§Øª ÙØ§ÙØ²ÙØ§Ø±Ø§Øª',
-        headers: ['Ø§ÙÙâ¦Ø¤Ø´Ø±', 'Ø§ÙÙÙÙâ¦Ø©'],
+        name: 'الحملات والزيارات',
+        headers: ['المؤشر', 'القيمة'],
         rows: [
-          ['Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ²ÙØ§Ø±Ø§Øª', r.visits],
-          ['Ø²ÙØ§Ø±Ø§Øª Ùâ¦Ù Ø¥Ø¹ÙØ§ÙØ§Øª / Ø­Ùâ¦ÙØ§Øª', r.visitsFromAds],
+          ['إجمالي الزيارات', r.visits],
+          ['زيارات من إعلانات / حملات', r.visitsFromAds],
           ['زيارات أخرى', r.visits - r.visitsFromAds],
-          ['ØªØ­ÙÙÙ Ø§ÙØ­Ùâ¦ÙØ§Øª %', r.conversionFromCampaign.percentage + '%'],
-          ['ØªØ­ÙÙÙØ§ ÙÙØ§Ø´ØªØ±Ø§Ù Ùâ¦Ù Ø§ÙØ­Ùâ¦ÙØ§Øª', r.conversionFromCampaign.campaignConversions],
+          ['تحويل الحملات %', r.conversionFromCampaign.percentage + '%'],
+          ['تحولوا للاشتراك من الحملات', r.conversionFromCampaign.campaignConversions],
         ],
       },
     ]
@@ -131,17 +131,17 @@ export default function ReportPage() {
     return { sheets, filename: `تقرير-${monthLabel}` }
   }
 
-  /* ââââ PDF builder ââââ */
+  /* â”â” PDF builder â”â” */
   function buildPDF(): PdfOptions {
     if (!r) return { title: t('report_title'), body: '' }
 
     const expRows = [
-      ['Ø§ÙÙâ¦ÙØ¹Ø¨ / Ø§ÙØ¥ÙØ¬Ø§Ø±',   r.expenses.field],
-      ['Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª',   r.expenses.tools],
-      ['Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±',  r.expenses.meetings],
+      ['الملعب / الإيجار',   r.expenses.field],
+      ['الأدوات والمعدات',   r.expenses.tools],
+      ['الاجتماعات والسفر',  r.expenses.meetings],
       ['التسويق والإعلانات', r.expenses.marketing],
       ['بنود أخرى',          r.expenses.other],
-      ['Ø±ÙØ§ØªØ¨ Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ',      r.expenses.salaries],
+      ['رواتب المدربين',      r.expenses.salaries],
     ].filter(([, v]) => (v as number) > 0)
 
     const pct = (v: number) =>
@@ -163,7 +163,7 @@ export default function ReportPage() {
             <div class="kpi-value">${fmt(r.otherRevenues)} ج</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù</div>
+            <div class="kpi-label">إجمالي الدخل</div>
             <div class="kpi-value">${fmt(r.totalIncome)} ج</div>
           </div>
           <div class="kpi-card">
@@ -175,10 +175,10 @@ export default function ReportPage() {
 
       <!-- Expenses table -->
       <div class="pdf-section">
-        <div class="pdf-section-title">ØªÙØ§ØµÙÙ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª</div>
+        <div class="pdf-section-title">تفاصيل المصروفات</div>
         <table>
           <thead><tr>
-            <th>Ø§ÙØ¨ÙØ¯</th><th>Ø§ÙÙâ¦Ø¨ÙØº (Ø¬)</th><th>Ø§ÙÙØ³Ø¨Ø©</th>
+            <th>البند</th><th>المبلغ (ج)</th><th>النسبة</th>
           </tr></thead>
           <tbody>
             ${expRows.map(([label, amt]) => `
@@ -188,14 +188,14 @@ export default function ReportPage() {
                 <td>${pct(amt as number)}</td>
               </tr>`).join('')}
             <tr class="total-row">
-              <td>Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª</td>
+              <td>إجمالي المصروفات</td>
               <td>${fmt(r.expenses.total)} ج</td>
               <td>100%</td>
             </tr>
           </tbody>
         </table>
         <div class="formula-box" style="margin-top:8pt">
-          <span class="label">ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­ = Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù ââ Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª</span>
+          <span class="label">صافي الربح = إجمالي الدخل â’ إجمالي المصروفات</span>
           <span class="value ${profitClass}">${fmt(r.netProfit)} ج</span>
         </div>
       </div>
@@ -205,37 +205,37 @@ export default function ReportPage() {
         <div class="pdf-section-title">اللاعبون والاحتفاظ</div>
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙØ§Ø¹Ø¨ÙÙ</div>
+            <div class="kpi-label">إجمالي اللاعبين</div>
             <div class="kpi-value">${r.playersCount}</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">الاحتفاظ بالأعضاء</div>
             <div class="kpi-value">${r.customerRetention.percentage}%</div>
-            <div class="kpi-sub">${r.customerRetention.renewedCount} Ùâ¦Ù ${r.customerRetention.previousMonthCount}</div>
+            <div class="kpi-sub">${r.customerRetention.renewedCount} من ${r.customerRetention.previousMonthCount}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Ø¹Ùâ¦ÙØ§Ø¡ Ø¬Ø¯Ø¯ Ùâ¦ÙØªØ³Ø¨ÙÙ</div>
+            <div class="kpi-label">عملاء جدد مكتسبون</div>
             <div class="kpi-value">${r.customerAcquisition}</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">نسبة التحويل</div>
             <div class="kpi-value">${r.acquisitionFromVisits.percentage}%</div>
-            <div class="kpi-sub">${r.acquisitionFromVisits.acquiredFromVisits} Ùâ¦Ù ${r.acquisitionFromVisits.visits} Ø²ÙØ§Ø±Ø©</div>
+            <div class="kpi-sub">${r.acquisitionFromVisits.acquiredFromVisits} من ${r.acquisitionFromVisits.visits} زيارة</div>
           </div>
         </div>
       </div>
 
       <!-- Campaigns -->
       <div class="pdf-section">
-        <div class="pdf-section-title">Ø§ÙØ­Ùâ¦ÙØ§Øª ÙØ§ÙØ¥Ø¹ÙØ§ÙØ§Øª</div>
+        <div class="pdf-section-title">الحملات والإعلانات</div>
         <table>
-          <thead><tr><th>Ø§ÙÙâ¦Ø¤Ø´Ø±</th><th>Ø§ÙÙÙÙâ¦Ø©</th></tr></thead>
+          <thead><tr><th>المؤشر</th><th>القيمة</th></tr></thead>
           <tbody>
-            <tr><td>Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ²ÙØ§Ø±Ø§Øª</td><td>${r.visits}</td></tr>
-            <tr><td>Ø²ÙØ§Ø±Ø§Øª Ùâ¦Ù Ø¥Ø¹ÙØ§ÙØ§Øª / Ø­Ùâ¦ÙØ§Øª</td><td>${r.visitsFromAds}</td></tr>
-            <tr><td>Ø²ÙØ§Ø±Ø§Øª Ø£Ø®Ø±Ù (Ø¯Ø¹ÙØ© Ø¹Ø¶Ù / Ùâ¦Ø¨Ø§Ø´Ø±)</td><td>${r.visits - r.visitsFromAds}</td></tr>
-            <tr><td>ÙØ³Ø¨Ø© ØªØ­ÙÙÙ Ø§ÙØ­Ùâ¦ÙØ§Øª</td><td>${r.conversionFromCampaign.percentage}%</td></tr>
-            <tr><td>ØªØ­ÙÙÙØ§ ÙÙØ§Ø´ØªØ±Ø§Ù Ùâ¦Ù Ø§ÙØ­Ùâ¦ÙØ§Øª</td><td>${r.conversionFromCampaign.campaignConversions}</td></tr>
+            <tr><td>إجمالي الزيارات</td><td>${r.visits}</td></tr>
+            <tr><td>زيارات من إعلانات / حملات</td><td>${r.visitsFromAds}</td></tr>
+            <tr><td>زيارات أخرى (دعوة عضو / مباشر)</td><td>${r.visits - r.visitsFromAds}</td></tr>
+            <tr><td>نسبة تحويل الحملات</td><td>${r.conversionFromCampaign.percentage}%</td></tr>
+            <tr><td>تحولوا للاشتراك من الحملات</td><td>${r.conversionFromCampaign.campaignConversions}</td></tr>
           </tbody>
         </table>
       </div>
@@ -254,7 +254,7 @@ export default function ReportPage() {
 
       <PageHeader
         title={t('report_title')}
-        subtitle={r ? `${monthLabel} Â· ${t('report_subtitle')}` : monthLabel}
+        subtitle={r ? `${monthLabel} · ${t('report_subtitle')}` : monthLabel}
         month={month} year={year}
         onMonthChange={setMonth} onYearChange={setYear}
         actions={r ? <ExportButtons onCSV={buildCSV} onPDF={buildPDF} label={t('report_title')} /> : undefined}
@@ -264,18 +264,18 @@ export default function ReportPage() {
 
       {!loading && !r && (
         <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          ØªØ¹Ø°Ø± ØªØ­Ùâ¦ÙÙ Ø§ÙØ¨ÙØ§ÙØ§Øª
+          تعذر تحميل البيانات
         </div>
       )}
 
       {!loading && r && (
         <>
-          {/* ââââ Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª ââââ */}
+          {/* â”â” الإيرادات â”â” */}
           <Section label="الإيرادات الشهرية">
             <div className="grid-kpi">
               <StatCard title="إيرادات الاشتراكات"    value={`${r.incomeFromSubscription.toLocaleString()} ج`} icon={Banknote}    color="blue"   />
               <StatCard title="إيرادات جانبية / أخرى" value={`${r.otherRevenues.toLocaleString()} ج`}          icon={ShoppingBag} color="muted"  />
-              <StatCard title="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù"           value={`${r.totalIncome.toLocaleString()} Ø¬`}             icon={Wallet}      color="yellow" subtitle="Ø§Ø´ØªØ±Ø§ÙØ§Øª + Ø¬Ø§ÙØ¨Ù" />
+              <StatCard title="إجمالي الدخل"           value={`${r.totalIncome.toLocaleString()} ج`}             icon={Wallet}      color="yellow" subtitle="اشتراكات + جانبي" />
               <StatCard title="صافي الربح"              value={`${r.netProfit.toLocaleString()} ج`}
                 icon={r.netProfit >= 0 ? TrendingUp : TrendingDown}
                 color={r.netProfit >= 0 ? 'green' : 'red'}
@@ -283,27 +283,27 @@ export default function ReportPage() {
             </div>
           </Section>
 
-          {/* ââââ ØªÙØ²ÙØ¹ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª ââââ */}
-          <Section label="ØªÙØ§ØµÙÙ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª Ø§ÙØ´ÙØ±ÙØ©">
+          {/* â”â” توزيع المصروفات â”â” */}
+          <Section label="تفاصيل المصروفات الشهرية">
             <ExpenseBreakdownCard report={r} expensesBreakdown={data.expensesBreakdown} />
           </Section>
 
-          {/* ââââ Ø§ÙÙØ§Ø¹Ø¨ÙÙ ÙØ§ÙØ§Ø­ØªÙØ§Ø¸ ââââ */}
+          {/* â”â” اللاعبون والاحتفاظ â”â” */}
           <Section label="اللاعبون والاحتفاظ">
             <div className="grid-kpi">
-              <StatCard title="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙØ§Ø¹Ø¨ÙÙ"   value={r.playersCount}                               icon={Users}      color="blue"   />
+              <StatCard title="إجمالي اللاعبين"   value={r.playersCount}                               icon={Users}      color="blue"   />
               <StatCard title="الاحتفاظ بالأعضاء" value={`${r.customerRetention.percentage}%`}
                 icon={RefreshCw} color="green"
-                subtitle={`${r.customerRetention.renewedCount} Ø¬Ø¯ÙâØ¯ Ùâ¦Ù ${r.customerRetention.previousMonthCount}`} />
-              <StatCard title="Ø¹Ùâ¦ÙØ§Ø¡ Ø¬Ø¯Ø¯ Ùâ¦ÙØªØ³Ø¨ÙÙ" value={r.customerAcquisition}                        icon={UserPlus}   color="blue"   subtitle="ØªØ­ÙÙÙØ§ ÙØ§Ø´ØªØ±Ø§ÙØ§Øª" />
+                subtitle={`${r.customerRetention.renewedCount} جدÙ‘د من ${r.customerRetention.previousMonthCount}`} />
+              <StatCard title="عملاء جدد مكتسبون" value={r.customerAcquisition}                        icon={UserPlus}   color="blue"   subtitle="تحولوا لاشتراكات" />
               <StatCard title="نسبة التحويل"       value={`${r.acquisitionFromVisits.percentage}%`}
                 icon={UserCheck}
                 color={r.acquisitionFromVisits.percentage >= 30 ? 'green' : 'muted'}
-                subtitle={`${r.acquisitionFromVisits.acquiredFromVisits} Ùâ¦Ù ${r.acquisitionFromVisits.visits} Ø²ÙØ§Ø±Ø©`} />
+                subtitle={`${r.acquisitionFromVisits.acquiredFromVisits} من ${r.acquisitionFromVisits.visits} زيارة`} />
             </div>
           </Section>
 
-          {/* ââââ Campaigns & ads ââââ */}
+          {/* â”â” Campaigns & ads â”â” */}
           <Section label={t('report_visits_ads')}>
             <div className="grid-kpi">
               <StatCard title={t('report_visits')}        value={r.visits}                                    icon={Eye}       color="muted"  />
@@ -316,7 +316,7 @@ export default function ReportPage() {
             </div>
           </Section>
 
-          {/* ââââ Targets vs. Actual ââââ */}
+          {/* â”â” Targets vs. Actual â”â” */}
           <Section label={t('target_vs_actual_title')}>
             {/* Edit targets toggle */}
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
@@ -345,7 +345,7 @@ export default function ReportPage() {
                 marginBottom: '1rem',
               }}>
                 <h4 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>
-                  {t('target_set_title')} ââ {monthLabel}
+                  {t('target_set_title')}  � {monthLabel}
                 </h4>
                 <TargetEditor
                   month={month} year={year}
@@ -366,9 +366,9 @@ export default function ReportPage() {
   )
 }
 
-/* ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+/* â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
    Expense Breakdown Card
-ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â” */
 function ExpenseBreakdownCard({
   report: r,
   expensesBreakdown,
@@ -379,9 +379,9 @@ function ExpenseBreakdownCard({
   type ExpRow = { label: string; amount: number; isSalary?: boolean }
 
   const categoryRows: ExpRow[] = [
-    { label: 'Ø§ÙÙâ¦ÙØ¹Ø¨ / Ø§ÙØ¥ÙØ¬Ø§Ø±',    amount: r.expenses.field     },
-    { label: 'Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª',    amount: r.expenses.tools     },
-    { label: 'Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±',   amount: r.expenses.meetings  },
+    { label: 'الملعب / الإيجار',    amount: r.expenses.field     },
+    { label: 'الأدوات والمعدات',    amount: r.expenses.tools     },
+    { label: 'الاجتماعات والسفر',   amount: r.expenses.meetings  },
     { label: 'التسويق والإعلانات',  amount: r.expenses.marketing },
     { label: 'بنود أخرى',           amount: r.expenses.other     },
   ].filter(x => x.amount > 0)
@@ -392,7 +392,7 @@ function ExpenseBreakdownCard({
 
   const salaryRow: ExpRow[] =
     r.expenses.salaries > 0
-      ? [{ label: 'Ø±ÙØ§ØªØ¨ Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ', amount: r.expenses.salaries, isSalary: true }]
+      ? [{ label: 'رواتب المدربين', amount: r.expenses.salaries, isSalary: true }]
       : []
 
   const allRows = [...categoryRows, ...rawRows, ...salaryRow]
@@ -405,7 +405,7 @@ function ExpenseBreakdownCard({
         backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)',
         color: 'var(--text-muted)', fontSize: '0.84rem',
       }}>
-        ÙØ§ ØªÙØ¬Ø¯ Ùâ¦ØµØ§Ø±ÙÙ Ùâ¦Ø³Ø¬ÙØ© ÙØ°Ø§ Ø§ÙØ´ÙØ± ââ Ø£Ø¶Ù Ø¨ÙÙØ¯Ø§Ù Ùâ¦Ù ØµÙØ­Ø© Ø§ÙÙâ¦Ø§ÙÙØ©
+        لا توجد مصاريف مسجلة هذا الشهر  � أضف بنوداً من صفحة المالية
       </div>
     )
   }
@@ -425,10 +425,10 @@ function ExpenseBreakdownCard({
           <div style={{ width: '32px', height: '32px', borderRadius: '9px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Receipt size={15} strokeWidth={2.2} color="var(--text-on-volt)" />
           </div>
-          <h3 style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)' }}>ØªÙØ²ÙØ¹ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª</h3>
+          <h3 style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)' }}>توزيع المصروفات</h3>
         </div>
         <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-          {grandTotal.toLocaleString()} Ø¬ Ø¥Ø¬Ùâ¦Ø§ÙÙ
+          {grandTotal.toLocaleString()} ج إجمالي
         </span>
       </div>
 
@@ -463,8 +463,8 @@ function ExpenseBreakdownCard({
 
         {/* Formula */}
         <div style={{ marginTop: '0.5rem', borderTop: '1.5px solid var(--border-default)', paddingTop: '0.875rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-          <FormulaRow label="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù"      value={`${r.totalIncome.toLocaleString()} Ø¬`}  color="var(--accent)" />
-          <FormulaRow label="ââ Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ" value={`${grandTotal.toLocaleString()} Ø¬`}      color="var(--text-muted)" />
+          <FormulaRow label="إجمالي الدخل"      value={`${r.totalIncome.toLocaleString()} ج`}  color="var(--accent)" />
+          <FormulaRow label="â’ إجمالي المصاريف" value={`${grandTotal.toLocaleString()} ج`}      color="var(--text-muted)" />
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             padding: '0.75rem 1rem', borderRadius: '10px', marginTop: '0.25rem',
@@ -491,9 +491,9 @@ function FormulaRow({ label, value, color }: { label: string; value: string; col
   )
 }
 
-/* ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+/* â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
    Section + Skeleton
-ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â” */
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>

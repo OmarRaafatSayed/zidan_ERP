@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 import { useState, useEffect, useCallback } from 'react'
 import {
   ClipboardList, PlusCircle, ChevronDown, FileX,
@@ -14,7 +14,7 @@ import { fmt, fmtDate } from '@/lib/export'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
 import { loadSettings, saveSettings, type SystemSettings } from '@/lib/systemSettings'
 
-/* ï¿½âï¿½ï¿½âï¿½ Types ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ */
+/* ï¿½”ï¿½ï¿½”ï¿½ Types ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ */
 interface Branch { id: number; name: string; ageGroups: BranchAgeGroupItem[] }
 interface BranchAgeGroupItem { ageGroupKey: string; label: string; labelEn: string }
 interface TrainingType { id: number; key: string; label: string; order: number }
@@ -30,11 +30,11 @@ interface Subscription {
 type PageTab = 'subscriptions' | 'training' | 'ageGroups'
 type BadgeVar = 'neon' | 'danger' | 'default'
 const sv = (s: string): BadgeVar => s === 'active' ? 'neon' : s === 'expired' ? 'danger' : 'default'
-const sl = (s: string) => s === 'active' ? 'ÙØ´Ø·' : s === 'expired' ? 'ï¿½â¦ÙØªÙÙ' : 'ï¿½â¦ÙØºÙ'
+const sl = (s: string) => s === 'active' ? 'نشط' : s === 'expired' ? 'ï¿½…نتهي' : 'ï¿½…لغي'
 const trainingLabel = (key: string | null, types: TrainingType[]) =>
-  types.find(t => t.key === key)?.label ?? key ?? 'ï¿½â'
+  types.find(t => t.key === key)?.label ?? key ?? 'ï¿½”'
 
-/* ï¿½âï¿½ï¿½âï¿½ Toggle ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ï¿½âï¿½ */
+/* ï¿½”ï¿½ï¿½”ï¿½ Toggle ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ï¿½”ï¿½ */
 function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button type="button" onClick={() => onChange(!on)} style={{
@@ -53,7 +53,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
   )
 }
 
-/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 export default function SubscriptionsPage() {
   const [pageTab, setPageTab] = useState<PageTab>('subscriptions')
 
@@ -222,7 +222,7 @@ export default function SubscriptionsPage() {
       onCSV={() => ({
         sheets: [{
           name: 'الاشتراكات',
-          headers: ['Ø§ÙÙØ§Ø¹Ø¨', 'Ø§Ùï¿½â¦ÙØ¨Ø§ÙÙ', 'Ø§ÙÙØ±Ø¹', 'Ø§Ùï¿½â¦Ø¨ÙØº (Ø¬)', 'Ø§ÙØ¨Ø¯Ø§ÙØ©', 'Ø§ÙØ§ÙØªÙØ§Ø¡', 'Ø§ÙØ­Ø§ÙØ©'],
+          headers: ['اللاعب', 'الï¿½…وبايل', 'الفرع', 'الï¿½…بلغ (ج)', 'البداية', 'الانتهاء', 'الحالة'],
           rows: subscriptions.map(s => [
             s.player.name, s.player.phone ?? '', s.branch.name,
             fmt(s.amount), fmtDate(s.startDate), fmtDate(s.endDate), sl(s.status),
@@ -235,9 +235,9 @@ export default function SubscriptionsPage() {
         return {
           title: 'الاشتراكات',
           body: `<div class="pdf-section"><table>
-            <thead><tr><th>#</th><th>Ø§ÙÙØ§Ø¹Ø¨</th><th>Ø§ÙÙØ±Ø¹</th><th>Ø§Ùï¿½â¦Ø¨ÙØº</th><th>Ø§ÙØ¨Ø¯Ø§ÙØ©</th><th>Ø§ÙØ§ÙØªÙØ§Ø¡</th><th>Ø§ÙØ­Ø§ÙØ©</th></tr></thead>
+            <thead><tr><th>#</th><th>اللاعب</th><th>الفرع</th><th>الï¿½…بلغ</th><th>البداية</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
             <tbody>${subscriptions.map((s, i) => `<tr><td>${i+1}</td><td>${s.player.name}</td><td>${s.branch.name}</td><td>${fmt(s.amount)} ج</td><td>${fmtDate(s.startDate)}</td><td>${fmtDate(s.endDate)}</td><td>${sl(s.status)}</td></tr>`).join('')}</tbody>
-            <tr class="total-row"><td colspan="3">Ø§ÙØ¥Ø¬ï¿½â¦Ø§ÙÙ</td><td>${fmt(total)} Ø¬</td><td colspan="3"></td></tr>
+            <tr class="total-row"><td colspan="3">الإجï¿½…الي</td><td>${fmt(total)} ج</td><td colspan="3"></td></tr>
           </table></div>`,
         } as PdfOptions
       }}
@@ -247,7 +247,7 @@ export default function SubscriptionsPage() {
   const tabs: { key: PageTab; label: string; icon: React.ElementType }[] = [
     { key: 'subscriptions', label: 'الاشتراكات',    icon: ClipboardList },
     { key: 'training',      label: 'أنواع التدريب', icon: Dumbbell },
-    { key: 'ageGroups',     label: 'Ø§ÙÙØ¦Ø§Øª Ø§ÙØ¹ï¿½â¦Ø±ÙØ©', icon: Users },
+    { key: 'ageGroups',     label: 'الفئات العï¿½…رية', icon: Users },
   ]
 
   return (
@@ -275,7 +275,7 @@ export default function SubscriptionsPage() {
         </div>
       </div>
 
-      {/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ TAB: Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */}
+      {/* â•â•â•â•â•â• TAB: الاشتراكات â•â•â•â•â•â• */}
       {pageTab === 'subscriptions' && (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'space-between' }}>
@@ -314,10 +314,10 @@ export default function SubscriptionsPage() {
                 <form onSubmit={submitSub} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                   <SmartSearch
                     label="اللاعب"
-                    placeholder="Ø§Ø¨Ø­Ø« Ø¨Ø§ÙØ§Ø³ï¿½â¦ Ø£Ù Ø§Ùï¿½â¦ÙØ¨Ø§ÙÙ..."
+                    placeholder="ابحث بالاسï¿½… أو الï¿½…وبايل..."
                     value={playerSearch}
                     onChange={v => { setPlayerSearch(v); if (selectedPlayer) { setSelectedPlayer(null); setForm(f => ({ ...f, playerId: '' })) } }}
-                    onSelect={p => { setSelectedPlayer(p); setPlayerSearch(p.name + (p.phone ? '  Â·  ' + p.phone : '')); setForm(f => ({ ...f, playerId: String(p.id) })) }}
+                    onSelect={p => { setSelectedPlayer(p); setPlayerSearch(p.name + (p.phone ? '  ·  ' + p.phone : '')); setForm(f => ({ ...f, playerId: String(p.id) })) }}
                     onClear={() => { setSelectedPlayer(null); setPlayerSearch(''); setForm(f => ({ ...f, playerId: '' })) }}
                     confirmed={!!selectedPlayer}
                     hint="اكتب حرفين على الأقل للبحث"
@@ -333,7 +333,7 @@ export default function SubscriptionsPage() {
                       </select>
                     </div>
                     <div>
-                      <label style={labelStyle}>Ø§ÙÙØ¦Ø© Ø§ÙØ¹ï¿½â¦Ø±ÙØ©</label>
+                      <label style={labelStyle}>الفئة العï¿½…رية</label>
                       <select value={form.ageGroupKey}
                         onChange={e => setForm({ ...form, ageGroupKey: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }}
@@ -347,24 +347,24 @@ export default function SubscriptionsPage() {
                       </select>
                     </div>
                     <div>
-                      <label style={labelStyle}>Ø§Ùï¿½â¦Ø¨ÙØº (Ø¬)</label>
+                      <label style={labelStyle}>الï¿½…بلغ (ج)</label>
                       <input required type="number" min="0" value={form.amount}
                         onChange={e => setForm({ ...form, amount: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
                     </div>
                     <div>
-                      <label style={labelStyle}>ï¿½â¦Ø¯Ø© Ø§ÙØ§Ø´ØªØ±Ø§Ù</label>
+                      <label style={labelStyle}>ï¿½…دة الاشتراك</label>
                       <select value={form.duration} onChange={e => setForm({ ...form, duration: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }}>
-                        <option value="30">Ø´ÙØ± (30 ÙÙï¿½â¦)</option>
-                        <option value="90">3 Ø´ÙÙØ± (90 ÙÙï¿½â¦)</option>
-                        <option value="365">Ø³ÙØ© (365 ÙÙï¿½â¦)</option>
+                        <option value="30">شهر (30 يوï¿½…)</option>
+                        <option value="90">3 شهور (90 يوï¿½…)</option>
+                        <option value="365">سنة (365 يوï¿½…)</option>
                       </select>
                     </div>
                     <div style={{ gridColumn: '1/-1' }}>
-                      <label style={labelStyle}>ï¿½â¦ÙØ§Ø­Ø¸Ø§Øª</label>
+                      <label style={labelStyle}>ï¿½…لاحظات</label>
                       <input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}
-                        style={{ ...inputStyle, minHeight: '44px' }} placeholder="ï¿½â¦ÙØ§Ø­Ø¸Ø§Øª..." />
+                        style={{ ...inputStyle, minHeight: '44px' }} placeholder="ï¿½…لاحظات..." />
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -384,7 +384,7 @@ export default function SubscriptionsPage() {
             {subscriptions.length > 0 && (
               <CardHeader>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <CardTitle>ÙØ§Ø¦ï¿½â¦Ø© Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª</CardTitle>
+                  <CardTitle>قائï¿½…ة الاشتراكات</CardTitle>
                   <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{subscriptions.length}</span>
                 </div>
               </CardHeader>
@@ -396,7 +396,7 @@ export default function SubscriptionsPage() {
                     <FileX size={24} strokeWidth={1.5} color="var(--text-disabled)" />
                   </div>
                   <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>لا توجد اشتراكات</p>
-                  <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '220px', lineHeight: 1.5 }}>Ø³Ø¬ï¿½âÙ Ø§Ø´ØªØ±Ø§ÙØ§Ù Ø¬Ø¯ÙØ¯Ø§Ù Ø¨Ø§ÙØ¶ØºØ· Ø¹ÙÙ Â«Ø§Ø´ØªØ±Ø§Ù Ø¬Ø¯ÙØ¯Â»</p>
+                  <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '220px', lineHeight: 1.5 }}>سجï¿½‘ل اشتراكاً جديداً بالضغط على «اشتراك جديد»</p>
                 </div>
               ) : (
                 <>
@@ -407,7 +407,7 @@ export default function SubscriptionsPage() {
                     <table style={{ width: '100%', minWidth: '580px', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
                       <thead>
                         <tr>
-                          {['Ø§ÙÙØ§Ø¹Ø¨', 'Ø§ÙÙØ±Ø¹', 'Ø§Ùï¿½â¦Ø¨ÙØº', 'Ø§ÙØ¨Ø¯Ø§ÙØ©', 'Ø§ÙØ§ÙØªÙØ§Ø¡', 'Ø§ÙØ­Ø§ÙØ©'].map(h => (
+                          {['اللاعب', 'الفرع', 'الï¿½…بلغ', 'البداية', 'الانتهاء', 'الحالة'].map(h => (
                             <th key={h} style={{ padding: '0 0.5rem 0.75rem 0', fontWeight: 700, fontSize: '0.7rem', letterSpacing: '0.05em', color: 'var(--text-muted)', textAlign: 'right', borderBottom: '1.5px solid var(--border-default)', whiteSpace: 'nowrap' }}>{h}</th>
                           ))}
                         </tr>
@@ -444,19 +444,19 @@ export default function SubscriptionsPage() {
             <CardContent>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
                 <div>
-                  <label style={labelStyle}>ï¿½â¦Ø¯Ø© Ø§ÙØ§Ø´ØªØ±Ø§Ù Ø§ÙØ§ÙØªØ±Ø§Ø¶ÙØ©</label>
+                  <label style={labelStyle}>ï¿½…دة الاشتراك الافتراضية</label>
                   <select value={settings.defaultSubDays} onChange={e => updateSetting('defaultSubDays', parseInt(e.target.value))} style={{ ...inputStyle, minHeight: '44px' }}>
-                    <option value={30}>Ø´ÙØ± (30 ÙÙï¿½â¦)</option>
-                    <option value={90}>3 Ø´ÙÙØ± (90 ÙÙï¿½â¦)</option>
-                    <option value={365}>Ø³ÙØ© (365 ÙÙï¿½â¦)</option>
+                    <option value={30}>شهر (30 يوï¿½…)</option>
+                    <option value={90}>3 شهور (90 يوï¿½…)</option>
+                    <option value={365}>سنة (365 يوï¿½…)</option>
                   </select>
                 </div>
                 <div>
-                  <label style={labelStyle}>ØªØ­Ø°ÙØ± ÙØ±Ø¨ Ø§ÙØ§ÙØªÙØ§Ø¡ (Ø£ÙØ§ï¿½â¦)</label>
+                  <label style={labelStyle}>تحذير قرب الانتهاء (أياï¿½…)</label>
                   <input type="number" min={0} value={settings.expiryWarnDays} onChange={e => updateSetting('expiryWarnDays', parseInt(e.target.value) || 7)} style={{ ...inputStyle, minHeight: '44px' }} dir="ltr" />
                 </div>
                 <div>
-                  <label style={labelStyle}>Ø£ÙØ§ï¿½â¦ Ø§ÙØ³ï¿½â¦Ø§Ø­ Ø¨Ø¹Ø¯ Ø§ÙØ§ÙØªÙØ§Ø¡</label>
+                  <label style={labelStyle}>أياï¿½… السï¿½…اح بعد الانتهاء</label>
                   <input type="number" min={0} value={settings.graceDays} onChange={e => updateSetting('graceDays', parseInt(e.target.value) || 0)} style={{ ...inputStyle, minHeight: '44px' }} dir="ltr" />
                 </div>
               </div>
@@ -466,7 +466,7 @@ export default function SubscriptionsPage() {
                   <Toggle on={settings.enableQR} onChange={v => updateSetting('enableQR', v)} />
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-surface)' }}>
-                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>ØªÙØ¹ÙÙ ÙØ¸Ø§ï¿½â¦ Ø§ÙØ¥Ø­Ø§ÙØ© ÙÙØ²ÙØ§Ø±</span>
+                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>تفعيل نظاï¿½… الإحالة للزوار</span>
                   <Toggle on={settings.enableReferral} onChange={v => updateSetting('enableReferral', v)} />
                 </div>
               </div>
@@ -474,14 +474,14 @@ export default function SubscriptionsPage() {
                 ...btnPrimary, minHeight: '44px',
                 ...(settingsSaved ? { backgroundColor: 'var(--status-success-bg)', color: 'var(--status-success-text)', border: '1.5px solid var(--status-success-text)' } : {}),
               }}>
-                {settingsSaved ? <><Check size={15} strokeWidth={2.5} /> Øªï¿½â¦ Ø§ÙØ­ÙØ¸</> : 'Ø­ÙØ¸ Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯Ø§Øª'}
+                {settingsSaved ? <><Check size={15} strokeWidth={2.5} /> تï¿½… الحفظ</> : 'حفظ الإعدادات'}
               </button>
             </CardContent>
           </Card>
         </>
       )}
 
-      {/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ TAB: Ø£ÙÙØ§Ø¹ Ø§ÙØªØ¯Ø±ÙØ¨ ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */}
+      {/* â•â•â•â•â•â• TAB: أنواع التدريب â•â•â•â•â•â• */}
       {pageTab === 'training' && (
         <Card>
           <CardHeader>
@@ -501,11 +501,11 @@ export default function SubscriptionsPage() {
             {ttShowForm && (
               <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--border-default)' }}>
                 <div style={{ marginBottom: '0.75rem' }}>
-                  <label style={labelStyle}>Ø§Ø³ï¿½â¦ ÙÙØ¹ Ø§ÙØªØ¯Ø±ÙØ¨ *</label>
+                  <label style={labelStyle}>اسï¿½… نوع التدريب *</label>
                   <input
                     value={ttLabel}
                     onChange={e => setTtLabel(e.target.value)}
-                    placeholder="ï¿½â¦Ø«Ø§Ù: ÙØªÙØ³Ø ÙÙØ±Ø©Ø Ø³Ø¨Ø§Ø­Ø©..."
+                    placeholder="ï¿½…ثال: فتنس، كورة، سباحة..."
                     style={{ ...inputStyle, minHeight: '44px' }}
                     dir="rtl"
                     autoFocus
@@ -530,7 +530,7 @@ export default function SubscriptionsPage() {
                   <Dumbbell size={24} strokeWidth={1.5} color="var(--text-disabled)" />
                 </div>
                 <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>لا توجد أنواع تدريب</p>
-                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '240px', lineHeight: 1.5 }}>Ø£Ø¶Ù Ø£ÙÙØ§Ø¹ Ø§ÙØªØ¯Ø±ÙØ¨ Ø§Ùï¿½â¦ØªØ§Ø­Ø© ÙÙ Ø§ÙØ£ÙØ§Ø¯Ùï¿½â¦ÙØ©</p>
+                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '240px', lineHeight: 1.5 }}>أضف أنواع التدريب الï¿½…تاحة في الأكاديï¿½…ية</p>
                 <button onClick={startAddTt} style={{ ...btnPrimary, marginTop: '0.5rem', minHeight: '44px' }}>
                   <Plus size={14} strokeWidth={2.5} /> إضافة نوع تدريب
                 </button>
@@ -563,14 +563,14 @@ export default function SubscriptionsPage() {
         </Card>
       )}
 
-      {/* ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ TAB: Ø§ÙÙØ¦Ø§Øª Ø§ÙØ¹ï¿½â¦Ø±ÙØ© ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ */}
+      {/* â•â•â•â•â•â• TAB: الفئات العï¿½…رية â•â•â•â•â•â• */}
       {pageTab === 'ageGroups' && (
         <Card>
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Users size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                <CardTitle>Ø§ÙÙØ¦Ø§Øª Ø§ÙØ¹ï¿½â¦Ø±ÙØ©</CardTitle>
+                <CardTitle>الفئات العï¿½…رية</CardTitle>
               </div>
               {!agShowForm && (
                 <button onClick={startAddAg} style={{ ...btnPrimary, padding: '0.45rem 0.875rem', fontSize: '0.84rem' }}>
@@ -584,18 +584,18 @@ export default function SubscriptionsPage() {
               <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '12px', padding: '1rem', marginBottom: '1rem', border: '1px solid var(--border-default)' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.75rem' }}>
                   <div>
-                    <label style={labelStyle}>Ø§ÙØ§Ø³ï¿½â¦ Ø¨Ø§ÙØ¹Ø±Ø¨Ù *</label>
+                    <label style={labelStyle}>الاسï¿½… بالعربي *</label>
                     <input
                       value={agLabel}
                       onChange={e => setAgLabel(e.target.value)}
-                      placeholder="ï¿½â¦Ø«Ø§Ù: ÙØ§Ø´Ø¦ÙÙØ Ø´Ø¨Ø§Ø¨Ø ÙØ¨Ø§Ø±..."
+                      placeholder="ï¿½…ثال: ناشئين، شباب، كبار..."
                       style={{ ...inputStyle, minHeight: '44px' }}
                       dir="rtl"
                       autoFocus
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>Ø§ÙØ§Ø³ï¿½â¦ Ø¨Ø§ÙØ¥ÙØ¬ÙÙØ²Ù</label>
+                    <label style={labelStyle}>الاسï¿½… بالإنجليزي</label>
                     <input
                       value={agLabelEn}
                       onChange={e => setAgLabelEn(e.target.value)}
@@ -623,10 +623,10 @@ export default function SubscriptionsPage() {
                 <div style={{ width: '52px', height: '52px', borderRadius: '16px', backgroundColor: 'var(--bg-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Users size={24} strokeWidth={1.5} color="var(--text-disabled)" />
                 </div>
-                <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>ÙØ§ ØªÙØ¬Ø¯ ÙØ¦Ø§Øª Ø¹ï¿½â¦Ø±ÙØ©</p>
-                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '240px', lineHeight: 1.5 }}>Ø£Ø¶Ù Ø§ÙÙØ¦Ø§Øª Ø§ÙØ¹ï¿½â¦Ø±ÙØ© Ø§Ùï¿½â¦ØªØ§Ø­Ø© ÙÙ Ø§ÙØ£ÙØ§Ø¯Ùï¿½â¦ÙØ©</p>
+                <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>لا توجد فئات عï¿½…رية</p>
+                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '240px', lineHeight: 1.5 }}>أضف الفئات العï¿½…رية الï¿½…تاحة في الأكاديï¿½…ية</p>
                 <button onClick={startAddAg} style={{ ...btnPrimary, marginTop: '0.5rem', minHeight: '44px' }}>
-                  <Plus size={14} strokeWidth={2.5} /> Ø¥Ø¶Ø§ÙØ© ÙØ¦Ø© Ø¹ï¿½â¦Ø±ÙØ©
+                  <Plus size={14} strokeWidth={2.5} /> إضافة فئة عï¿½…رية
                 </button>
               </div>
             ) : (
@@ -671,7 +671,7 @@ function SubscriptionCard({ sub: s, trainingTypes }: { sub: Subscription; traini
           {s.player.phone && <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', direction: 'ltr', textAlign: 'right', marginTop: '1px' }}>{s.player.phone}</p>}
         </div>
         <Badge variant={s.status === 'active' ? 'neon' : s.status === 'expired' ? 'danger' : 'default'}>
-          {s.status === 'active' ? 'ÙØ´Ø·' : s.status === 'expired' ? 'ï¿½â¦ÙØªÙÙ' : 'ï¿½â¦ÙØºÙ'}
+          {s.status === 'active' ? 'نشط' : s.status === 'expired' ? 'ï¿½…نتهي' : 'ï¿½…لغي'}
         </Badge>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -687,7 +687,7 @@ function SubscriptionCard({ sub: s, trainingTypes }: { sub: Subscription; traini
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
         <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', direction: 'ltr' }}>
           {new Date(s.startDate).toLocaleDateString('ar-EG')}
-          <span style={{ color: 'var(--text-disabled)', margin: '0 0.25rem' }}>ï¿½â</span>
+          <span style={{ color: 'var(--text-disabled)', margin: '0 0.25rem' }}>ï¿½’</span>
           {new Date(s.endDate).toLocaleDateString('ar-EG')}
         </span>
         <span style={{ fontWeight: 900, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>

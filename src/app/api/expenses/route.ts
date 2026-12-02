@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 /**
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
       select: {
         id:          true,
         name:        true,
-        percentage:  true,   // legacy ââ may be non-null for old records
+        percentage:  true,   // legacy   may be non-null for old records
         fixedAmount: true,
         notes:       true,
         // isCore and month/year are intentionally omitted from the client response;
@@ -31,7 +31,7 @@ export async function GET(req: Request) {
     return NextResponse.json(expenses)
   } catch (error) {
     console.error('[API ERROR] GET /api/expenses', error)
-    return NextResponse.json([]) // graceful fallback ââ render empty state
+    return NextResponse.json([]) // graceful fallback   render empty state
   }
 }
 /**
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
         notes:       body.notes ?? null,
         month:       body.month,
         year:        body.year,
-        // isCore: always true ââ field kept only because it exists in the schema.
+        // isCore: always true   field kept only because it exists in the schema.
         // It has no effect on any calculation in the system.
         isCore: true,
       },

@@ -1,4 +1,4 @@
-'use client'
+﻿﻿'use client'
 import { useState, useEffect, useCallback } from 'react'
 import {
   Users, Palette, Building2,
@@ -239,7 +239,7 @@ function AdminsSection() {
 
             <Field label={t('admins_display_name')}>
               <input type="text" value={displayName} onChange={e => setDisplayName(e.target.value)}
-                placeholder={dir === 'rtl' ? 'Ù…Ø«Ø§Ù„: Ø£Ø­Ù…Ø¯ Ù…Ø­Ù…Ø¯' : 'e.g. Ahmed Mohamed'}
+                placeholder={dir === 'rtl' ? 'مثاÙ„: أحمد محمد' : 'e.g. Ahmed Mohamed'}
                 style={inputStyle} />
             </Field>
 
@@ -388,7 +388,7 @@ function LangSection() {
           </div>
           <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
             {locale === 'ar'
-              ? 'Ø§Ù„Ù†Ø¸Ø§Ù… ÙŠØ¹Ù…Ù„ Ø¨Ø§Ù„Ù„ØºØ© Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© (RTL). Ø§Ø¶ØºØ· Ù„Ù„ØªØ¨Ø¯ÙŠÙ„ Ù„Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ©.'
+              ? 'اÙ„Ù†ظام ÙŠعمÙ„ باÙ„Ù„غة اÙ„عربÙŠة (RTL). اضغط Ù„Ù„تبدÙŠÙ„ Ù„Ù„إÙ†جÙ„ÙŠزÙŠة.'
               : 'System is in English (LTR). Click to switch to Arabic.'}
           </p>
         </div>
@@ -437,7 +437,7 @@ function AcademySection() {
         </Field>
         <Field label={t('academy_currency')}>
           <input style={{ ...inputStyle, maxWidth: '120px' }} value={settings.currency}
-            onChange={e => update('currency', e.target.value)} placeholder="Ø¬.Ù…" dir="ltr" />
+            onChange={e => update('currency', e.target.value)} placeholder="ج.Ù…" dir="ltr" />
         </Field>
       </div>
 
@@ -493,7 +493,7 @@ function PricingSection() {
   const [ttShowForm,   setTtShowForm]   = useState(false)
   const [ttEditId,     setTtEditId]     = useState<number | null>(null)
   const [ttLabel,      setTtLabel]      = useState('')
-  const [ttIcon,       setTtIcon]       = useState('ðŸ‹ï¸')
+  const [ttIcon,       setTtIcon]       = useState('ðŸ‹️')
   const [ttError,      setTtError]      = useState('')
   const [ttSubmitting, setTtSubmitting] = useState(false)
 
@@ -539,7 +539,7 @@ function PricingSection() {
   function startEditAg(ag: AgeGroupCfg) { setAgEditId(ag.id); setAgKey(ag.key); setAgLabel(ag.label); setAgLabelEn(ag.labelEn || ''); setAgError(''); setAgShowForm(true) }
 
   async function handleAgSubmit() {
-    if (!agLabel.trim()) { setAgError('Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠ Ù…Ø·Ù„ÙˆØ¨'); return }
+    if (!agLabel.trim()) { setAgError('اÙ„اسم باÙ„عربÙŠ مطÙ„Ùˆب'); return }
     setAgError(''); setAgSubmitting(true)
     try {
       if (agEditId) {
@@ -553,17 +553,17 @@ function PricingSection() {
   }
 
   async function handleAgDelete(ag: AgeGroupCfg) {
-    if (!confirm(`Ø­Ø°Ù "${ag.label}"ØŸ`)) return
+    if (!confirm(`حذف "${ag.label}"ØŸ`)) return
     await fetch('/api/age-groups', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: ag.id }) })
     loadAll()
   }
 
   // â”€â”€ Training type handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  function resetTtForm() { setTtLabel(''); setTtIcon('ðŸ‹ï¸'); setTtError(''); setTtEditId(null); setTtShowForm(false) }
+  function resetTtForm() { setTtLabel(''); setTtIcon('ðŸ‹️'); setTtError(''); setTtEditId(null); setTtShowForm(false) }
   function startEditTt(tt: TrainingTypeCfg) { setTtEditId(tt.id); setTtLabel(tt.label); setTtIcon(tt.icon); setTtError(''); setTtShowForm(true) }
 
   async function handleTtSubmit() {
-    if (!ttLabel.trim()) { setTtError('Ø§Ù„Ø§Ø³Ù… Ù…Ø·Ù„ÙˆØ¨'); return }
+    if (!ttLabel.trim()) { setTtError('اÙ„اسم مطÙ„Ùˆب'); return }
     setTtError(''); setTtSubmitting(true)
     try {
       if (ttEditId) {
@@ -577,7 +577,7 @@ function PricingSection() {
   }
 
   async function handleTtDelete(tt: TrainingTypeCfg) {
-    if (!confirm(`Ø­Ø°Ù "${tt.label}"ØŸ Ø³ÙŠØªÙ… Ø­Ø°Ù Ø£Ø³Ø¹Ø§Ø±Ù‡ Ø£ÙŠØ¶Ø§Ù‹.`)) return
+    if (!confirm(`حذف "${tt.label}"ØŸ سÙŠتم حذف أسعارÙ‡ أÙŠضاÙ‹.`)) return
     await fetch('/api/training-types', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: tt.id }) })
     loadAll()
   }
@@ -607,10 +607,10 @@ function PricingSection() {
           <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '10px', padding: '0.875rem 1rem', marginBottom: '0.875rem', border: '1px solid var(--border-default)' }}>
             {agError && <Msg type="error" text={agError} />}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem', marginBottom: '0.75rem' }}>
-              <Field label="Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠ *">
-                <input value={agLabel} onChange={e => setAgLabel(e.target.value)} placeholder="Ù…Ø«Ø§Ù„: Ù†Ø§Ø´Ø¦ÙŠÙ†" style={inputStyle} dir="rtl" />
+              <Field label="اÙ„اسم باÙ„عربÙŠ *">
+                <input value={agLabel} onChange={e => setAgLabel(e.target.value)} placeholder="مثاÙ„: Ù†اشئÙŠÙ†" style={inputStyle} dir="rtl" />
               </Field>
-              <Field label="Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠ">
+              <Field label="اÙ„اسم باÙ„إÙ†جÙ„ÙŠزÙŠ">
                 <input value={agLabelEn} onChange={e => setAgLabelEn(e.target.value)} placeholder="e.g. Juniors" style={inputStyle} dir="ltr" />
               </Field>
             </div>
@@ -647,13 +647,13 @@ function PricingSection() {
       <div style={card}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
           <div>
-            <h3 style={{ ...sectionTitle, marginBottom: 0 }}>Ø£Ù†ÙˆØ§Ø¹ Ø§Ù„ØªØ¯Ø±ÙŠØ¨</h3>
-            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>Ø­Ø¯Ø¯ Ø£Ù†ÙˆØ§Ø¹ Ø§Ù„ØªØ¯Ø±ÙŠØ¨ Ø§Ù„Ù…ØªØ§Ø­Ø© (ÙØªÙ†Ø³Ø�’ Ù�’ÙˆØ±Ø©Ø�’ Ø§Ø­ØªØ±Ø§ÙÙŠ...)</p>
+            <h3 style={{ ...sectionTitle, marginBottom: 0 }}>أÙ†Ùˆاع اÙ„تدرÙŠب</h3>
+            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>حدد أÙ†Ùˆاع اÙ„تدرÙŠب اÙ„متاحة (فتÙ†سØ�’ Ù�’ÙˆرةØ�’ احترافÙŠ...)</p>
           </div>
           {!ttShowForm && (
-            <button onClick={() => { setTtShowForm(true); setTtEditId(null); setTtLabel(''); setTtIcon('ðŸ‹ï¸'); setTtError('') }}
+            <button onClick={() => { setTtShowForm(true); setTtEditId(null); setTtLabel(''); setTtIcon('ðŸ‹️'); setTtError('') }}
               style={{ ...btnPrimary, padding: '0.45rem 0.875rem', fontSize: '0.84rem' }}>
-              <Plus size={14} strokeWidth={2.5} /> Ø¥Ø¶Ø§ÙØ© Ù†ÙˆØ¹
+              <Plus size={14} strokeWidth={2.5} /> إضافة Ù†Ùˆع
             </button>
           )}
         </div>
@@ -661,11 +661,11 @@ function PricingSection() {
           <div style={{ backgroundColor: 'var(--bg-surface)', borderRadius: '10px', padding: '0.875rem 1rem', marginBottom: '0.875rem', border: '1px solid var(--border-default)' }}>
             {ttError && <Msg type="error" text={ttError} />}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.625rem', marginBottom: '0.75rem' }}>
-              <Field label="Ø§Ø³Ù… Ù†ÙˆØ¹ Ø§Ù„ØªØ¯Ø±ÙŠØ¨ *">
-                <input value={ttLabel} onChange={e => setTtLabel(e.target.value)} placeholder="Ù…Ø«Ø§Ù„: ÙØªÙ†Ø³Ø�’ Ù�’ÙˆØ±Ø©..." style={inputStyle} dir="rtl" />
+              <Field label="اسم Ù†Ùˆع اÙ„تدرÙŠب *">
+                <input value={ttLabel} onChange={e => setTtLabel(e.target.value)} placeholder="مثاÙ„: فتÙ†سØ�’ Ù�’Ùˆرة..." style={inputStyle} dir="rtl" />
               </Field>
-              <Field label="Ø§Ù„Ø£ÙŠÙ‚ÙˆÙ†Ø© (Emoji)">
-                <input value={ttIcon} onChange={e => setTtIcon(e.target.value)} placeholder="ðŸ‹ï¸"
+              <Field label="اÙ„أÙŠÙ‚ÙˆÙ†ة (Emoji)">
+                <input value={ttIcon} onChange={e => setTtIcon(e.target.value)} placeholder="ðŸ‹️"
                   style={{ ...inputStyle, width: '70px', textAlign: 'center', fontSize: '1.3rem' }} />
               </Field>
             </div>
@@ -680,7 +680,7 @@ function PricingSection() {
           </div>
         )}
         {trainingTypes.length === 0
-          ? <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', textAlign: 'center', padding: '0.75rem 0' }}>Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£Ù†ÙˆØ§Ø¹ ØªØ¯Ø±ÙŠØ¨ â€” Ø£Ø¶Ù Ø£ÙˆÙ„Ø§Ù‹</p>
+          ? <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', textAlign: 'center', padding: '0.75rem 0' }}>Ù„ا تÙˆجد أÙ†Ùˆاع تدرÙŠب â€” أضف أÙˆÙ„اÙ‹</p>
           : <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               {trainingTypes.map(tt => (
                 <div key={tt.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.875rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)' }}>
@@ -710,7 +710,7 @@ function PricingSection() {
 
         {ageGroups.length === 0 || trainingTypes.length === 0 ? (
           <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', textAlign: 'center', padding: '0.75rem 0' }}>
-            Ø£Ø¶Ù ÙØ¦Ø§Øª Ø¹Ù…Ø±ÙŠØ© ÙˆØ£Ù†ÙˆØ§Ø¹ ØªØ¯Ø±ÙŠØ¨ Ø£ÙˆÙ„Ø§Ù‹ Ù„ØªØ¸Ù‡Ø± Ù…ØµÙÙˆÙØ© Ø§Ù„Ø£Ø³Ø¹Ø§Ø±
+            أضف فئات عمرÙŠة ÙˆأÙ†Ùˆاع تدرÙŠب أÙˆÙ„اÙ‹ Ù„تظÙ‡ر مصفÙˆفة اÙ„أسعار
           </p>
         ) : (
           <>
@@ -813,7 +813,7 @@ function SystemSection() {
         <h3 style={sectionTitle}>{t('system_reset')}</h3>
         <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.875rem', lineHeight: 1.6 }}>
           {dir === 'rtl'
-            ? 'ØªÙØ¹ÙŠØ¯ Ù‡Ø°Ø§ Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡ Ø¬Ù…ÙŠØ¹ Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ù†Ø¸Ø§Ù… Ø¥Ù„Ù‰ Ø§Ù„Ù‚ÙŠÙ… Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠØ©. Ù„Ù† ØªÙØ­Ø°Ù Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø£Ø¹Ø¶Ø§Ø¡ Ø£Ùˆ Ø§Ù„Ù…Ø§Ù„ÙŠØ©.'
+            ? 'تُعÙŠد Ù‡ذا اÙ„إجراء جمÙŠع إعدادات اÙ„Ù†ظام إÙ„Ù‰ اÙ„Ù‚ÙŠÙ… اÙ„افتراضÙŠة. Ù„Ù† تُحذف بÙŠاÙ†ات اÙ„أعضاء أÙˆ اÙ„ماÙ„ÙŠة.'
             : 'Resets all system settings to defaults. Member and financial data will not be deleted.'}
         </p>
         {resetDone && <Msg type="success" text={t('success')} />}

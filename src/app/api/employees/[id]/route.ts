@@ -1,7 +1,7 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
-/** PUT /api/employees/[id] ââ update or transfer an employee */
+/** PUT /api/employees/[id]   update or transfer an employee */
 export async function PUT(
   req: Request,
   { params }: { params: Promise<{ id: string }> }

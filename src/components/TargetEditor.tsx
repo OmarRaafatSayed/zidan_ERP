@@ -1,7 +1,7 @@
-'use client'
+﻿'use client'
 /**
- * TargetEditor ââ form for setting monthly metric targets.
- * Used inside Settings ââ Finance section AND as a floating panel
+ * TargetEditor   form for setting monthly metric targets.
+ * Used inside Settings â’ Finance section AND as a floating panel
  * that can be opened from the Report page.
  */
 import { useState, useEffect, useCallback } from 'react'
@@ -162,7 +162,7 @@ export default function TargetEditor({ month, year, onSaved }: Props) {
 
         {saved && (
           <span style={{ fontSize: '0.84rem', color: 'var(--accent)', fontWeight: 600 }}>
-            ââ {t('success')}
+            â“ {t('success')}
           </span>
         )}
       </div>

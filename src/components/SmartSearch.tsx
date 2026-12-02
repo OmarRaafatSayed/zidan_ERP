@@ -1,7 +1,7 @@
-'use client'
+﻿﻿'use client'
 /**
- * SmartSearch ââ shared instant-autocomplete / typeahead.
- * All colors reference CSS custom-property tokens ââ theme-aware.
+ * SmartSearch  � shared instant-autocomplete / typeahead.
+ * All colors reference CSS custom-property tokens  � theme-aware.
  */
 import React, { useState, useEffect, useRef, useCallback, useId } from 'react'
 import { Search, X, AlertCircle, ChevronRight } from 'lucide-react'
@@ -36,7 +36,7 @@ function normalise(s: string) {
 }
 
 export default function SmartSearch({
-  label, placeholder = 'Ø§Ø¨Ø­Ø« Ø¨Ø§ÙØ§Ø³Ùâ¦ Ø£Ù Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ...',
+  label, placeholder = 'ابحث بالاسم أو الموبايل...',
   value, onChange, onSelect, onClear,
   branchId, branchLabel, confirmed = false,
   hint, minChars = 2, autoFocus = false,
@@ -119,8 +119,8 @@ export default function SmartSearch({
   const isScoped  = Boolean(branchId)
   const showClear = value.length > 0 && !confirmed
   const notFoundMsg = isScoped
-    ? (branchLabel ? `ØºÙØ± Ùâ¦ÙØ¬ÙØ¯ ÙÙ ${branchLabel}` : 'ØºÙØ± Ùâ¦ÙØ¬ÙØ¯ ÙÙ ÙØ°Ø§ Ø§ÙÙØ±Ø¹')
-    : 'ØºÙØ± Ùâ¦ÙØ¬ÙØ¯ ÙÙ Ø§ÙÙØ¸Ø§Ùâ¦'
+    ? (branchLabel ? `غير موجود في ${branchLabel}` : 'غير موجود في هذا الفرع')
+    : 'غير موجود في النظام'
 
   return (
     <div ref={wrapRef} style={{ position: 'relative' }}>
@@ -151,7 +151,7 @@ export default function SmartSearch({
           }}
         />
         {showClear && (
-          <button type="button" onClick={handleClear} aria-label="Ùâ¦Ø³Ø­ Ø§ÙØ¨Ø­Ø«" tabIndex={-1}
+          <button type="button" onClick={handleClear} aria-label="مسح البحث" tabIndex={-1}
             style={{
               position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)',
               background: 'none', border: 'none', cursor: 'pointer',

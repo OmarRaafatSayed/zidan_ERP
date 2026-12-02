@@ -1,4 +1,4 @@
-'use client'
+﻿﻿'use client'
 
 /**
  * fetch wrapper for mutations (POST/PUT/PATCH/DELETE).
@@ -12,14 +12,14 @@
 export async function apiFetch(
   url: string,
   init: RequestInit,
-  context = 'Ø¹Ùâ¦ÙÙØ© Ø§ÙØ­ÙØ¸',
+  context = 'عملية الحفظ',
 ): Promise<Response> {
   let res: Response
   try {
     res = await fetch(url, init)
   } catch (err) {
     console.error('[APIFETCH]', context, err)
-    alert(`ÙØ´Ù Ø§ÙØ§ØªØµØ§Ù Ø¨Ø§ÙØ®Ø§Ø¯Ùâ¦ Ø£Ø«ÙØ§Ø¡: ${context}`)
+    alert(`فشل الاتصال بالخادم أثناء: ${context}`)
     throw err
   }
   if (!res.ok) {
@@ -28,7 +28,7 @@ export async function apiFetch(
       const data = await res.clone().json()
       if (data?.error) message = data.error
     } catch {
-      // body not JSON ââ keep HTTP status
+      // body not JSON  � keep HTTP status
     }
     console.error('[APIFETCH]', context, res.status, message)
     alert(`فشل: ${context}\n${message}`)

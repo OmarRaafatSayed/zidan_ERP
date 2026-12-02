@@ -1,16 +1,16 @@
-'use client'
+﻿'use client'
 /**
- * CustomSelect ââ branded accessible dropdown.
+ * CustomSelect   branded accessible dropdown.
  *
  * Palette contract:
- *   Active / selected item  ââ --accent (#AFFE3D) bg, --text-on-lime text
- *   Hover item              ââ --secondary-subtle bg, --secondary text
- *   Trigger border focus    ââ --accent-border
- *   Sand accent             ââ --brand-sand used for placeholder / disabled chrome
- *   Full dark & light mode via CSS tokens ââ zero hardcoded colors.
+ *   Active / selected item  â’ --accent (#AFFE3D) bg, --text-on-lime text
+ *   Hover item              â’ --secondary-subtle bg, --secondary text
+ *   Trigger border focus    â’ --accent-border
+ *   Sand accent             â’ --brand-sand used for placeholder / disabled chrome
+ *   Full dark & light mode via CSS tokens   zero hardcoded colors.
  *
  * Features:
- *   â¢ Portal-rendered list ââ never clipped by overflow ancestors
+ *   • Portal-rendered list â’ never clipped by overflow ancestors
  *   • Full keyboard: Arrow Up/Down, Enter, Escape, Tab-to-close
  *   • RTL / LTR aware (chevron flips correctly, text aligns naturally)
  *   • Accessible: role=listbox, aria-selected, aria-expanded, aria-label
@@ -40,11 +40,11 @@ export interface CustomSelectProps {
   id?: string
   /** Extra styles on the trigger button */
   triggerStyle?: React.CSSProperties
-  /** Keep list open on select (multi-select style ââ rarely needed) */
+  /** Keep list open on select (multi-select style   rarely needed) */
   keepOpen?: boolean
 }
 
-/* ââââ Position helper ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+/* â”â” Position helper â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â” */
 function getDropdownStyle(
   anchor: HTMLElement,
 ): React.CSSProperties {
@@ -180,7 +180,7 @@ export default function CustomSelect({
     }
   }
 
-  /* ââââ render ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ */
+  /* â”â” render â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â” */
   const isSelected = (opt: SelectOption) => opt.value === value
 
   const triggerBase: React.CSSProperties = {

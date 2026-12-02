@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 /**
- * GET /api/admins/:id ââ Get single admin
+ * GET /api/admins/:id   Get single admin
  */
 export async function GET(
   request: Request,
@@ -29,7 +29,7 @@ export async function GET(
 }
 
 /**
- * PATCH /api/admins/:id ââ Update admin
+ * PATCH /api/admins/:id   Update admin
  */
 export async function PATCH(
   request: Request,
@@ -63,7 +63,7 @@ export async function PATCH(
 }
 
 /**
- * DELETE /api/admins/:id ââ Delete admin
+ * DELETE /api/admins/:id   Delete admin
  */
 export async function DELETE(
   request: Request,

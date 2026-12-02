@@ -1,11 +1,11 @@
-/**
+﻿/**
  * GET    /api/monthly-targets?month=M&year=Y
  *   Returns { targets: Record<metricKey, number> } for the given month/year.
  *   Missing keys default to 0.
  *
  * PUT    /api/monthly-targets
  *   Body: { month, year, targets: Record<metricKey, number> }
- *   Upserts each key independently ââ only provided keys are written,
+ *   Upserts each key independently   only provided keys are written,
  *   other months' data is never touched.
  *
  * DELETE /api/monthly-targets?month=M&year=Y

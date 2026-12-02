@@ -1,4 +1,4 @@
-'use client'
+﻿﻿'use client'
 import { useState, useEffect, useCallback } from 'react'
 import {
   Users, PlusCircle, Search, Phone, Mail,
@@ -17,16 +17,16 @@ import { useLocale } from '@/lib/LocaleContext'
 import { useAuth } from '@/lib/AuthContext'
 import { isSuperAdmin } from '@/lib/permissions'
 
-// ââââ Constants ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â” Constants â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 export interface AgeGroupOption  { id: number; key: string; label: string; labelEn: string; order: number }
 export interface TrainingTypeOption { id: number; key: string; label: string; order: number }
 export interface PricingRow      { ageGroup: string; trainingType: string; price: number }
 
-// ââââ Types ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â” Types â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 interface Branch { id: number; name: string; year?: number }
 
 // Session type options (must match Subscription.sessionType in schema.prisma)
-const SESSION_TYPES = ['ØµØ¨Ø§Ø­Ù', 'Ùâ¦Ø³Ø§Ø¦Ù']
+const SESSION_TYPES = ['صباحي', 'مسائي']
 
 interface Subscription {
   id: number
@@ -54,7 +54,7 @@ interface Player {
   subscriptions: Subscription[]
 }
 
-const statusLabel   = (s: string) => s === 'active' ? 'ÙØ´Ø·' : s === 'expired' ? 'Ùâ¦ÙØªÙÙ' : 'Ùâ¦ÙØºÙ'
+const statusLabel   = (s: string) => s === 'active' ? 'نشط' : s === 'expired' ? 'منتهي' : 'ملغي'
 const statusVariant = (s: string): 'neon' | 'danger' | 'default' =>
   s === 'active' ? 'neon' : s === 'expired' ? 'danger' : 'default'
 
@@ -63,7 +63,7 @@ function lookupPrice(pricing: PricingRow[], ag: string, tt: string): number | nu
   return pricing.find(r => r.ageGroup === ag && r.trainingType === tt)?.price ?? null
 }
 
-// ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 export default function PlayersPage() {
   const { t, dir } = useLocale()
   const { admin }  = useAuth()
@@ -83,7 +83,7 @@ export default function PlayersPage() {
 
   // which player is showing the new-subscription mini-form
   const [subFormFor, setSubFormFor] = useState<number | null>(null)
-  // which subscription is being edited inline { subId ââ field values }
+  // which subscription is being edited inline { subId â’ field values }
   const [editingSub, setEditingSub] = useState<number | null>(null)
   const [subEdit, setSubEdit] = useState({ amount: '', sessionType: '', status: '', branchId: '', startDate: '', endDate: '' })
 
@@ -99,7 +99,7 @@ export default function PlayersPage() {
   })
   const [subForm, setSubForm] = useState(emptySubForm())
 
-  // ââââ Loaders ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Loaders â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const load = useCallback((q: string) => {
     fetch(`/api/players?q=${encodeURIComponent(q)}&take=100`)
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
@@ -137,7 +137,7 @@ export default function PlayersPage() {
     return () => window.removeEventListener('focus', onFocus)
   }, [loadBranches])
 
-  // ââââ Player form helpers ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Player form helpers â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const suggestedPrice = lookupPrice(pricing, form.ageGroup, form.trainingType)
 
   async function submit(e: React.FormEvent) {
@@ -166,14 +166,14 @@ export default function PlayersPage() {
   }
 
   async function deletePlayer(id: number) {
-    if (!confirm('ÙÙ Ø£ÙØª Ùâ¦ØªØ£ÙØ¯ Ùâ¦Ù Ø­Ø°Ù ÙØ°Ø§ Ø§ÙÙØ§Ø¹Ø¨Ø')) return
+    if (!confirm('هل أنت متأكد من حذف هذا اللاعب؟')) return
     await fetch(`/api/players?id=${id}`, { method: 'DELETE' })
     load(query)
   }
 
   function cancelForm() { setShowForm(false); setEditId(null); setForm(emptyForm()) }
 
-  // ââââ Subscription helpers ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Subscription helpers â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   async function addSubscription(playerId: number) {
     if (!subForm.branchId || !subForm.amount) return
     setLoading(true)
@@ -222,7 +222,7 @@ export default function PlayersPage() {
     load(query)
   }
 
-  // ââââ Derived ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Derived â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const activeCount = players.filter(p => p.subscriptions.some(s => s.status === 'active')).length
   const ageLabel = (ag: string | null) => {
     if (!ag) return null
@@ -235,47 +235,47 @@ export default function PlayersPage() {
     return trainingTypes.find(t => t.key === tt)?.label ?? tt
   }
 
-  // ââââ Export ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Export â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   function buildCSV(): { sheets: CsvSheet[]; filename: string } {
     return {
       sheets: [{ name: 'اللاعبون',
-        headers: ['Ø§ÙØ§Ø³Ùâ¦','Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ','Ø§ÙÙØ±Ø¹','Ø§ÙÙØ¦Ø©','ÙÙØ¹ Ø§ÙØªØ¯Ø±ÙØ¨','Ø¹Ø¯Ø¯ Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª','Ø§ÙØ­Ø§ÙØ©'],
+        headers: ['الاسم','الموبايل','الفرع','الفئة','نوع التدريب','عدد الاشتراكات','الحالة'],
         rows: players.map(p => [p.name, p.phone ?? '', p.branch?.name ?? '', ageLabel(p.ageGroup) ?? '',
           trainLabel(p.trainingType) ?? '', p.subscriptions.length,
           p.subscriptions.some(s => s.status === 'active') ? 'نشط' : 'غير نشط']),
       }],
-      filename: 'ÙØ§Ø¦Ùâ¦Ø©-Ø§ÙÙØ§Ø¹Ø¨ÙÙ',
+      filename: 'قائمة-اللاعبين',
     }
   }
 
   function buildPDF(): PdfOptions {
     const rows = players.map((p, i) => `
       <tr><td>${i + 1}</td><td>${p.name}</td>
-      <td dir="ltr" style="text-align:right">${p.phone ?? 'ââ'}</td>
-      <td>${p.branch?.name ?? 'ââ'}</td><td>${ageLabel(p.ageGroup) ?? 'ââ'}</td>
-      <td>${trainLabel(p.trainingType) ?? 'ââ'}</td><td>${p.subscriptions.length}</td>
+      <td dir="ltr" style="text-align:right">${p.phone ?? ' �'}</td>
+      <td>${p.branch?.name ?? ' �'}</td><td>${ageLabel(p.ageGroup) ?? ' �'}</td>
+      <td>${trainLabel(p.trainingType) ?? ' �'}</td><td>${p.subscriptions.length}</td>
       <td>${p.subscriptions.some(s => s.status === 'active') ? 'نشط' : 'غير نشط'}</td></tr>`).join('')
     return {
-      title: 'ÙØ§Ø¦Ùâ¦Ø© Ø§ÙÙØ§Ø¹Ø¨ÙÙ', subtitle: `${players.length} ÙØ§Ø¹Ø¨`,
+      title: 'قائمة اللاعبين', subtitle: `${players.length} لاعب`,
       body: `
         <div class="pdf-section">
           <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
-            <div class="kpi-card"><div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙØ§Ø¹Ø¨ÙÙ</div><div class="kpi-value">${total}</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي اللاعبين</div><div class="kpi-value">${total}</div></div>
             <div class="kpi-card"><div class="kpi-label">لاعبون نشطون</div><div class="kpi-value">${activeCount}</div></div>
             <div class="kpi-card"><div class="kpi-label">بدون اشتراك نشط</div><div class="kpi-value">${total - activeCount}</div></div>
           </div>
         </div>
         <div class="pdf-section">
-          <div class="pdf-section-title">ÙØ§Ø¦Ùâ¦Ø© Ø§ÙÙØ§Ø¹Ø¨ÙÙ</div>
+          <div class="pdf-section-title">قائمة اللاعبين</div>
           <table>
-            <thead><tr><th>#</th><th>Ø§ÙØ§Ø³Ùâ¦</th><th>Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ</th><th>Ø§ÙÙØ±Ø¹</th><th>Ø§ÙÙØ¦Ø©</th><th>Ø§ÙØªØ¯Ø±ÙØ¨</th><th>Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª</th><th>Ø§ÙØ­Ø§ÙØ©</th></tr></thead>
+            <thead><tr><th>#</th><th>الاسم</th><th>الموبايل</th><th>الفرع</th><th>الفئة</th><th>التدريب</th><th>الاشتراكات</th><th>الحالة</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>`,
     }
   }
 
-  // ââââ Render ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Render â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   return (
     <div className="animate-fade-in" dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <PageHeader
@@ -295,11 +295,11 @@ export default function PlayersPage() {
       {/* KPIs */}
       <div className="grid-3col">
         <StatCard title={t('players_total')}  value={total}             icon={Users} color="blue"  />
-        <StatCard title="ÙØ§Ø¹Ø¨ÙÙ ÙØ´Ø·ÙÙ"         value={activeCount}       icon={Users} color="green" subtitle="Ø§Ø´ØªØ±Ø§Ù ÙØ¹ÙâØ§Ù" />
+        <StatCard title="لاعبون نشطون"         value={activeCount}       icon={Users} color="green" subtitle="اشتراك فعÙ‘ال" />
         <StatCard title="بدون اشتراك نشط"      value={total-activeCount} icon={Users} color="muted" />
       </div>
 
-      {/* ââââ Add / Edit player form ââââ */}
+      {/* â”â” Add / Edit player form â”â” */}
       {showForm && (
         <Card>
           <CardHeader><CardTitle>{editId ? 'تعديل بيانات اللاعب' : t('players_add')}</CardTitle></CardHeader>
@@ -308,7 +308,7 @@ export default function PlayersPage() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem' }}>
                 <Field label={`${t('players_name')} *`}>
                   <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
-                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="Ø§Ø³Ùâ¦ Ø§ÙÙØ§Ø¹Ø¨" />
+                    style={{ ...inputStyle, minHeight: '44px' }} placeholder="اسم اللاعب" />
                 </Field>
                 <Field label={t('players_phone')}>
                   <input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })}
@@ -385,7 +385,7 @@ export default function PlayersPage() {
                       {t('players_suggested_price')}
                     </span>
                     <span style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-                      {suggestedPrice > 0 ? `${suggestedPrice.toLocaleString()} Ø¬` : 'ââ'}
+                      {suggestedPrice > 0 ? `${suggestedPrice.toLocaleString()} ج` : ' �'}
                     </span>
                   </div>
                 )}
@@ -404,7 +404,7 @@ export default function PlayersPage() {
 
               <Field label={t('players_notes')}>
                 <input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}
-                  style={{ ...inputStyle, minHeight: '44px' }} placeholder="Ùâ¦ÙØ§Ø­Ø¸Ø§Øª..." />
+                  style={{ ...inputStyle, minHeight: '44px' }} placeholder="ملاحظات..." />
               </Field>
 
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -436,7 +436,7 @@ export default function PlayersPage() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Users size={17} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-              <CardTitle>ÙØ§Ø¦Ùâ¦Ø© Ø§ÙÙØ§Ø¹Ø¨ÙÙ</CardTitle>
+              <CardTitle>قائمة اللاعبين</CardTitle>
             </div>
             {players.length > 0 && (
               <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
@@ -455,7 +455,7 @@ export default function PlayersPage() {
                 {query ? 'لا توجد نتائج' : t('players_no_players')}
               </p>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                {query ? 'Ø¬Ø±ÙâØ¨ Ø¨Ø­Ø«Ø§Ù Ø¢Ø®Ø±' : 'Ø£Ø¶Ù ÙØ§Ø¹Ø¨Ø§Ù Ø¬Ø¯ÙØ¯Ø§Ù Ø¨Ø§ÙØ¶ØºØ· Ø¹ÙÙ Ø§ÙØ²Ø± Ø£Ø¹ÙØ§Ù'}
+                {query ? 'جرÙ‘ب بحثاً آخر' : 'أضف لاعباً جديداً بالضغط على الزر أعلاه'}
               </p>
             </div>
           ) : (
@@ -472,7 +472,7 @@ export default function PlayersPage() {
                     borderRadius: '12px', border: '1px solid var(--border-default)',
                     overflow: 'hidden', backgroundColor: isOpen ? 'var(--bg-surface)' : 'transparent',
                   }}>
-                    {/* ââââ Player row ââââ */}
+                    {/* â”â” Player row â”â” */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.875rem 1rem', minHeight: '56px' }}>
                       <div style={{
                         width: '38px', height: '38px', borderRadius: '11px', flexShrink: 0,
@@ -514,12 +514,12 @@ export default function PlayersPage() {
                       </div>
                     </div>
 
-                    {/* ââââ Expanded panel ââââ */}
+                    {/* â”â” Expanded panel â”â” */}
                     {isOpen && (
                       <div style={{ padding: '0 1rem 1rem', borderTop: '1px solid var(--border-default)' }}>
                         {/* Info chips */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.625rem', marginTop: '0.875rem' }}>
-                          {p.phone    && <DetailChip icon={Phone}    label="Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ"                   value={p.phone}  ltr />}
+                          {p.phone    && <DetailChip icon={Phone}    label="الموبايل"                   value={p.phone}  ltr />}
                           {p.email    && <DetailChip icon={Mail}     label="البريد"                     value={p.email}  ltr />}
                           {p.branch   && <DetailChip icon={Building2} label={t('players_branch')}       value={p.branch.name} />}
                           {ag         && <DetailChip icon={Users}    label={t('players_age_group')}     value={ag} />}
@@ -528,7 +528,7 @@ export default function PlayersPage() {
                           <DetailChip icon={ClipboardList} label={t('players_subs')} value={`${p.subscriptions.length} اشتراك`} />
                         </div>
 
-                        {/* ââââ Subscriptions list ââââ */}
+                        {/* â”â” Subscriptions list â”â” */}
                         <div style={{ marginTop: '1rem' }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                             <p style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
@@ -566,19 +566,19 @@ export default function PlayersPage() {
                                   </select>
                                 </div>
                                 <div>
-                                  <label style={labelStyle}>Ø§ÙÙâ¦Ø¨ÙØº (Ø¬) *</label>
+                                  <label style={labelStyle}>المبلغ (ج) *</label>
                                   <input type="number" required value={subForm.amount}
                                     onChange={e => setSubForm({ ...subForm, amount: e.target.value })}
                                     style={{ ...inputStyle, minHeight: '40px' }} placeholder="0" inputMode="numeric" />
                                 </div>
                                 <div style={{ gridColumn: '1/-1' }}>
-                                  <label style={labelStyle}>Ùâ¦Ø¯Ø© Ø§ÙØ§Ø´ØªØ±Ø§Ù</label>
+                                  <label style={labelStyle}>مدة الاشتراك</label>
                                   <select value={subForm.duration}
                                     onChange={e => setSubForm({ ...subForm, duration: e.target.value })}
                                     style={{ ...inputStyle, minHeight: '40px' }}>
-                                    <option value="30">Ø´ÙØ± (30 ÙÙÙâ¦)</option>
-                                    <option value="90">3 Ø´ÙÙØ± (90 ÙÙÙâ¦)</option>
-                                    <option value="365">Ø³ÙØ© (365 ÙÙÙâ¦)</option>
+                                    <option value="30">شهر (30 يوم)</option>
+                                    <option value="90">3 شهور (90 يوم)</option>
+                                    <option value="365">سنة (365 يوم)</option>
                                   </select>
                                 </div>
                               </div>
@@ -616,10 +616,10 @@ export default function PlayersPage() {
                                       <div style={{ minWidth: 0 }}>
                                         <p style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                                           {s.branch.name}
-                                          {s.sessionType && <span style={{ color: 'var(--text-muted)', fontWeight: 400, marginInlineStart: '0.4rem' }}>Â· {s.sessionType}</span>}
+                                          {s.sessionType && <span style={{ color: 'var(--text-muted)', fontWeight: 400, marginInlineStart: '0.4rem' }}>· {s.sessionType}</span>}
                                         </p>
                                         <p style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '1px', fontVariantNumeric: 'tabular-nums', direction: 'ltr', textAlign: dir === 'rtl' ? 'right' : 'left' }}>
-                                          {new Date(s.startDate).toLocaleDateString('ar-EG')} â {new Date(s.endDate).toLocaleDateString('ar-EG')}
+                                          {new Date(s.startDate).toLocaleDateString('ar-EG')} ← {new Date(s.endDate).toLocaleDateString('ar-EG')}
                                         </p>
                                       </div>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
@@ -640,7 +640,7 @@ export default function PlayersPage() {
                                       </div>
                                     </div>
                                   ) : (
-                                    /* Edit mode ââ inline */
+                                    /* Edit mode  � inline */
                                     <div style={{ padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
                                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                                         <div>
@@ -652,7 +652,7 @@ export default function PlayersPage() {
                                           </select>
                                         </div>
                                         <div>
-                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>Ø§ÙÙâ¦Ø¨ÙØº (Ø¬)</label>
+                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>المبلغ (ج)</label>
                                           <input type="number" value={subEdit.amount}
                                             onChange={e => setSubEdit({ ...subEdit, amount: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }} />
@@ -674,7 +674,7 @@ export default function PlayersPage() {
                                           <select value={subEdit.sessionType}
                                             onChange={e => setSubEdit({ ...subEdit, sessionType: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }}>
-                                            <option value="">ââ</option>
+                                            <option value=""> �</option>
                                             {SESSION_TYPES.map(s => <option key={s} value={s}>{s}</option>)}
                                           </select>
                                         </div>
@@ -684,8 +684,8 @@ export default function PlayersPage() {
                                             onChange={e => setSubEdit({ ...subEdit, status: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }}>
                                             <option value="active">نشط</option>
-                                            <option value="expired">Ùâ¦ÙØªÙÙ</option>
-                                            <option value="cancelled">Ùâ¦ÙØºÙ</option>
+                                            <option value="expired">منتهي</option>
+                                            <option value="cancelled">ملغي</option>
                                           </select>
                                         </div>
                                       </div>
@@ -719,7 +719,7 @@ export default function PlayersPage() {
   )
 }
 
-// ââââ Helpers ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â” Helpers â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>

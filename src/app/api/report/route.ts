@@ -1,4 +1,4 @@
-/**
+﻿/**
  * GET /api/report?month=M&year=Y
  *
  * Returns the full MonthlyReport object computed by reportMetrics.ts.
@@ -17,17 +17,17 @@ export async function GET(req: Request) {
   const y = searchParams.get('year')  ? parseInt(searchParams.get('year')!)  : now.getFullYear()
 
   try {
-  // ââââ Date windows ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Date windows â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const startCurrent  = new Date(y, m - 1, 1)
   const endCurrent    = new Date(y, m, 0, 23, 59, 59, 999)
 
-  // Previous month window (handles January ââ December of previous year)
+  // Previous month window (handles January â’ December of previous year)
   const prevM = m === 1 ? 12 : m - 1
   const prevY = m === 1 ? y - 1 : y
   const startPrevious = new Date(prevY, prevM - 1, 1)
   const endPrevious   = new Date(prevY, prevM, 0, 23, 59, 59, 999)
 
-  // ââââ Current month subscriptions ââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Current month subscriptions â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const currentMonthSubscriptions = await prisma.subscription.findMany({
     where: {
       createdAt: { gte: startCurrent, lte: endCurrent },
@@ -36,7 +36,7 @@ export async function GET(req: Request) {
     select: { id: true, playerId: true, amount: true, status: true, createdAt: true },
   })
 
-  // ââââ Previous month subscriptions (for retention) ââââââââââââââââââ
+  // â”â” Previous month subscriptions (for retention) â”â”â”â”â”â”â”â”â”
   const previousMonthSubscriptions = await prisma.subscription.findMany({
     where: {
       createdAt: { gte: startPrevious, lte: endPrevious },
@@ -54,24 +54,24 @@ export async function GET(req: Request) {
   const currentMonthPlayerIds = new Set(currentMonthSubscriptions.map(s => s.playerId))
   const renewedPlayerIds = previousMonthPlayerIds.filter(id => currentMonthPlayerIds.has(id))
 
-  // ââââ Players count ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Players count â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   // Count distinct players with at least one subscription (any status) in the system.
   const playersCount = await prisma.player.count()
 
-  // ââââ Side income ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Side income â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const sideIncomeItems = await prisma.sideIncome.findMany({
     where: { month: m, year: y },
     select: { amount: true },
   })
   const sideIncomeTotal = sideIncomeItems.reduce((s, i) => s + i.amount, 0)
 
-  // ââââ Expenses ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Expenses â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const expenses = await prisma.expenseItem.findMany({
     where: { month: m, year: y },
     select: { id: true, name: true, percentage: true, fixedAmount: true, isCore: true, month: true, year: true },
   })
 
-  // ââââ Salaries ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Salaries â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const salaries = await prisma.coachSalary.findMany({
     where: { month: m, year: y },
     select: {
@@ -81,13 +81,13 @@ export async function GET(req: Request) {
     },
   })
 
-  // ââââ Visitors ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Visitors â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const visitors = await prisma.visitor.findMany({
     where: { visitDate: { gte: startCurrent, lte: endCurrent } },
     select: { id: true, source: true, converted: true },
   })
 
-  // ââââ Compute report ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Compute report â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const report = computeMonthlyReport({
     month: m,
     year:  y,

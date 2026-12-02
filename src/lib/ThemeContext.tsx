@@ -1,6 +1,6 @@
-'use client'
+﻿'use client'
 /**
- * ThemeContext ââ Night / Light mode toggle
+ * ThemeContext   Night / Light mode toggle
  *
  * Persists to localStorage. Applies `data-theme="light"` on <html> for
  * light mode; no attribute for dark mode (default).
@@ -8,7 +8,7 @@
  *
  * Stability: theme is read synchronously via a lazy useState initialiser
  * (runs once, client-only). The useEffect only syncs to <html> and
- * localStorage when the value actually changes ââ no mount-time re-render.
+ * localStorage when the value actually changes   no mount-time re-render.
  */
 import React, {
   createContext, useContext, useEffect, useState, useCallback,

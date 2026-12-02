@@ -1,6 +1,6 @@
-'use client'
+﻿'use client'
 /**
- * TargetsVsActual ââ comparison panel used in the Monthly Report page.
+ * TargetsVsActual   comparison panel used in the Monthly Report page.
  *
  * Shows:
  *  - Target vs. Actual bar chart (pure CSS, no external lib)
@@ -8,14 +8,14 @@
  *  - Status badge: exceeded / on-target / below / no-target
  *
  * Receives pre-computed AchievementRow[] from targetMetrics.ts so this
- * component is purely presentational ââ no business logic inside.
+ * component is purely presentational   no business logic inside.
  */
 import type { Dict } from '@/lib/i18n'
 import { Target } from 'lucide-react'
 import type { AchievementRow, AchievementStatus } from '@/lib/targetMetrics'
 import { useLocale } from '@/lib/LocaleContext'
 
-// ââââââ Status colours (all CSS tokens) ââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â”â” Status colours (all CSS tokens) â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 const STATUS_COLORS: Record<AchievementStatus, { bg: string; text: string; border: string }> = {
   above:     { bg: 'var(--status-success-bg)',   text: 'var(--status-success-text)', border: 'var(--accent-border)' },
   on:        { bg: 'var(--accent-subtle)',        text: 'var(--accent)',              border: 'var(--accent-border)' },
@@ -48,7 +48,7 @@ function StatusBadge({ status, kind, t }: { status: AchievementStatus; kind: 'in
   )
 }
 
-// ââââââ Bar chart row ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â”â” Bar chart row â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 function BarRow({ row, maxVal, fmt, currency }: {
   row: AchievementRow
   maxVal: number
@@ -121,7 +121,7 @@ function BarRow({ row, maxVal, fmt, currency }: {
   )
 }
 
-// ââââââ Comparison table ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â”â” Comparison table â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 function ComparisonTable({ rows, fmt, currency }: {
   rows: AchievementRow[]
   fmt: (n: number) => string
@@ -172,7 +172,7 @@ function ComparisonTable({ rows, fmt, currency }: {
                 <td style={{ padding: '0.55rem 0.75rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
                   {hasTarget
                     ? `${fmt(row.target!)}${row.def.isPct ? '%' : ' ' + currency}`
-                    : <span style={{ color: 'var(--text-disabled)' }}>ââ</span>}
+                    : <span style={{ color: 'var(--text-disabled)' }}> </span>}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem', color: 'var(--text-primary)', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                   {row.def.isPct ? `${row.actual}%` : `${fmt(row.actual)} ${currency}`}
@@ -180,10 +180,10 @@ function ComparisonTable({ rows, fmt, currency }: {
                 <td style={{ padding: '0.55rem 0.75rem', color: varColor, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                   {row.variance !== null
                     ? `${row.variance >= 0 ? '+' : ''}${row.def.isPct ? row.variance.toFixed(1) + '%' : fmt(row.variance) + ' ' + currency}`
-                    : <span style={{ color: 'var(--text-disabled)' }}>ââ</span>}
+                    : <span style={{ color: 'var(--text-disabled)' }}> </span>}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem', color: c.text, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-                  {row.achievementPct !== null ? `${row.achievementPct.toFixed(1)}%` : 'ââ'}
+                  {row.achievementPct !== null ? `${row.achievementPct.toFixed(1)}%` : ' '}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem' }}>
                   <StatusBadge status={row.status} kind={row.def.kind} t={t} />
@@ -197,13 +197,13 @@ function ComparisonTable({ rows, fmt, currency }: {
   )
 }
 
-// ââââââ Main exported component ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â”â” Main exported component â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 interface Props {
   rows: AchievementRow[]
   currency?: string
 }
 
-export default function TargetsVsActual({ rows, currency = 'Ø¬.Ùâ¦' }: Props) {
+export default function TargetsVsActual({ rows, currency = 'ج.Ù…' }: Props) {
   const { t, dir } = useLocale()
 
   const withTarget = rows.filter(r => r.target !== null)
@@ -258,7 +258,7 @@ export default function TargetsVsActual({ rows, currency = 'Ø¬.Ùâ¦' }: Pr
   return (
     <div dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-      {/* ââââ Chart section ââââ */}
+      {/* â”â” Chart section â”â” */}
       <div style={{
         backgroundColor: 'var(--bg-card)', borderRadius: '16px',
         border: '1.5px solid var(--border-accent)', overflow: 'hidden',
@@ -306,7 +306,7 @@ export default function TargetsVsActual({ rows, currency = 'Ø¬.Ùâ¦' }: Pr
         </div>
       </div>
 
-      {/* ââââ Detail table ââââ */}
+      {/* â”â” Detail table â”â” */}
       <div style={{
         backgroundColor: 'var(--bg-card)', borderRadius: '16px',
         border: '1px solid var(--border-default)', overflow: 'hidden',

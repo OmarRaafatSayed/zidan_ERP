@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next'
+﻿﻿import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import AppShell from '@/components/AppShell'
 import { ThemeProvider } from '@/lib/ThemeContext'
@@ -7,7 +7,7 @@ import { LocaleProvider } from '@/lib/LocaleContext'
 
 export const metadata: Metadata = {
   title: 'زيدان ERP',
-  description: 'ÙØ¸Ø§Ùâ¦ Ø¥Ø¯Ø§Ø±Ø© Ø§ÙØ£ÙØ§Ø¯ÙÙâ¦ÙØ© Ø§ÙØ±ÙØ§Ø¶ÙØ©',
+  description: 'نظام إدارة الأكاديمية الرياضية',
 }
 
 export const viewport: Viewport = {

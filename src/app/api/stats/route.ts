@@ -1,7 +1,7 @@
-/**
+﻿/**
  * GET /api/stats?month=M&year=Y
  *
- * Legacy dashboard endpoint ââ kept for backward compatibility.
+ * Legacy dashboard endpoint   kept for backward compatibility.
  * Net profit and visitor conversion now derive from reportMetrics.ts
  * so they stay in sync with the /api/report endpoint.
  */
@@ -25,7 +25,7 @@ export async function GET(req: Request) {
   const startPrev = new Date(prevY, prevM - 1, 1)
   const endPrev   = new Date(prevY, prevM, 0, 23, 59, 59, 999)
 
-  // ââââ Branch stats ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Branch stats â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const branches = await prisma.branch.findMany({
     include: {
       subscriptions: { where: { status: 'active' } },
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
     activeSubscriptions: b.subscriptions.length,
   }))
 
-  // ââââ Subscriptions this month ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Subscriptions this month â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const monthSubscriptions = await prisma.subscription.findMany({
     where: {
       createdAt: { gte: startDate, lte: endDate },
@@ -46,7 +46,7 @@ export async function GET(req: Request) {
     select: { id: true, playerId: true, amount: true, status: true, createdAt: true },
   })
 
-  // ââââ Previous month subscriptions (retention) ââââââââââââââââââââââââââ
+  // â”â” Previous month subscriptions (retention) â”â”â”â”â”â”â”â”â”â”â”â”â”
   const prevSubscriptions = await prisma.subscription.findMany({
     where: {
       createdAt: { gte: startPrev, lte: endPrev },
@@ -58,32 +58,32 @@ export async function GET(req: Request) {
   const currPlayerSet  = new Set(monthSubscriptions.map(s => s.playerId))
   const renewedIds     = prevPlayerIds.filter(id => currPlayerSet.has(id))
 
-  // ââââ Side income ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Side income â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const sideIncomeData = await prisma.sideIncome.findMany({
     where: { month: m, year: y },
     select: { amount: true },
   })
   const sideIncomeTotal = sideIncomeData.reduce((s, i) => s + i.amount, 0)
 
-  // ââââ Expenses ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Expenses â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const expenses = await prisma.expenseItem.findMany({
     where: { month: m, year: y },
     select: { id: true, name: true, percentage: true, fixedAmount: true, isCore: true, month: true, year: true },
   })
 
-  // ââââ Salaries ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Salaries â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const salaries = await prisma.coachSalary.findMany({
     where: { month: m, year: y },
     include: { coach: true },
   })
 
-  // ââââ Visitors ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Visitors â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const visitors = await prisma.visitor.findMany({
     where: { visitDate: { gte: startDate, lte: endDate } },
     select: { id: true, source: true, converted: true },
   })
 
-  // ââââ Monthly goals ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Monthly goals â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const goals = await prisma.monthlyGoal.findMany({
     where: { month: m, year: y },
     include: { branch: true },
@@ -91,7 +91,7 @@ export async function GET(req: Request) {
 
   const totalPlayers = await prisma.player.count()
 
-  // ââââ Centralised calculation ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Centralised calculation â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const report = computeMonthlyReport({
     month: m,
     year:  y,
@@ -114,7 +114,7 @@ export async function GET(req: Request) {
     visitors,
   })
 
-  // ââââ Goals progress ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Goals progress â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const goalsData = goals.map(g => {
     const branchSubs = branchStats.find(b => b.id === g.branchId)
     const achieved   = branchSubs?.activeSubscriptions ?? 0
@@ -128,7 +128,7 @@ export async function GET(req: Request) {
     }
   })
 
-  // ââââ Backward-compat response shape ââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Backward-compat response shape â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   // Keeps existing field names for the dashboard page while also
   // exposing the new report fields under a `report` key.
   return NextResponse.json({
@@ -143,7 +143,7 @@ export async function GET(req: Request) {
     sideIncomeTotal:     report.otherRevenues,
     totalIncome:         report.totalIncome,
 
-    // Expenses (clean shape ââ only what the UI needs)
+    // Expenses (clean shape   only what the UI needs)
     expensesBreakdown: report.expenses.items.map(i => ({
       id:               i.id,
       name:             i.name,
@@ -168,7 +168,7 @@ export async function GET(req: Request) {
     // Goals
     goals: goalsData,
 
-    // ââââ New report metrics (all new consumers should use these) ââââ
+    // â”â” New report metrics (all new consumers should use these) â”â”
     report,
   })
   } catch (error) {

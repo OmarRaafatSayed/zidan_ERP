@@ -1,6 +1,6 @@
-/**
+﻿/**
  * GET  /api/pricing-config
- *   Returns all (ageGroup Ãââ trainingType) pricing rows for the current
+ *   Returns all (ageGroup Ã  trainingType) pricing rows for the current
  *   age groups and training types, plus both config lists.
  *   Missing combinations return price 0.
  *

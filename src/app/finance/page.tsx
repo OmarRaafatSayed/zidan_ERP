@@ -1,4 +1,4 @@
-'use client'
+﻿﻿'use client'
 import { useState, useEffect, useCallback } from 'react'
 import { Wallet, TrendingDown, PlusCircle, ShoppingBag, Target, Trash2, Info, RefreshCw, ChevronDown, ChevronUp, Settings2, Check } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -15,7 +15,7 @@ import type { MonthlyReport } from '@/lib/reportMetrics'
 import { computeAchievements, type TargetMap } from '@/lib/targetMetrics'
 import { loadSettings, saveSettings, type SystemSettings } from '@/lib/systemSettings'
 
-// ââââ Types ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â” Types â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 interface ExpenseItem {
   id:          number
   name:        string
@@ -28,13 +28,13 @@ interface SideItem  { id: number; description: string; amount: number; date: str
 
 type Tab = 'expenses' | 'side' | 'goals' | 'config'
 
-// ââââ Helpers ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+// â”â” Helpers â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 function resolveAmount(e: ExpenseItem, subIncome: number): number {
   if (e.percentage != null) return (subIncome * e.percentage) / 100
   return e.fixedAmount ?? 0
 }
 
-// ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢ââ¢
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 export default function FinancePage() {
   const { t, dir, monthName } = useLocale()
 
@@ -73,7 +73,7 @@ export default function FinancePage() {
   const [showExpNotes, setShowExpNotes] = useState(false)
   const [sideForm,     setSideForm]     = useState({ description: '', amount: '', date: '' })
 
-  // ââââ Bootstrap ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Bootstrap â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   useEffect(() => {
     const d = new Date()
     setMonth(d.getMonth() + 1)
@@ -94,7 +94,7 @@ export default function FinancePage() {
       .then(d => setSubIncome(d.subscriptionIncome ?? 0))
   }
 
-  // ââââ Goals tab data loaders ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Goals tab data loaders â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const loadReport = useCallback(async (m: number, y: number) => {
     setReportLoading(true)
     try {
@@ -177,7 +177,7 @@ export default function FinancePage() {
     setResetting(false)
   }
 
-  // ââââ Derived values ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Derived values â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   const totalExpenses = expenses.reduce((s, e) => s + resolveAmount(e, subIncome), 0)
 
   const tabs: { key: Tab; labelKey: string; icon: typeof Wallet }[] = [
@@ -190,13 +190,13 @@ export default function FinancePage() {
   // Check if any target has been set (non-zero)
   const hasTargets = Object.values(targets).some(v => v > 0)
 
-  // ââââ Export builders ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Export builders â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   function buildCSV(): { sheets: CsvSheet[]; filename: string } {
     return {
       sheets: [
         {
           name: t('finance_tab_expenses'),
-          headers: [t('report_item'), t('report_amount'), 'Ùâ¦ÙØ§Ø­Ø¸Ø§Øª'],
+          headers: [t('report_item'), t('report_amount'), 'ملاحظات'],
           rows: expenses.map(e => [
             e.name,
             fmt(resolveAmount(e, subIncome)),
@@ -205,7 +205,7 @@ export default function FinancePage() {
         } as CsvSheet,
         {
           name: 'الإيرادات الجانبية',
-          headers: ['Ø§ÙÙØµÙ', 'Ø§ÙÙâ¦Ø¨ÙØº (Ø¬)', 'Ø§ÙØªØ§Ø±ÙØ®'],
+          headers: ['الوصف', 'المبلغ (ج)', 'التاريخ'],
           rows: sideItems.map(s => [s.description, fmt(s.amount), fmtDate(s.date)]),
         } as CsvSheet,
       ],
@@ -238,31 +238,31 @@ export default function FinancePage() {
         <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
           <div class="kpi-card"><div class="kpi-label">إيرادات الاشتراكات</div><div class="kpi-value">${fmt(subIncome)} ج</div></div>
           <div class="kpi-card"><div class="kpi-label">إيرادات جانبية</div><div class="kpi-value">${fmt(sideTotal)} ج</div></div>
-          <div class="kpi-card"><div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ</div><div class="kpi-value">${fmt(totalExpenses)} Ø¬</div></div>
+          <div class="kpi-card"><div class="kpi-label">إجمالي المصاريف</div><div class="kpi-value">${fmt(totalExpenses)} ج</div></div>
         </div>
       </div>
       <div class="pdf-section">
-        <div class="pdf-section-title">Ø¨ÙÙØ¯ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ</div>
+        <div class="pdf-section-title">بنود المصاريف</div>
         <table>
-          <thead><tr><th>#</th><th>Ø§ÙØ¨ÙØ¯</th><th>Ø§ÙÙâ¦Ø¨ÙØº</th><th>Ùâ¦ÙØ§Ø­Ø¸Ø§Øª</th></tr></thead>
+          <thead><tr><th>#</th><th>البند</th><th>المبلغ</th><th>ملاحظات</th></tr></thead>
           <tbody>${expRows || '<tr><td colspan="4">لا توجد بنود</td></tr>'}</tbody>
-          <tr class="total-row"><td colspan="2">Ø§ÙØ¥Ø¬Ùâ¦Ø§ÙÙ</td><td>${fmt(totalExpenses)} Ø¬</td><td></td></tr>
+          <tr class="total-row"><td colspan="2">الإجمالي</td><td>${fmt(totalExpenses)} ج</td><td></td></tr>
         </table>
       </div>
       ${sideItems.length > 0 ? `
       <div class="pdf-section">
         <div class="pdf-section-title">الإيرادات الجانبية</div>
         <table>
-          <thead><tr><th>#</th><th>Ø§ÙÙØµÙ</th><th>Ø§ÙÙâ¦Ø¨ÙØº</th><th>Ø§ÙØªØ§Ø±ÙØ®</th></tr></thead>
+          <thead><tr><th>#</th><th>الوصف</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
           <tbody>${sideRows}</tbody>
-          <tr class="total-row"><td colspan="2">Ø§ÙØ¥Ø¬Ùâ¦Ø§ÙÙ</td><td>${fmt(sideTotal)} Ø¬</td><td></td></tr>
+          <tr class="total-row"><td colspan="2">الإجمالي</td><td>${fmt(sideTotal)} ج</td><td></td></tr>
         </table>
       </div>` : ''}
     `
     return { title: t('finance_title'), subtitle: `${monthName(month)} ${year}`, body } as PdfOptions
   }
 
-  // ââââ Render ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” Render â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   return (
     <div className="animate-fade-in" dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
@@ -301,14 +301,14 @@ export default function FinancePage() {
         </div>
       </div>
 
-      {/* ââââ Expenses tab ââââ */}
+      {/* â”â” Expenses tab â”â” */}
       {tab === 'expenses' && (
         <div className="grid-2col">
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <PlusCircle size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                <CardTitle>Ø¥Ø¶Ø§ÙØ© Ø¨ÙØ¯ Ùâ¦ØµØ±ÙÙ</CardTitle>
+                <CardTitle>إضافة بند مصروف</CardTitle>
               </div>
             </CardHeader>
             <CardContent>
@@ -321,7 +321,7 @@ export default function FinancePage() {
                       value={expForm.name}
                       onChange={e => setExpForm({ ...expForm, name: e.target.value })}
                       style={{ ...inputStyle, minHeight: '44px' }}
-                      placeholder="Ùâ¦Ø«Ø§Ù: Ø¥ÙØ¬Ø§Ø±Ø ÙÙØ±Ø¨Ø§Ø¡..."
+                      placeholder="مثال: إيجار، كهرباء..."
                     />
                   </div>
                   <div style={{ flex: '1 1 0', minWidth: 0 }}>
@@ -338,7 +338,7 @@ export default function FinancePage() {
                   <button
                     type="button"
                     onClick={() => setShowExpNotes(v => !v)}
-                    title={showExpNotes ? 'Ø¥Ø®ÙØ§Ø¡ Ø§ÙÙâ¦ÙØ§Ø­Ø¸Ø©' : 'Ø¥Ø¶Ø§ÙØ© Ùâ¦ÙØ§Ø­Ø¸Ø©'}
+                    title={showExpNotes ? 'إخفاء الملاحظة' : 'إضافة ملاحظة'}
                     style={{
                       flexShrink: 0, width: '44px', height: '44px',
                       borderRadius: '10px',
@@ -354,7 +354,7 @@ export default function FinancePage() {
 
                 {showExpNotes && (
                   <div>
-                    <label style={labelStyle}>Ùâ¦ÙØ§Ø­Ø¸Ø© (Ø§Ø®ØªÙØ§Ø±Ù)</label>
+                    <label style={labelStyle}>ملاحظة (اختياري)</label>
                     <input
                       value={expForm.notes}
                       onChange={e => setExpForm({ ...expForm, notes: e.target.value })}
@@ -374,11 +374,11 @@ export default function FinancePage() {
           </Card>
 
           <Card>
-            <CardHeader><CardTitle>Ø¨ÙÙØ¯ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ</CardTitle></CardHeader>
+            <CardHeader><CardTitle>بنود المصاريف</CardTitle></CardHeader>
             <CardContent>
               {expenses.length === 0 ? (
                 <p style={{ textAlign: 'center', padding: '2rem 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                  ÙØ§ ØªÙØ¬Ø¯ Ø¨ÙÙØ¯ Ùâ¦ØµØ§Ø±ÙÙ
+                  لا توجد بنود مصاريف
                 </p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
@@ -417,7 +417,7 @@ export default function FinancePage() {
                     )
                   })}
                   <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.75rem', borderTop: '1.5px solid var(--border-default)', fontWeight: 800, fontSize: '0.875rem' }}>
-                    <span style={{ color: 'var(--text-primary)' }}>Ø§ÙØ¥Ø¬Ùâ¦Ø§ÙÙ</span>
+                    <span style={{ color: 'var(--text-primary)' }}>الإجمالي</span>
                     <span style={{ color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>{totalExpenses.toLocaleString()} ج</span>
                   </div>
                 </div>
@@ -427,7 +427,7 @@ export default function FinancePage() {
         </div>
       )}
 
-      {/* ââââ Side Income tab ââââ */}
+      {/* â”â” Side Income tab â”â” */}
       {tab === 'side' && (
         <div className="grid-2col">
           <Card>
@@ -440,7 +440,7 @@ export default function FinancePage() {
             <CardContent>
               <div style={{ ...calloutInfo, display: 'flex', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '1rem' }}>
                 <Info size={14} strokeWidth={2} style={{ flexShrink: 0, marginTop: '1px' }} />
-                <span>Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ¬Ø§ÙØ¨ÙØ© ØªÙØ¶Ø§Ù ÙÙØ¯Ø®Ù Ø§ÙØ¹Ø§Ùâ¦ ÙÙØ§ ØªØ¤Ø«Ø± Ø¹ÙÙ Ø­Ø³Ø§Ø¨Ø§Øª Ø§ÙÙØ³Ø¨</span>
+                <span>الإيرادات الجانبية تُضاف للدخل العام ولا تؤثر على حسابات النسب</span>
               </div>
               <form onSubmit={addSide} style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
                 <div>
@@ -448,10 +448,10 @@ export default function FinancePage() {
                   <input required value={sideForm.description}
                     onChange={e => setSideForm({ ...sideForm, description: e.target.value })}
                     style={{ ...inputStyle, minHeight: '44px' }}
-                    placeholder="Ùâ¦Ø«Ø§Ù: Ø¨ÙØ¹ Ø´ÙØ·Ø ØªØ³ØªØ ÙØ§Ùâ¦Ø¨..." />
+                    placeholder="مثال: بيع شنط، تست، كامب..." />
                 </div>
                 <div>
-                  <label style={labelStyle}>Ø§ÙÙâ¦Ø¨ÙØº (Ø¬)</label>
+                  <label style={labelStyle}>المبلغ (ج)</label>
                   <input required type="number" min="0" value={sideForm.amount}
                     onChange={e => setSideForm({ ...sideForm, amount: e.target.value })}
                     style={{ ...inputStyle, minHeight: '44px' }}
@@ -523,11 +523,11 @@ export default function FinancePage() {
         </div>
       )}
 
-      {/* ââââ Goals / Targets tab ââââ */}
+      {/* â”â” Goals / Targets tab â”â” */}
       {tab === 'goals' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-          {/* ââââ Target Editor card (collapsible) ââââ */}
+          {/* â”â” Target Editor card (collapsible) â”â” */}
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -539,7 +539,7 @@ export default function FinancePage() {
                   }}>
                     <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
                   </div>
-                  <CardTitle>{t('target_set_title')} ââ {monthName(month)} {year}</CardTitle>
+                  <CardTitle>{t('target_set_title')}  � {monthName(month)} {year}</CardTitle>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {hasTargets && (
@@ -554,7 +554,7 @@ export default function FinancePage() {
                       }}
                     >
                       {resetting
-                        ? <><RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} /> Ø¬Ø§Ø±Ù Ø§ÙÙâ¦Ø³Ø­...</>
+                        ? <><RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} /> جاري المسح...</>
                         : <><Trash2 size={12} strokeWidth={2} /> {t('target_reset_month')}</>
                       }
                     </button>
@@ -568,7 +568,7 @@ export default function FinancePage() {
                     }}
                   >
                     {showEditor
-                      ? <><ChevronUp size={13} strokeWidth={2} /> Ø·Ù Ø§ÙÙÙâ¦ÙØ°Ø¬</>
+                      ? <><ChevronUp size={13} strokeWidth={2} /> طي النموذج</>
                       : <><ChevronDown size={13} strokeWidth={2} /> تعديل الأهداف</>
                     }
                   </button>
@@ -587,12 +587,12 @@ export default function FinancePage() {
             )}
           </Card>
 
-          {/* ââââ Target vs. Actual comparison ââââ */}
+          {/* â”â” Target vs. Actual comparison â”â” */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
               <span style={{ display: 'block', width: '3px', height: '14px', borderRadius: '99px', backgroundColor: 'var(--accent)', flexShrink: 0 }} />
               <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                {t('target_vs_actual_title')} ââ {monthName(month)} {year}
+                {t('target_vs_actual_title')}  � {monthName(month)} {year}
               </span>
             </div>
 
@@ -626,7 +626,7 @@ export default function FinancePage() {
         </div>
       )}
 
-      {/* ââââ Config / Finance Settings tab ââââ */}
+      {/* â”â” Config / Finance Settings tab â”â” */}
       {tab === 'config' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
@@ -665,7 +665,7 @@ export default function FinancePage() {
                   }}
                 >
                   {configSaved
-                    ? <><Check size={14} strokeWidth={2.5} /> ØªÙâ¦ Ø§ÙØ­ÙØ¸</>
+                    ? <><Check size={14} strokeWidth={2.5} /> تم الحفظ</>
                     : 'حفظ'}
                 </button>
               </div>
@@ -680,7 +680,7 @@ export default function FinancePage() {
                   <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
                   </div>
-                  <CardTitle>{t('target_set_title')} ââ {monthName(month)} {year}</CardTitle>
+                  <CardTitle>{t('target_set_title')}  � {monthName(month)} {year}</CardTitle>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {Object.values(targets).some(v => v > 0) && (
@@ -690,7 +690,7 @@ export default function FinancePage() {
                       style={{ ...btnSecondary, fontSize: '0.78rem', padding: '0.4rem 0.75rem', color: 'var(--destructive)', borderColor: 'var(--destructive)', opacity: resetting ? 0.5 : 1 }}
                     >
                       {resetting
-                        ? <><RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} /> Ø¬Ø§Ø±Ù Ø§ÙÙâ¦Ø³Ø­...</>
+                        ? <><RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} /> جاري المسح...</>
                         : <><Trash2 size={12} strokeWidth={2} /> {t('target_reset_month')}</>}
                     </button>
                   )}
@@ -712,14 +712,14 @@ export default function FinancePage() {
             )}
           </Card>
 
-          {/* ØªØµÙÙÙØ§Øª Ø§ÙÙâ¦ØµØ§Ø±ÙÙ */}
+          {/* تصنيفات المصاريف */}
           <Card>
             <CardHeader>
               <CardTitle>{t('expense_cats')}</CardTitle>
             </CardHeader>
             <CardContent>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.875rem', lineHeight: 1.6 }}>
-                Ø§ÙØªØµÙÙÙØ§Øª Ø§ÙÙâ¦Ø³ØªØ®Ø¯Ùâ¦Ø© ÙØªØ¨ÙÙØ¨ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ ÙÙ Ø§ÙØªÙØ§Ø±ÙØ± Ø§ÙØ´ÙØ±ÙØ©.
+                التصنيفات المستخدمة لتبويب المصاريف في التقارير الشهرية.
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                 {[

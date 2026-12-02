@@ -1,4 +1,4 @@
-'use client'
+﻿﻿'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -21,12 +21,12 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
   useEffect(() => { setMounted(true) }, [])
 
   // Defer auth-dependent nav to after mount so SSR and first client
-  // render both see an empty nav ââ eliminating the hydration mismatch.
+  // render both see an empty nav  � eliminating the hydration mismatch.
   const navGroups = mounted ? getGroupedVisibleTabs(admin) : []
 
   return (
     <>
-      {/* ââââ Brand ââââ */}
+      {/* â”â” Brand â”â” */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: '0.75rem',
         padding: '1.125rem 1.25rem',
@@ -50,7 +50,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
         </div>
       </div>
 
-      {/* ââââ Nav groups ââââ */}
+      {/* â”â” Nav groups â”â” */}
       <nav
         style={{
           flex: 1, padding: '0.5rem 0.625rem', overflowY: 'auto',
@@ -116,7 +116,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
         ))}
       </nav>
 
-      {/* ââââ Footer ââââ */}
+      {/* â”â” Footer â”â” */}
       <div style={{
         padding: '0.75rem 0.875rem',
         borderTop: '1px solid var(--border-default)',
@@ -139,7 +139,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
               {admin?.displayName || 'Admin'}
             </div>
             <div style={{ color: 'var(--text-disabled)', fontSize: '0.65rem' }}>
-              {year > 0 ? `Â© ${year} ${t('brand_name')}` : `Â© ${t('brand_name')}`}
+              {year > 0 ? `© ${year} ${t('brand_name')}` : `© ${t('brand_name')}`}
             </div>
           </div>
         </div>
@@ -196,12 +196,12 @@ export default function Sidebar() {
       <aside
         className={`sidebar-drawer${open ? ' open' : ''}`}
         dir={dir}
-        aria-label="Ø§ÙÙØ§Ø¦Ùâ¦Ø© Ø§ÙØ±Ø¦ÙØ³ÙØ©"
+        aria-label="القائمة الرئيسية"
       >
         <button
           onClick={() => setOpen(false)}
           className="tap-target"
-          aria-label="Ø¥ØºÙØ§Ù Ø§ÙÙØ§Ø¦Ùâ¦Ø©"
+          aria-label="إغلاق القائمة"
           style={{
             position: 'absolute', left: '0.75rem', top: '0.75rem',
             background: 'none', border: 'none', cursor: 'pointer',

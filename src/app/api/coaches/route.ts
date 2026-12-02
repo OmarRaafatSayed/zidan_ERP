@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 export async function GET() {
@@ -10,7 +10,7 @@ export async function GET() {
     return NextResponse.json(coaches)
   } catch (err) {
     console.error('[API ERROR] GET /api/coaches', err)
-    return NextResponse.json([]) // graceful fallback ââ render empty state
+    return NextResponse.json([]) // graceful fallback   render empty state
   }
 }
 

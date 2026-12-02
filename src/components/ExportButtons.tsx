@@ -1,12 +1,12 @@
-'use client'
+﻿'use client'
 import { useState } from 'react'
 import { Download, FileSpreadsheet, Printer } from 'lucide-react'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
 
 interface ExportButtonsProps {
-  /** Called when user clicks CSV ââ return the sheets to download */
+  /** Called when user clicks CSV   return the sheets to download */
   onCSV: () => { sheets: CsvSheet[]; filename: string }
-  /** Called when user clicks PDF ââ return print options */
+  /** Called when user clicks PDF   return print options */
   onPDF: () => PdfOptions
   /** Label suffix shown in tooltip / button (e.g. "التقرير الشهري") */
   label?: string

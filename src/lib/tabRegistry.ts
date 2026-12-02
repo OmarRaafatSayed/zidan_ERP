@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+﻿﻿import type { LucideIcon } from 'lucide-react'
 import {
   LayoutDashboard, ScanLine, Users, ClipboardList,
   PersonStanding, Wallet, FileBarChart2,
@@ -7,12 +7,12 @@ import {
 import type { Dict } from './i18n'
 
 /**
- * SYSTEM TAB REGISTRY ââ Single Source of Truth
+ * SYSTEM TAB REGISTRY  � Single Source of Truth
  *
  * Every tab/route in the system is defined here exactly once.
  * Used by: Sidebar, BottomNav, Settings permission UI, route guards.
  *
- * To add a tab: add one entry here ââ navigation + permissions update automatically.
+ * To add a tab: add one entry here  � navigation + permissions update automatically.
  */
 
 export interface SystemTab {
@@ -25,7 +25,7 @@ export interface SystemTab {
 }
 
 export const SYSTEM_TABS: SystemTab[] = [
-  // ââââ Ø§ÙØ±Ø¦ÙØ³Ù / Main ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” الرئيسي / Main â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   {
     key: 'home',   labelKey: 'tab_home',   shortKey: 'tab_home_short',
     groupKey: 'nav_group_main',   Icon: LayoutDashboard, href: '/',
@@ -35,7 +35,7 @@ export const SYSTEM_TABS: SystemTab[] = [
     groupKey: 'nav_group_main',   Icon: FileBarChart2,   href: '/report',
   },
 
-  // ââââ Ø§ÙØ£Ø¹Ø¶Ø§Ø¡ / Members ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” الأعضاء / Members â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   {
     key: 'departments',   labelKey: 'tab_departments',   shortKey: 'tab_departments_short',
     groupKey: 'nav_group_members', Icon: Layers,         href: '/departments',
@@ -57,7 +57,7 @@ export const SYSTEM_TABS: SystemTab[] = [
     groupKey: 'nav_group_members', Icon: Users,          href: '/visitors',
   },
 
-  // ââââ Ø§ÙØ¥Ø¯Ø§Ø±Ø© / Management ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” الإدارة / Management â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   {
     key: 'coaches',  labelKey: 'tab_coaches',  shortKey: 'tab_coaches_short',
     groupKey: 'nav_group_mgmt', Icon: PersonStanding, href: '/coaches',
@@ -71,7 +71,7 @@ export const SYSTEM_TABS: SystemTab[] = [
     groupKey: 'nav_group_mgmt', Icon: Building2,      href: '/branches',
   },
 
-  // ââââ Ø§ÙÙØ¸Ø§Ùâ¦ / System ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+  // â”â” النظام / System â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   {
     key: 'settings', labelKey: 'tab_settings', shortKey: 'tab_settings_short',
     groupKey: 'nav_group_system', Icon: Settings,     href: '/settings',
@@ -86,7 +86,7 @@ export function getTabByHref(href: string): SystemTab | undefined {
   return SYSTEM_TABS.find(t => t.href === href)
 }
 
-/** Group tabs by groupKey ââ returns ordered unique groups */
+/** Group tabs by groupKey  � returns ordered unique groups */
 export function getGroupedTabs(): Array<{ groupKey: string; tabs: SystemTab[] }> {
   const groups = new Map<string, SystemTab[]>()
   SYSTEM_TABS.forEach(tab => {

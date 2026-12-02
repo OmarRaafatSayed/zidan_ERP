@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { Prisma } from '@prisma/client'
 
@@ -31,7 +31,7 @@ export async function GET() {
     return NextResponse.json(types)
   } catch (err) {
     console.error('[API ERROR] GET /api/training-types', err)
-    return NextResponse.json([]) // graceful fallback ââ render empty state
+    return NextResponse.json([]) // graceful fallback   render empty state
   }
 }
 
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
       data: {
         key:   slug,
         label: label.trim(),
-        icon:  icon?.trim() || 'ðï¸',
+        icon:  icon?.trim() || '🏋️',
         order: order ?? nextOrder,
       },
     })

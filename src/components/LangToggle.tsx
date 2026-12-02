@@ -1,9 +1,9 @@
-'use client'
+﻿'use client'
 /**
- * LangToggle ââ one-click AR ââ EN switcher.
- * variant="sidebar"  ââ pill in sidebar footer (matches ThemeToggle style)
- * variant="nav"      ââ compact tile in mobile bottom nav / more sheet
- * variant="inline"   ââ small badge button for header / quick-controls
+ * LangToggle   one-click AR â” EN switcher.
+ * variant="sidebar"  â’ pill in sidebar footer (matches ThemeToggle style)
+ * variant="nav"      â’ compact tile in mobile bottom nav / more sheet
+ * variant="inline"   â’ small badge button for header / quick-controls
  */
 import { useLocale } from '@/lib/LocaleContext'
 
@@ -87,7 +87,7 @@ export default function LangToggle({
     )
   }
 
-  /* ââââ Sidebar pill (default) ââââ */
+  /* â”â” Sidebar pill (default) â”â” */
   return (
     <button
       onClick={toggleLocale}

@@ -1,4 +1,4 @@
-/**
+﻿﻿/**
  * export.ts -- Zero-dependency export utilities
  *
  * PDF  -> window.print() with a dedicated print stylesheet injected at runtime.
@@ -276,7 +276,7 @@ export function printPDF(opts: PdfOptions): void {
     </div>
     <div class="pdf-header-brand">
       <span class="brand-box">ERP-MDA</span>
-      <span class="brand-sub">madi-ERP -- ÙØ¸Ø§Ùâ¦ Ø§ÙØ§Ø¯Ø§Ø±Ø© Ø§ÙÙâ¦ØªÙØ§Ùâ¦Ù</span>
+      <span class="brand-sub">madi-ERP -- نظام الادارة المتكامل</span>
     </div>
   </div>
   ${opts.body}
