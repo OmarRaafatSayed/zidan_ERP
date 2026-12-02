@@ -1,0 +1,38 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write and run scripts/fix-mojibake-final.cjs (latin1 round-trip + CP437 fallback, Arabic validation, src/ only)": [
+      {
+        "executionId": "b8219db4-6c31-4ad0-950d-87289498aaf1",
+        "chatSessionId": "sess_6ff98f44-265d-4ea2-9bef-71b2ef3ebce4",
+        "timestamp": 1796224654793
+      },
+      {
+        "executionId": "b8219db4-6c31-4ad0-950d-87289498aaf1",
+        "chatSessionId": "sess_6ff98f44-265d-4ea2-9bef-71b2ef3ebce4",
+        "timestamp": 1796224657904
+      }
+    ],
+    "2. Rescan src/ for residual mojibake; iterate script until 0": [
+      {
+        "executionId": "b8219db4-6c31-4ad0-950d-87289498aaf1",
+        "chatSessionId": "sess_6ff98f44-265d-4ea2-9bef-71b2ef3ebce4",
+        "timestamp": 1796224654972
+      }
+    ],
+    "3. Verify preservation: clean Arabic/ASCII untouched, prisma/ and i18n.ts untouched": [
+      {
+        "executionId": "b8219db4-6c31-4ad0-950d-87289498aaf1",
+        "chatSessionId": "sess_6ff98f44-265d-4ea2-9bef-71b2ef3ebce4",
+        "timestamp": 1796224655102
+      }
+    ],
+    "4. Verify npx tsc --noEmit and npm run build pass": [
+      {
+        "executionId": "b8219db4-6c31-4ad0-950d-87289498aaf1",
+        "chatSessionId": "sess_6ff98f44-265d-4ea2-9bef-71b2ef3ebce4",
+        "timestamp": 1796224655207
+      }
+    ]
+  }
+}
