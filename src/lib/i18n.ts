@@ -40,12 +40,12 @@ const AR = {
   tab_settings_short:      'الإعدادات',
 
   // ── App brand ──────────────────────────────────────────────────────────
-  brand_name:    'زيدان ERP',
+  brand_name:    'madi-ERP',
   brand_tagline: 'نظام الإدارة المتكامل',
 
   // ── Auth ───────────────────────────────────────────────────────────────
   login_title:     'تسجيل الدخول',
-  login_subtitle:  'نظام إدارة زيدان ERP',
+  login_subtitle:  'نظام إدارة madi-ERP',
   login_username:  'اسم المستخدم',
   login_password:  'كلمة المرور',
   login_btn:       'تسجيل الدخول',
@@ -577,11 +577,11 @@ const EN: Record<keyof Dict, string> = {
   tab_branches_short:      'Branches',
   tab_settings_short:      'Settings',
 
-  brand_name:    'Zidan ERP',
+  brand_name:    'madi-ERP',
   brand_tagline: 'Integrated Management System',
 
   login_title:     'Sign In',
-  login_subtitle:  'Zidan ERP Management System',
+  login_subtitle:  'madi-ERP Management System',
   login_username:  'Username',
   login_password:  'Password',
   login_btn:       'Sign In',
