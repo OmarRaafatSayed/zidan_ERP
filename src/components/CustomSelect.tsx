@@ -11,9 +11,9 @@
  *
  * Features:
  *   â¢ Portal-rendered list ââ never clipped by overflow ancestors
- *   â¢ Full keyboard: Arrow Up/Down, Enter, Escape, Tab-to-close
- *   â¢ RTL / LTR aware (chevron flips correctly, text aligns naturally)
- *   â¢ Accessible: role=listbox, aria-selected, aria-expanded, aria-label
+ *   • Full keyboard: Arrow Up/Down, Enter, Escape, Tab-to-close
+ *   • RTL / LTR aware (chevron flips correctly, text aligns naturally)
+ *   • Accessible: role=listbox, aria-selected, aria-expanded, aria-label
  */
 
 import React, {
@@ -65,7 +65,7 @@ function getDropdownStyle(
 
 export default function CustomSelect({
   value, onChange, options,
-  placeholder = 'Ø§Ø®ØªØ±...',
+  placeholder = 'اختر...',
   label, required, disabled,
   id: externalId,
   triggerStyle,

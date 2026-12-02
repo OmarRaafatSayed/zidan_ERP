@@ -70,16 +70,16 @@ interface ConvertForm {
 /** Source options -- keyed so the API stores stable English slugs */
 const SOURCE_OPTIONS = [
   { value: 'walk_in',  label: 'Ø²ÙØ§Ø±Ø© Ùâ¦Ø¨Ø§Ø´Ø±Ø©',     labelEn: 'Direct Walk-in'  },
-  { value: 'social',   label: 'Ø¥Ø¹ÙØ§ÙØ§Øª / Ø³ÙØ´ÙØ§Ù', labelEn: 'Social Media'    },
+  { value: 'social',   label: 'إعلانات / سوشيال', labelEn: 'Social Media'    },
   { value: 'referral', label: 'ØªØ±Ø´ÙØ­ Ùâ¦Ù Ø¹Ø¶Ù',      labelEn: 'Member Referral' },
-  { value: 'call',     label: 'Ø§ØªØµØ§Ù ÙØ§ØªÙÙ',       labelEn: 'Phone Call'      },
-  { value: 'other',    label: 'Ø£Ø®Ø±Ù',              labelEn: 'Other'           },
+  { value: 'call',     label: 'اتصال هاتفي',       labelEn: 'Phone Call'      },
+  { value: 'other',    label: 'أخرى',              labelEn: 'Other'           },
 ]
 
 const SOCIAL_PLATFORM_OPTIONS = [
-  { value: 'facebook',  label: 'ÙÙØ³Ø¨ÙÙ',    icon: 'ð¦' },
+  { value: 'facebook',  label: 'فيسبوك',    icon: '🟦' },
   { value: 'instagram', label: 'Ø¥ÙØ³ØªØ¬Ø±Ø§Ùâ¦',  icon: 'ðâ¸' },
-  { value: 'tiktok',    label: 'ØªÙÙ ØªÙÙ',   icon: 'ðµ' },
+  { value: 'tiktok',    label: 'تيك توك',   icon: '🎵' },
   { value: 'youtube',   label: 'ÙÙØªÙÙØ¨',    icon: 'âââ¶ï¸' },
 ]
 
@@ -518,10 +518,10 @@ export default function VisitorsPage() {
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
       {data && data.total > 0 && (
         <ExportButtons
-          label="Ø§ÙØ²ÙØ§Ø±"
+          label="الزوار"
           onCSV={() => ({
             sheets: [{
-              name: 'Ø§ÙØ²ÙØ§Ø±',
+              name: 'الزوار',
               headers: ['Ø§ÙØ§Ø³Ùâ¦','Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ','Ø§ÙÙâ¦ØµØ¯Ø±','Ø§ÙÙâ¦ÙØ­ÙÙ','Ø§ÙÙØ±Ø¹','Ø§ÙÙØ¦Ø©','ØªØ§Ø±ÙØ® Ø§ÙØ²ÙØ§Ø±Ø©','Ø§ÙØ­Ø§ÙØ©'],
               rows: (data?.visitors ?? []).map(v => [
                 v.name,
@@ -534,7 +534,7 @@ export default function VisitorsPage() {
                 v.converted ? 'ØªØ­ÙÙâÙ ÙÙâ¦Ø´ØªØ±Ù' : 'Ø²ÙØ§Ø±Ø© ÙÙØ·',
               ]),
             } as CsvSheet],
-            filename: 'Ø§ÙØ²ÙØ§Ø±',
+            filename: 'الزوار',
           })}
           onPDF={() => {
             const visitors = data?.visitors ?? []
@@ -551,8 +551,8 @@ export default function VisitorsPage() {
               <div class="pdf-section">
                 <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
                   <div class="kpi-card"><div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ²ÙØ§Ø±Ø§Øª</div><div class="kpi-value">${data?.total ?? 0}</div></div>
-                  <div class="kpi-card"><div class="kpi-label">ØªØ­ÙÙÙØ§ ÙØ§Ø´ØªØ±Ø§ÙØ§Øª</div><div class="kpi-value">${data?.converted ?? 0}</div></div>
-                  <div class="kpi-card"><div class="kpi-label">ÙØ³Ø¨Ø© Ø§ÙØªØ­ÙÙÙ</div><div class="kpi-value">${data?.conversionRate ?? 0}%</div></div>
+                  <div class="kpi-card"><div class="kpi-label">تحولوا لاشتراكات</div><div class="kpi-value">${data?.converted ?? 0}</div></div>
+                  <div class="kpi-card"><div class="kpi-label">نسبة التحويل</div><div class="kpi-value">${data?.conversionRate ?? 0}%</div></div>
                 </div>
               </div>
               <div class="pdf-section">
@@ -603,7 +603,7 @@ export default function VisitorsPage() {
         <Card>
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-              <CardTitle>ØªØ³Ø¬ÙÙ Ø²ÙØ§Ø±Ø© Ø¬Ø¯ÙØ¯Ø©</CardTitle>
+              <CardTitle>تسجيل زيارة جديدة</CardTitle>
               <button type="button" onClick={() => { setShowForm(false); resetAddForm() }}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '4px', display: 'flex', borderRadius: '6px' }}>
                 <X size={16} strokeWidth={2} />
@@ -638,12 +638,12 @@ export default function VisitorsPage() {
                 </Field>
 
                 {/* Branch -- required */}
-                <Field label="Ø§ÙÙØ±Ø¹ *">
+                <Field label="الفرع *">
                   <CustomSelect
                     required
                     value={form.branchId}
                     onChange={v => setForm(f => ({ ...f, branchId: v, ageGroupKey: '' }))}
-                    placeholder="Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹..."
+                    placeholder="اختر الفرع..."
                     options={branches.map(b => ({ value: String(b.id), label: b.name }))}
                   />
                 </Field>
@@ -653,7 +653,7 @@ export default function VisitorsPage() {
                   <CustomSelect
                     value={form.ageGroupKey}
                     onChange={v => setForm(f => ({ ...f, ageGroupKey: v }))}
-                    placeholder="Ø§Ø®ØªØ± Ø§ÙÙØ¦Ø©..."
+                    placeholder="اختر الفئة..."
                     options={(addFormBranchAgeGroups.length > 0
                       ? addFormBranchAgeGroups
                       : ageGroups.map(ag => ({ ageGroupKey: ag.key, label: ag.label, labelEn: ag.labelEn }))
@@ -738,7 +738,7 @@ export default function VisitorsPage() {
                 )}
 
                 {/* Visit Date -- defaults to today */}
-                <Field label="ØªØ§Ø±ÙØ® Ø§ÙØ²ÙØ§Ø±Ø©">
+                <Field label="تاريخ الزيارة">
                   <input
                     type="date" value={form.visitDate}
                     onChange={e => setForm(f => ({ ...f, visitDate: e.target.value }))}
@@ -763,13 +763,13 @@ export default function VisitorsPage() {
                   type="submit" disabled={loading}
                   style={{ ...btnPrimary, minHeight: '44px', flex: '1 1 140px', opacity: loading ? 0.6 : 1 }}
                 >
-                  {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : 'Ø­ÙØ¸ Ø§ÙØ²Ø§Ø¦Ø±'}
+                  {loading ? 'جاري الحفظ...' : 'حفظ الزائر'}
                 </button>
                 <button
                   type="button" onClick={() => { setShowForm(false); resetAddForm() }}
                   style={{ ...btnSecondary, minHeight: '44px', flex: '0 0 auto' }}
                 >
-                  Ø¥ÙØºØ§Ø¡
+                  إلغاء
                 </button>
               </div>
             </form>
@@ -787,7 +787,7 @@ export default function VisitorsPage() {
             </div>
             {data && data.total > 0 && (
               <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-                {data.total} Ø²ÙØ§Ø±Ø©
+                {data.total} زيارة
               </span>
             )}
           </div>
@@ -799,7 +799,7 @@ export default function VisitorsPage() {
                 <UserX size={24} strokeWidth={1.5} color="var(--text-disabled)" />
               </div>
               <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                ÙØ§ ØªÙØ¬Ø¯ Ø²ÙØ§Ø±Ø§Øª ÙÙ ÙØ°Ø§ Ø§ÙØ´ÙØ±
+                لا توجد زيارات في هذا الشهر
               </p>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '220px', lineHeight: 1.5 }}>
                 Ø³Ø¬ÙâÙ Ø²Ø§Ø¦Ø±Ø§Ù Ø¬Ø¯ÙØ¯Ø§Ù Ø¨Ø§ÙØ¶ØºØ· Ø¹ÙÙ Ø²Ø± Â«Ø¥Ø¶Ø§ÙØ© Ø²Ø§Ø¦Ø±Â»
@@ -920,7 +920,7 @@ function ConvertButton({ onClick }: { onClick: () => void }) {
       onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.opacity = '1')}
     >
       <ArrowRightLeft size={11} strokeWidth={2.5} />
-      ØªØ­ÙÙÙ
+      تحويل
     </button>
   )
 }
@@ -1039,12 +1039,12 @@ function ConvertModal({
                 <PhoneInput value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} />
               </Field>
 
-              <Field label="Ø§ÙÙØ±Ø¹ *">
+              <Field label="الفرع *">
                 <CustomSelect
                   required
                   value={form.branchId}
                   onChange={v => setForm(f => ({ ...f, branchId: v, ageGroupKey: '' }))}
-                  placeholder="Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹..."
+                  placeholder="اختر الفرع..."
                   options={branches.map(b => ({ value: String(b.id), label: b.name }))}
                 />
               </Field>
@@ -1054,9 +1054,9 @@ function ConvertModal({
                   value={form.ageGroupKey}
                   onChange={v => setForm(f => ({ ...f, ageGroupKey: v }))}
                   placeholder={
-                    !form.branchId ? 'Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹ Ø£ÙÙØ§Ù...'
-                    : selectedBranchAgeGroups.length === 0 ? 'ÙØ§ ØªÙØ¬Ø¯ ÙØ¦Ø§Øª'
-                    : 'Ø§Ø®ØªØ± Ø§ÙÙØ¦Ø©...'
+                    !form.branchId ? 'اختر الفرع أولاً...'
+                    : selectedBranchAgeGroups.length === 0 ? 'لا توجد فئات'
+                    : 'اختر الفئة...'
                   }
                   disabled={!form.branchId || selectedBranchAgeGroups.length === 0}
                   options={selectedBranchAgeGroups.map(ag => ({
@@ -1066,11 +1066,11 @@ function ConvertModal({
                 />
               </Field>
 
-              <Field label="ÙÙØ¹ Ø§ÙØªØ¯Ø±ÙØ¨">
+              <Field label="نوع التدريب">
                 <CustomSelect
                   value={form.trainingType}
                   onChange={v => setForm(f => ({ ...f, trainingType: v }))}
-                  placeholder="Ø§Ø®ØªØ± ÙÙØ¹ Ø§ÙØªØ¯Ø±ÙØ¨..."
+                  placeholder="اختر نوع التدريب..."
                   options={trainingTypes.map(tt => ({ value: tt.key, label: tt.label }))}
                 />
               </Field>
@@ -1122,12 +1122,12 @@ function ConvertModal({
                 style={{ ...btnPrimary, flex: '1 1 auto', minHeight: '48px', fontSize: '0.9rem',
                   opacity: (loading || !form.branchId || !form.amount) ? 0.5 : 1 }}>
                 {loading
-                  ? 'Ø¬Ø§Ø±Ù Ø§ÙØªØ­ÙÙÙ...'
+                  ? 'جاري التحويل...'
                   : <><ArrowRightLeft size={15} strokeWidth={2.5} /> ØªØ­ÙÙÙ Ø¥ÙÙ Ùâ¦Ø´ØªØ±Ù</>}
               </button>
               <button type="button" onClick={onClose}
                 style={{ ...btnSecondary, minHeight: '48px', flex: '0 0 auto' }}>
-                Ø¥ÙØºØ§Ø¡
+                إلغاء
               </button>
             </div>
           </form>
@@ -1204,7 +1204,7 @@ function VisitorMobileCard({
               cursor: 'pointer', whiteSpace: 'nowrap',
             }}>
             <ArrowRightLeft size={10} strokeWidth={2.5} />
-            ØªØ­ÙÙÙ
+            تحويل
           </button>
         )}
       </div>

@@ -1,0 +1,1862 @@
+[
+  [
+    "nav_group_main",
+    "Main"
+  ],
+  [
+    "nav_group_members",
+    "Members"
+  ],
+  [
+    "nav_group_mgmt",
+    "Management"
+  ],
+  [
+    "nav_group_system",
+    "System"
+  ],
+  [
+    "tab_home",
+    "Dashboard"
+  ],
+  [
+    "tab_report",
+    "Monthly Report"
+  ],
+  [
+    "tab_departments",
+    "Departments"
+  ],
+  [
+    "tab_players",
+    "Players"
+  ],
+  [
+    "tab_subscriptions",
+    "Subscriptions"
+  ],
+  [
+    "tab_checkin",
+    "Attendance"
+  ],
+  [
+    "tab_visitors",
+    "Visitors"
+  ],
+  [
+    "tab_coaches",
+    "Coaches"
+  ],
+  [
+    "tab_finance",
+    "Finance"
+  ],
+  [
+    "tab_branches",
+    "Branches"
+  ],
+  [
+    "tab_settings",
+    "Settings"
+  ],
+  [
+    "tab_home_short",
+    "Home"
+  ],
+  [
+    "tab_report_short",
+    "Report"
+  ],
+  [
+    "tab_departments_short",
+    "Depts"
+  ],
+  [
+    "tab_players_short",
+    "Players"
+  ],
+  [
+    "tab_subscriptions_short",
+    "Subs"
+  ],
+  [
+    "tab_checkin_short",
+    "Check-In"
+  ],
+  [
+    "tab_visitors_short",
+    "Visitors"
+  ],
+  [
+    "tab_coaches_short",
+    "Coaches"
+  ],
+  [
+    "tab_finance_short",
+    "Finance"
+  ],
+  [
+    "tab_branches_short",
+    "Branches"
+  ],
+  [
+    "tab_settings_short",
+    "Settings"
+  ],
+  [
+    "brand_name",
+    "madi-ERP"
+  ],
+  [
+    "brand_tagline",
+    "Integrated Management System"
+  ],
+  [
+    "login_title",
+    "Sign In"
+  ],
+  [
+    "login_subtitle",
+    "madi-ERP Management System"
+  ],
+  [
+    "login_username",
+    "Username"
+  ],
+  [
+    "login_password",
+    "Password"
+  ],
+  [
+    "login_btn",
+    "Sign In"
+  ],
+  [
+    "login_loading",
+    "Signing in..."
+  ],
+  [
+    "login_error",
+    "Invalid username or password"
+  ],
+  [
+    "login_error_gen",
+    "An error occurred during sign in"
+  ],
+  [
+    "login_hint_user",
+    "Default user"
+  ],
+  [
+    "login_hint_pass",
+    "Password"
+  ],
+  [
+    "logout",
+    "Sign Out"
+  ],
+  [
+    "theme_dark",
+    "Night Mode"
+  ],
+  [
+    "theme_light",
+    "Day Mode"
+  ],
+  [
+    "theme_to_dark",
+    "Switch to Night"
+  ],
+  [
+    "theme_to_light",
+    "Switch to Day"
+  ],
+  [
+    "theme_dark_short",
+    "Night"
+  ],
+  [
+    "theme_light_short",
+    "Day"
+  ],
+  [
+    "lang_ar",
+    "╪╣╪▒╪¿┘è"
+  ],
+  [
+    "lang_en",
+    "EN"
+  ],
+  [
+    "lang_label",
+    "Language"
+  ],
+  [
+    "save",
+    "Save"
+  ],
+  [
+    "saving",
+    "Saving..."
+  ],
+  [
+    "cancel",
+    "Cancel"
+  ],
+  [
+    "edit",
+    "Edit"
+  ],
+  [
+    "delete",
+    "Delete"
+  ],
+  [
+    "add",
+    "Add"
+  ],
+  [
+    "add_new",
+    "Add New"
+  ],
+  [
+    "confirm",
+    "Confirm"
+  ],
+  [
+    "close",
+    "Close"
+  ],
+  [
+    "reset",
+    "Reset"
+  ],
+  [
+    "select_all",
+    "Select All"
+  ],
+  [
+    "clear_all",
+    "Clear All"
+  ],
+  [
+    "loading",
+    "Loading..."
+  ],
+  [
+    "no_data",
+    "No data"
+  ],
+  [
+    "success",
+    "Saved successfully"
+  ],
+  [
+    "error_save",
+    "An error occurred while saving"
+  ],
+  [
+    "error_load",
+    "Failed to load data"
+  ],
+  [
+    "search",
+    "Search"
+  ],
+  [
+    "all",
+    "All"
+  ],
+  [
+    "active",
+    "Active"
+  ],
+  [
+    "expired",
+    "Expired"
+  ],
+  [
+    "cancelled",
+    "Cancelled"
+  ],
+  [
+    "paid",
+    "Paid"
+  ],
+  [
+    "unpaid",
+    "Unpaid"
+  ],
+  [
+    "converted",
+    "Converted to member"
+  ],
+  [
+    "visit_only",
+    "Visit only"
+  ],
+  [
+    "profit",
+    "Profit"
+  ],
+  [
+    "loss",
+    "Loss"
+  ],
+  [
+    "currency",
+    "EGP"
+  ],
+  [
+    "open_menu",
+    "Open menu"
+  ],
+  [
+    "close_menu",
+    "Close menu"
+  ],
+  [
+    "month_1",
+    "January"
+  ],
+  [
+    "month_2",
+    "February"
+  ],
+  [
+    "month_3",
+    "March"
+  ],
+  [
+    "month_4",
+    "April"
+  ],
+  [
+    "month_5",
+    "May"
+  ],
+  [
+    "month_6",
+    "June"
+  ],
+  [
+    "month_7",
+    "July"
+  ],
+  [
+    "month_8",
+    "August"
+  ],
+  [
+    "month_9",
+    "September"
+  ],
+  [
+    "month_10",
+    "October"
+  ],
+  [
+    "month_11",
+    "November"
+  ],
+  [
+    "month_12",
+    "December"
+  ],
+  [
+    "dash_title",
+    "Dashboard"
+  ],
+  [
+    "dash_subtitle",
+    "Academy performance overview"
+  ],
+  [
+    "dash_tab_overview",
+    "Overview"
+  ],
+  [
+    "dash_tab_report",
+    "Report"
+  ],
+  [
+    "dash_tab_finance",
+    "Finance"
+  ],
+  [
+    "dash_tab_branches",
+    "Branches"
+  ],
+  [
+    "sec_income",
+    "Monthly Revenue"
+  ],
+  [
+    "sec_expenses",
+    "Expenses & Members"
+  ],
+  [
+    "sec_visits",
+    "Visits & Retention"
+  ],
+  [
+    "sec_goals",
+    "Monthly Goals"
+  ],
+  [
+    "sec_branch_detail",
+    "Branch Details"
+  ],
+  [
+    "sec_finance_full",
+    "Budget Details"
+  ],
+  [
+    "sec_report_full",
+    "Detailed Report"
+  ],
+  [
+    "kpi_sub_income",
+    "Subscription Income"
+  ],
+  [
+    "kpi_other_income",
+    "Side Income"
+  ],
+  [
+    "kpi_total_income",
+    "Total Income"
+  ],
+  [
+    "kpi_net_profit",
+    "Net Profit"
+  ],
+  [
+    "kpi_total_expenses",
+    "Total Expenses"
+  ],
+  [
+    "kpi_coach_salaries",
+    "Coach Salaries"
+  ],
+  [
+    "kpi_total_players",
+    "Total Players"
+  ],
+  [
+    "kpi_month_subs",
+    "Monthly Subscriptions"
+  ],
+  [
+    "kpi_total_visitors",
+    "Total Visitors"
+  ],
+  [
+    "kpi_converted",
+    "Converted to Members"
+  ],
+  [
+    "kpi_retention",
+    "Member Retention"
+  ],
+  [
+    "kpi_new_customers",
+    "New Customers"
+  ],
+  [
+    "kpi_active_subs",
+    "Active Subscriptions"
+  ],
+  [
+    "kpi_field_rent",
+    "Venue / Rent"
+  ],
+  [
+    "kpi_tools",
+    "Tools & Equipment"
+  ],
+  [
+    "kpi_meetings",
+    "Meetings & Travel"
+  ],
+  [
+    "kpi_marketing",
+    "Marketing & Ads"
+  ],
+  [
+    "kpi_other_exp",
+    "Other Items"
+  ],
+  [
+    "kpi_visits_from_ads",
+    "Visits from Ads"
+  ],
+  [
+    "kpi_acq_from_visit",
+    "Acquisition from Visit"
+  ],
+  [
+    "kpi_conv_campaign",
+    "Conversion from Campaign"
+  ],
+  [
+    "hint_products_other",
+    "Products / Other"
+  ],
+  [
+    "hint_subs_plus_side",
+    "Subscriptions + Side"
+  ],
+  [
+    "hint_items_plus_sal",
+    "Items + Salaries"
+  ],
+  [
+    "hint_from_x_visits",
+    "from %s visits"
+  ],
+  [
+    "hint_x_of_y",
+    "%s of %s"
+  ],
+  [
+    "hint_renewed",
+    "renewed their subscription"
+  ],
+  [
+    "report_title",
+    "Monthly Report"
+  ],
+  [
+    "report_subtitle",
+    "Monthly financial summary"
+  ],
+  [
+    "report_income",
+    "Revenue"
+  ],
+  [
+    "report_expenses",
+    "Expenses"
+  ],
+  [
+    "report_summary",
+    "Profitability Summary"
+  ],
+  [
+    "report_field",
+    "Venue / Rent"
+  ],
+  [
+    "report_tools",
+    "Tools & Equipment"
+  ],
+  [
+    "report_meetings",
+    "Meetings & Travel"
+  ],
+  [
+    "report_marketing",
+    "Marketing & Ads"
+  ],
+  [
+    "report_other",
+    "Other Items"
+  ],
+  [
+    "report_coach_sal",
+    "Coach Salaries"
+  ],
+  [
+    "report_total_exp",
+    "Total Expenses"
+  ],
+  [
+    "report_income_subs",
+    "Subscription Income"
+  ],
+  [
+    "report_income_other",
+    "Other / Side Revenue"
+  ],
+  [
+    "report_income_total",
+    "Total Income"
+  ],
+  [
+    "report_net",
+    "Net Profit"
+  ],
+  [
+    "report_players_count",
+    "Player Count"
+  ],
+  [
+    "report_retention",
+    "Customer Retention"
+  ],
+  [
+    "report_visits",
+    "Visits"
+  ],
+  [
+    "report_new_customers",
+    "Customer Acquisition"
+  ],
+  [
+    "report_visits_ads",
+    "Visits from Ads"
+  ],
+  [
+    "report_acq_visit",
+    "Acquisition from Visit"
+  ],
+  [
+    "report_conv_campaign",
+    "Conversion from Campaign"
+  ],
+  [
+    "report_amount",
+    "Amount (EGP)"
+  ],
+  [
+    "report_item",
+    "Item"
+  ],
+  [
+    "finance_title",
+    "Financial Management"
+  ],
+  [
+    "finance_subtitle",
+    "Expenses, side income, and monthly goals"
+  ],
+  [
+    "finance_tab_expenses",
+    "Expenses"
+  ],
+  [
+    "finance_tab_side",
+    "Side Income"
+  ],
+  [
+    "finance_tab_goals",
+    "Goals"
+  ],
+  [
+    "finance_tab_config",
+    "Settings"
+  ],
+  [
+    "finance_add_expense",
+    "Add Expense"
+  ],
+  [
+    "finance_add_side",
+    "Add Income"
+  ],
+  [
+    "finance_add_goal",
+    "Add Goal"
+  ],
+  [
+    "finance_description",
+    "Description"
+  ],
+  [
+    "finance_amount",
+    "Amount (EGP)"
+  ],
+  [
+    "finance_date",
+    "Date"
+  ],
+  [
+    "finance_branch",
+    "Branch"
+  ],
+  [
+    "finance_target",
+    "Target (subscription count)"
+  ],
+  [
+    "finance_total_exp",
+    "Total Expenses"
+  ],
+  [
+    "finance_sub_income",
+    "Subscription Income"
+  ],
+  [
+    "finance_side_income",
+    "Side Income"
+  ],
+  [
+    "finance_no_expenses",
+    "No expenses yet"
+  ],
+  [
+    "finance_no_side",
+    "No side income yet"
+  ],
+  [
+    "finance_no_goals",
+    "No goals yet"
+  ],
+  [
+    "finance_goal_branch",
+    "Branch"
+  ],
+  [
+    "finance_goal_target",
+    "Target"
+  ],
+  [
+    "finance_goal_achieved",
+    "Achieved"
+  ],
+  [
+    "finance_goal_gap",
+    "Gap"
+  ],
+  [
+    "finance_goal_pct",
+    "% Complete"
+  ],
+  [
+    "finance_warn_note",
+    "Note: Goal gap detected"
+  ],
+  [
+    "players_title",
+    "Players"
+  ],
+  [
+    "players_subtitle",
+    "Player and member database"
+  ],
+  [
+    "players_total",
+    "Total Players"
+  ],
+  [
+    "players_add",
+    "Add Player"
+  ],
+  [
+    "players_name",
+    "Name"
+  ],
+  [
+    "players_phone",
+    "Phone"
+  ],
+  [
+    "players_email",
+    "Email"
+  ],
+  [
+    "players_birthdate",
+    "Date of Birth"
+  ],
+  [
+    "players_notes",
+    "Notes"
+  ],
+  [
+    "players_created",
+    "Registration Date"
+  ],
+  [
+    "players_subs",
+    "Subscriptions"
+  ],
+  [
+    "players_no_subs",
+    "No subscriptions"
+  ],
+  [
+    "players_no_players",
+    "No players found"
+  ],
+  [
+    "players_search",
+    "Search by name or phone..."
+  ],
+  [
+    "players_delete_confirm",
+    "Are you sure you want to delete this player?"
+  ],
+  [
+    "players_branch",
+    "Branch"
+  ],
+  [
+    "players_age_group",
+    "Age Group"
+  ],
+  [
+    "players_age_junior",
+    "Juniors"
+  ],
+  [
+    "players_age_senior",
+    "Seniors"
+  ],
+  [
+    "players_training_type",
+    "Training Type"
+  ],
+  [
+    "players_train_fitness",
+    "Fitness"
+  ],
+  [
+    "players_train_football",
+    "Football"
+  ],
+  [
+    "players_train_pro",
+    "Pro"
+  ],
+  [
+    "players_suggested_price",
+    "Suggested Price"
+  ],
+  [
+    "players_no_price",
+    "Price not set ΓÇö check Settings"
+  ],
+  [
+    "pricing_title",
+    "Subscription Pricing"
+  ],
+  [
+    "pricing_subtitle",
+    "Set price per age group and training type"
+  ],
+  [
+    "pricing_junior",
+    "Juniors"
+  ],
+  [
+    "pricing_senior",
+    "Seniors"
+  ],
+  [
+    "pricing_fitness",
+    "Fitness"
+  ],
+  [
+    "pricing_football",
+    "Football"
+  ],
+  [
+    "pricing_pro",
+    "Pro"
+  ],
+  [
+    "pricing_save",
+    "Save Prices"
+  ],
+  [
+    "pricing_saved",
+    "Prices saved"
+  ],
+  [
+    "sec_pricing",
+    "Subscription Pricing"
+  ],
+  [
+    "sec_pricing_short",
+    "Pricing"
+  ],
+  [
+    "age_groups_title",
+    "Age Groups"
+  ],
+  [
+    "age_groups_subtitle",
+    "Add, edit or delete age groups"
+  ],
+  [
+    "age_groups_add",
+    "Add Group"
+  ],
+  [
+    "age_groups_key",
+    "Key (English)"
+  ],
+  [
+    "age_groups_label",
+    "Display Name"
+  ],
+  [
+    "age_groups_key_hint",
+    "Lowercase letters, numbers and hyphens only. e.g. u15"
+  ],
+  [
+    "age_groups_no_groups",
+    "No age groups yet"
+  ],
+  [
+    "age_groups_delete_confirm",
+    "Deleting this group will also remove its pricing. Are you sure?"
+  ],
+  [
+    "age_groups_key_exists",
+    "This key already exists"
+  ],
+  [
+    "age_groups_edit",
+    "Edit Group"
+  ],
+  [
+    "dept_title",
+    "Departments"
+  ],
+  [
+    "dept_subtitle",
+    "Manage departments and employees"
+  ],
+  [
+    "dept_add",
+    "Add Department"
+  ],
+  [
+    "dept_edit",
+    "Edit Department"
+  ],
+  [
+    "dept_delete_confirm",
+    "Are you sure you want to delete this department?"
+  ],
+  [
+    "dept_delete_has_emp",
+    "This department has employees. They will be unassigned on delete."
+  ],
+  [
+    "dept_name",
+    "Department Name"
+  ],
+  [
+    "dept_code",
+    "Code"
+  ],
+  [
+    "dept_description",
+    "Description"
+  ],
+  [
+    "dept_head",
+    "Department Head"
+  ],
+  [
+    "dept_status",
+    "Status"
+  ],
+  [
+    "dept_status_active",
+    "Active"
+  ],
+  [
+    "dept_status_inactive",
+    "Inactive"
+  ],
+  [
+    "dept_emp_count",
+    "Employees"
+  ],
+  [
+    "dept_no_depts",
+    "No departments yet"
+  ],
+  [
+    "dept_employees",
+    "Employees"
+  ],
+  [
+    "dept_view_employees",
+    "View Employees"
+  ],
+  [
+    "dept_hide_employees",
+    "Hide Employees"
+  ],
+  [
+    "dept_search",
+    "Search department..."
+  ],
+  [
+    "dept_total",
+    "Total Departments"
+  ],
+  [
+    "emp_add",
+    "Add Employee"
+  ],
+  [
+    "emp_edit",
+    "Edit Employee"
+  ],
+  [
+    "emp_delete_confirm",
+    "Are you sure you want to delete this employee?"
+  ],
+  [
+    "emp_name",
+    "Full Name"
+  ],
+  [
+    "emp_job_title",
+    "Job Title"
+  ],
+  [
+    "emp_phone",
+    "Phone"
+  ],
+  [
+    "emp_email",
+    "Email"
+  ],
+  [
+    "emp_salary",
+    "Salary (EGP)"
+  ],
+  [
+    "emp_join_date",
+    "Join Date"
+  ],
+  [
+    "emp_status",
+    "Status"
+  ],
+  [
+    "emp_status_active",
+    "Active"
+  ],
+  [
+    "emp_status_inactive",
+    "Inactive"
+  ],
+  [
+    "emp_status_leave",
+    "On Leave"
+  ],
+  [
+    "emp_department",
+    "Department"
+  ],
+  [
+    "emp_transfer",
+    "Transfer to Another Department"
+  ],
+  [
+    "emp_transfer_to",
+    "Transfer to"
+  ],
+  [
+    "emp_no_employees",
+    "No employees in this department"
+  ],
+  [
+    "emp_search",
+    "Search by name or job title..."
+  ],
+  [
+    "emp_total",
+    "Total Employees"
+  ],
+  [
+    "emp_notes",
+    "Notes"
+  ],
+  [
+    "subs_title",
+    "Subscriptions"
+  ],
+  [
+    "subs_subtitle",
+    "Manage player subscriptions"
+  ],
+  [
+    "subs_add",
+    "Add Subscription"
+  ],
+  [
+    "subs_player",
+    "Player"
+  ],
+  [
+    "subs_branch",
+    "Branch"
+  ],
+  [
+    "subs_amount",
+    "Amount (EGP)"
+  ],
+  [
+    "subs_start",
+    "Start Date"
+  ],
+  [
+    "subs_end",
+    "End Date"
+  ],
+  [
+    "subs_session",
+    "Session Type"
+  ],
+  [
+    "subs_notes",
+    "Notes"
+  ],
+  [
+    "subs_status",
+    "Status"
+  ],
+  [
+    "subs_no_subs",
+    "No subscriptions"
+  ],
+  [
+    "subs_all_branches",
+    "All branches"
+  ],
+  [
+    "subs_session_am",
+    "Morning"
+  ],
+  [
+    "subs_session_pm",
+    "Evening"
+  ],
+  [
+    "subs_session_both",
+    "Morning & Evening"
+  ],
+  [
+    "subs_total",
+    "Total Subscriptions"
+  ],
+  [
+    "subs_search_player",
+    "Search player..."
+  ],
+  [
+    "checkin_title",
+    "Attendance"
+  ],
+  [
+    "checkin_subtitle",
+    "Daily player attendance log"
+  ],
+  [
+    "checkin_branch",
+    "Branch"
+  ],
+  [
+    "checkin_select_branch",
+    "Select Branch"
+  ],
+  [
+    "checkin_all_branches",
+    "All Branches"
+  ],
+  [
+    "checkin_search",
+    "Search player..."
+  ],
+  [
+    "checkin_notes",
+    "Notes"
+  ],
+  [
+    "checkin_submit",
+    "Record Attendance"
+  ],
+  [
+    "checkin_success",
+    "Attendance recorded successfully"
+  ],
+  [
+    "checkin_no_records",
+    "No attendance records today"
+  ],
+  [
+    "checkin_player",
+    "Player"
+  ],
+  [
+    "checkin_time",
+    "Time"
+  ],
+  [
+    "checkin_all_note",
+    "Show all"
+  ],
+  [
+    "visitors_title",
+    "Visitors"
+  ],
+  [
+    "visitors_subtitle",
+    "Track visitors and referrals"
+  ],
+  [
+    "visitors_total",
+    "Total Visitors"
+  ],
+  [
+    "visitors_converted",
+    "Converted to Members"
+  ],
+  [
+    "visitors_rate",
+    "Conversion Rate"
+  ],
+  [
+    "visitors_add",
+    "Add Visit"
+  ],
+  [
+    "visitors_name",
+    "Name"
+  ],
+  [
+    "visitors_phone",
+    "Phone"
+  ],
+  [
+    "visitors_source",
+    "Visit Source"
+  ],
+  [
+    "visitors_referred_by",
+    "Referred By"
+  ],
+  [
+    "visitors_notes",
+    "Notes"
+  ],
+  [
+    "visitors_date",
+    "Visit Date"
+  ],
+  [
+    "visitors_status",
+    "Status"
+  ],
+  [
+    "visitors_no_data",
+    "No visits this month"
+  ],
+  [
+    "visitors_src_campaign",
+    "Marketing Campaign"
+  ],
+  [
+    "visitors_src_member",
+    "Member Referral"
+  ],
+  [
+    "visitors_src_social",
+    "Social Media"
+  ],
+  [
+    "visitors_src_direct",
+    "Direct Search"
+  ],
+  [
+    "visitors_src_other",
+    "Other"
+  ],
+  [
+    "coaches_title",
+    "Coaches"
+  ],
+  [
+    "coaches_subtitle",
+    "Manage coaches and salaries"
+  ],
+  [
+    "coaches_add",
+    "Add Coach"
+  ],
+  [
+    "coaches_edit",
+    "Edit Coach"
+  ],
+  [
+    "coaches_name",
+    "Name"
+  ],
+  [
+    "coaches_phone",
+    "Phone"
+  ],
+  [
+    "coaches_base_salary",
+    "Base Salary (EGP)"
+  ],
+  [
+    "coaches_bonus_rate",
+    "Bonus Rate (%)"
+  ],
+  [
+    "coaches_salary",
+    "Salary Records"
+  ],
+  [
+    "coaches_add_salary",
+    "Add Salary"
+  ],
+  [
+    "coaches_month",
+    "Month"
+  ],
+  [
+    "coaches_year",
+    "Year"
+  ],
+  [
+    "coaches_bonus_amount",
+    "Bonus Amount (EGP)"
+  ],
+  [
+    "coaches_apply_bonus",
+    "Apply Bonus"
+  ],
+  [
+    "coaches_salary_notes",
+    "Notes"
+  ],
+  [
+    "coaches_paid",
+    "Paid"
+  ],
+  [
+    "coaches_total_paid",
+    "Total Paid"
+  ],
+  [
+    "coaches_no_coaches",
+    "No coaches yet"
+  ],
+  [
+    "coaches_no_salaries",
+    "No salary records"
+  ],
+  [
+    "coaches_base",
+    "Base"
+  ],
+  [
+    "coaches_bonus",
+    "Bonus"
+  ],
+  [
+    "branches_title",
+    "Branches"
+  ],
+  [
+    "branches_subtitle",
+    "Manage academy branches"
+  ],
+  [
+    "branches_add",
+    "Add Branch"
+  ],
+  [
+    "branches_edit",
+    "Edit Branch"
+  ],
+  [
+    "branches_name",
+    "Branch Name"
+  ],
+  [
+    "branches_year",
+    "Target Birth Year"
+  ],
+  [
+    "branches_subs",
+    "Active Subscriptions"
+  ],
+  [
+    "branches_checkins",
+    "Attendance Records"
+  ],
+  [
+    "branches_no_data",
+    "No branches yet"
+  ],
+  [
+    "branches_delete_confirm",
+    "Are you sure you want to delete this branch?"
+  ],
+  [
+    "branch_detail_subs",
+    "subscription(s)"
+  ],
+  [
+    "branch_detail_players",
+    "player(s)"
+  ],
+  [
+    "settings_title",
+    "Settings"
+  ],
+  [
+    "settings_subtitle",
+    "System configuration, permissions & appearance"
+  ],
+  [
+    "sec_admins",
+    "Admins & Tab Access"
+  ],
+  [
+    "sec_lang",
+    "Language & Appearance"
+  ],
+  [
+    "sec_academy",
+    "Academy & Branches"
+  ],
+  [
+    "sec_subs",
+    "Subscriptions & Attendance"
+  ],
+  [
+    "sec_finance",
+    "Finance & Monthly Report"
+  ],
+  [
+    "sec_system",
+    "System & Data"
+  ],
+  [
+    "sec_admins_short",
+    "Admins"
+  ],
+  [
+    "sec_lang_short",
+    "Appearance"
+  ],
+  [
+    "sec_academy_short",
+    "Academy"
+  ],
+  [
+    "sec_subs_short",
+    "Subscriptions"
+  ],
+  [
+    "sec_finance_short",
+    "Finance"
+  ],
+  [
+    "sec_system_short",
+    "System"
+  ],
+  [
+    "admins_heading",
+    "Administrators"
+  ],
+  [
+    "admins_add",
+    "Add New Admin"
+  ],
+  [
+    "admins_edit",
+    "Edit Admin"
+  ],
+  [
+    "admins_role_admin",
+    "Regular Admin"
+  ],
+  [
+    "admins_role_super",
+    "Super Admin"
+  ],
+  [
+    "admins_role_hint",
+    "Super Admin always has full access to all pages and settings"
+  ],
+  [
+    "admins_tabs_label",
+    "Allowed pages"
+  ],
+  [
+    "admins_active",
+    "Active account"
+  ],
+  [
+    "admins_inactive_badge",
+    "Inactive"
+  ],
+  [
+    "admins_super_badge",
+    "SUPER"
+  ],
+  [
+    "admins_full_access",
+    "Full access to all pages"
+  ],
+  [
+    "admins_pages_allowed",
+    "page(s) allowed"
+  ],
+  [
+    "admins_username",
+    "Username"
+  ],
+  [
+    "admins_display_name",
+    "Display Name"
+  ],
+  [
+    "admins_password",
+    "Password"
+  ],
+  [
+    "admins_password_edit",
+    "New password (leave blank to keep current)"
+  ],
+  [
+    "admins_no_admins",
+    "No admins yet"
+  ],
+  [
+    "admins_delete_confirm",
+    "Are you sure you want to delete this admin?"
+  ],
+  [
+    "admins_err_display",
+    "Display name is required"
+  ],
+  [
+    "admins_err_username",
+    "Username is required"
+  ],
+  [
+    "admins_err_password",
+    "Password is required"
+  ],
+  [
+    "admins_err_tabs",
+    "At least one tab permission is required"
+  ],
+  [
+    "admins_err_exists",
+    "Username already exists"
+  ],
+  [
+    "lang_section_title",
+    "Language & Appearance"
+  ],
+  [
+    "lang_default",
+    "Default Language"
+  ],
+  [
+    "theme_default",
+    "Default Theme"
+  ],
+  [
+    "theme_dark_label",
+    "Dark theme"
+  ],
+  [
+    "theme_light_label",
+    "Light theme"
+  ],
+  [
+    "academy_name",
+    "Academy Name"
+  ],
+  [
+    "academy_currency",
+    "Currency"
+  ],
+  [
+    "academy_contact",
+    "Contact Details"
+  ],
+  [
+    "academy_phone",
+    "Phone Number"
+  ],
+  [
+    "academy_email",
+    "Email Address"
+  ],
+  [
+    "academy_address",
+    "Address"
+  ],
+  [
+    "branches_heading",
+    "Branches"
+  ],
+  [
+    "subs_default_duration",
+    "Default Subscription Duration (days)"
+  ],
+  [
+    "subs_warning_days",
+    "Expiry Warning (days before)"
+  ],
+  [
+    "subs_grace_days",
+    "Grace Period After Expiry (days)"
+  ],
+  [
+    "attendance_qr",
+    "Enable QR Code Check-In"
+  ],
+  [
+    "visitors_referral",
+    "Enable Visitor Referral System"
+  ],
+  [
+    "finance_monthly_target",
+    "Monthly Target (EGP)"
+  ],
+  [
+    "finance_currency",
+    "Currency"
+  ],
+  [
+    "expense_cats",
+    "Expense Categories"
+  ],
+  [
+    "expense_field",
+    "Venue / Rent"
+  ],
+  [
+    "expense_salaries",
+    "Salaries"
+  ],
+  [
+    "expense_tools",
+    "Tools & Equipment"
+  ],
+  [
+    "expense_meetings",
+    "Meetings & Travel"
+  ],
+  [
+    "expense_marketing",
+    "Marketing & Ads"
+  ],
+  [
+    "expense_other",
+    "Other Items"
+  ],
+  [
+    "system_export",
+    "Export / Backup"
+  ],
+  [
+    "system_export_btn",
+    "Export Database"
+  ],
+  [
+    "system_reset",
+    "Reset Settings"
+  ],
+  [
+    "system_reset_btn",
+    "Reset System Settings"
+  ],
+  [
+    "system_reset_confirm",
+    "All system settings will be reset. No data will be deleted. Continue?"
+  ],
+  [
+    "system_env",
+    "Environment Info"
+  ],
+  [
+    "system_version",
+    "Version"
+  ],
+  [
+    "system_env_label",
+    "Environment"
+  ],
+  [
+    "system_db",
+    "Database"
+  ],
+  [
+    "access_denied",
+    "You are not authorized to access this page"
+  ],
+  [
+    "access_denied_short",
+    "Unauthorized"
+  ],
+  [
+    "access_denied_hint",
+    "This page is only accessible to the Super Admin"
+  ],
+  [
+    "access_redirecting",
+    "Redirecting..."
+  ],
+  [
+    "page_header_menu_open",
+    "Open menu"
+  ],
+  [
+    "export_csv",
+    "Export CSV"
+  ],
+  [
+    "export_pdf",
+    "Export PDF"
+  ],
+  [
+    "no_branch_yet",
+    "No branches yet"
+  ],
+  [
+    "select_branch",
+    "Select branch"
+  ],
+  [
+    "select_session",
+    "Select session type"
+  ],
+  [
+    "not_specified",
+    "Not specified"
+  ],
+  [
+    "details",
+    "Details"
+  ],
+  [
+    "total",
+    "Total"
+  ],
+  [
+    "percentage",
+    "Percentage"
+  ],
+  [
+    "target",
+    "Target"
+  ],
+  [
+    "achieved",
+    "Achieved"
+  ],
+  [
+    "gap",
+    "Gap"
+  ],
+  [
+    "target_vs_actual_title",
+    "Targets vs. Actual"
+  ],
+  [
+    "target_detail_table",
+    "Detailed Comparison Table"
+  ],
+  [
+    "target_metric",
+    "Metric"
+  ],
+  [
+    "target_target",
+    "Target"
+  ],
+  [
+    "target_actual",
+    "Actual"
+  ],
+  [
+    "target_variance",
+    "Variance"
+  ],
+  [
+    "target_pct",
+    "Achievement %"
+  ],
+  [
+    "target_status",
+    "Status"
+  ],
+  [
+    "target_exceeded",
+    "Exceeded Γ£ô"
+  ],
+  [
+    "target_on_target",
+    "On Target"
+  ],
+  [
+    "target_below",
+    "Below Target"
+  ],
+  [
+    "target_within_budget",
+    "Within Budget Γ£ô"
+  ],
+  [
+    "target_near_budget",
+    "Near Budget"
+  ],
+  [
+    "target_over_budget",
+    "Over Budget"
+  ],
+  [
+    "target_no_target",
+    "No Target"
+  ],
+  [
+    "target_no_targets_set",
+    "No targets set for this month"
+  ],
+  [
+    "target_set_hint",
+    "Use the form above to set targets for this month"
+  ],
+  [
+    "target_edit_btn",
+    "Edit Targets"
+  ],
+  [
+    "target_set_title",
+    "Set Monthly Targets"
+  ],
+  [
+    "target_reset_month",
+    "Clear Month Targets"
+  ],
+  [
+    "target_reset_confirm",
+    "Clear all targets for this month?"
+  ],
+  [
+    "target_saved_summary",
+    "Saved targets for this month"
+  ],
+  [
+    "target_no_data_finance",
+    "No targets set yet. Use the form above to set targets for this month."
+  ],
+  [
+    "target_set_now",
+    "Set Targets Now"
+  ],
+  [
+    "target_loading_report",
+    "Loading report data..."
+  ]
+]

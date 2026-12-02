@@ -73,18 +73,18 @@ export default function ReportPage() {
       ['Ø§ÙÙâ¦ÙØ¹Ø¨ / Ø§ÙØ¥ÙØ¬Ø§Ø±',    r.expenses.field],
       ['Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª',    r.expenses.tools],
       ['Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±',   r.expenses.meetings],
-      ['Ø§ÙØªØ³ÙÙÙ ÙØ§ÙØ¥Ø¹ÙØ§ÙØ§Øª',  r.expenses.marketing],
-      ['Ø¨ÙÙØ¯ Ø£Ø®Ø±Ù',           r.expenses.other],
+      ['التسويق والإعلانات',  r.expenses.marketing],
+      ['بنود أخرى',           r.expenses.other],
       ['Ø±ÙØ§ØªØ¨ Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ',       r.expenses.salaries],
     ].filter(([, v]) => (v as number) > 0)
 
     const sheets: CsvSheet[] = [
       {
-        name: 'Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª',
+        name: 'الإيرادات',
         headers: ['Ø§ÙØ¨ÙØ¯', 'Ø§ÙÙâ¦Ø¨ÙØº (Ø¬)'],
         rows: [
-          ['Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª', fmt(r.incomeFromSubscription)],
-          ['Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø¬Ø§ÙØ¨ÙØ© / Ø£Ø®Ø±Ù', fmt(r.otherRevenues)],
+          ['إيرادات الاشتراكات', fmt(r.incomeFromSubscription)],
+          ['إيرادات جانبية / أخرى', fmt(r.otherRevenues)],
           ['Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù', fmt(r.totalIncome)],
         ],
       },
@@ -100,17 +100,17 @@ export default function ReportPage() {
               : '0%',
           ]),
           ['Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª', fmt(r.expenses.total), '100%'],
-          ['ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­', fmt(r.netProfit), ''],
+          ['صافي الربح', fmt(r.netProfit), ''],
         ],
       },
       {
-        name: 'Ø§ÙÙØ§Ø¹Ø¨ÙÙ ÙØ§ÙØ§Ø­ØªÙØ§Ø¸',
+        name: 'اللاعبون والاحتفاظ',
         headers: ['Ø§ÙÙâ¦Ø¤Ø´Ø±', 'Ø§ÙÙÙÙâ¦Ø©'],
         rows: [
           ['Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙØ§Ø¹Ø¨ÙÙ', r.playersCount],
           ['Ø¬Ø¯ÙâØ¯ÙØ§ Ø§ÙØ§Ø´ØªØ±Ø§Ù', r.customerRetention.renewedCount],
           ['ÙØ§ÙÙØ§ Ùâ¦Ø´ØªØ±ÙÙÙ Ø§ÙØ´ÙØ± Ø§ÙØ³Ø§Ø¨Ù', r.customerRetention.previousMonthCount],
-          ['ÙØ³Ø¨Ø© Ø§ÙØ§Ø­ØªÙØ§Ø¸ %', r.customerRetention.percentage + '%'],
+          ['نسبة الاحتفاظ %', r.customerRetention.percentage + '%'],
           ['Ø¹Ùâ¦ÙØ§Ø¡ Ø¬Ø¯Ø¯ Ùâ¦ÙØªØ³Ø¨ÙÙ', r.customerAcquisition],
           ['ÙØ³Ø¨Ø© Ø§ÙØªØ­ÙÙÙ Ùâ¦Ù Ø§ÙØ²ÙØ§Ø±Ø§Øª %', r.acquisitionFromVisits.percentage + '%'],
         ],
@@ -121,14 +121,14 @@ export default function ReportPage() {
         rows: [
           ['Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ²ÙØ§Ø±Ø§Øª', r.visits],
           ['Ø²ÙØ§Ø±Ø§Øª Ùâ¦Ù Ø¥Ø¹ÙØ§ÙØ§Øª / Ø­Ùâ¦ÙØ§Øª', r.visitsFromAds],
-          ['Ø²ÙØ§Ø±Ø§Øª Ø£Ø®Ø±Ù', r.visits - r.visitsFromAds],
+          ['زيارات أخرى', r.visits - r.visitsFromAds],
           ['ØªØ­ÙÙÙ Ø§ÙØ­Ùâ¦ÙØ§Øª %', r.conversionFromCampaign.percentage + '%'],
           ['ØªØ­ÙÙÙØ§ ÙÙØ§Ø´ØªØ±Ø§Ù Ùâ¦Ù Ø§ÙØ­Ùâ¦ÙØ§Øª', r.conversionFromCampaign.campaignConversions],
         ],
       },
     ]
 
-    return { sheets, filename: `ØªÙØ±ÙØ±-${monthLabel}` }
+    return { sheets, filename: `تقرير-${monthLabel}` }
   }
 
   /* ââââ PDF builder ââââ */
@@ -139,8 +139,8 @@ export default function ReportPage() {
       ['Ø§ÙÙâ¦ÙØ¹Ø¨ / Ø§ÙØ¥ÙØ¬Ø§Ø±',   r.expenses.field],
       ['Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª',   r.expenses.tools],
       ['Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±',  r.expenses.meetings],
-      ['Ø§ÙØªØ³ÙÙÙ ÙØ§ÙØ¥Ø¹ÙØ§ÙØ§Øª', r.expenses.marketing],
-      ['Ø¨ÙÙØ¯ Ø£Ø®Ø±Ù',          r.expenses.other],
+      ['التسويق والإعلانات', r.expenses.marketing],
+      ['بنود أخرى',          r.expenses.other],
       ['Ø±ÙØ§ØªØ¨ Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ',      r.expenses.salaries],
     ].filter(([, v]) => (v as number) > 0)
 
@@ -152,23 +152,23 @@ export default function ReportPage() {
     const body = `
       <!-- KPIs -->
       <div class="pdf-section">
-        <div class="pdf-section-title">Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ´ÙØ±ÙØ©</div>
+        <div class="pdf-section-title">الإيرادات الشهرية</div>
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª</div>
-            <div class="kpi-value">${fmt(r.incomeFromSubscription)} Ø¬</div>
+            <div class="kpi-label">إيرادات الاشتراكات</div>
+            <div class="kpi-value">${fmt(r.incomeFromSubscription)} ج</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø¬Ø§ÙØ¨ÙØ©</div>
-            <div class="kpi-value">${fmt(r.otherRevenues)} Ø¬</div>
+            <div class="kpi-label">إيرادات جانبية</div>
+            <div class="kpi-value">${fmt(r.otherRevenues)} ج</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù</div>
-            <div class="kpi-value">${fmt(r.totalIncome)} Ø¬</div>
+            <div class="kpi-value">${fmt(r.totalIncome)} ج</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­</div>
-            <div class="kpi-value ${profitClass}">${fmt(r.netProfit)} Ø¬</div>
+            <div class="kpi-label">صافي الربح</div>
+            <div class="kpi-value ${profitClass}">${fmt(r.netProfit)} ج</div>
           </div>
         </div>
       </div>
@@ -184,32 +184,32 @@ export default function ReportPage() {
             ${expRows.map(([label, amt]) => `
               <tr>
                 <td>${label}</td>
-                <td class="amount">${fmt(amt as number)} Ø¬</td>
+                <td class="amount">${fmt(amt as number)} ج</td>
                 <td>${pct(amt as number)}</td>
               </tr>`).join('')}
             <tr class="total-row">
               <td>Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª</td>
-              <td>${fmt(r.expenses.total)} Ø¬</td>
+              <td>${fmt(r.expenses.total)} ج</td>
               <td>100%</td>
             </tr>
           </tbody>
         </table>
         <div class="formula-box" style="margin-top:8pt">
           <span class="label">ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­ = Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù ââ Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ±ÙÙØ§Øª</span>
-          <span class="value ${profitClass}">${fmt(r.netProfit)} Ø¬</span>
+          <span class="value ${profitClass}">${fmt(r.netProfit)} ج</span>
         </div>
       </div>
 
       <!-- Retention & Acquisition -->
       <div class="pdf-section">
-        <div class="pdf-section-title">Ø§ÙÙØ§Ø¹Ø¨ÙÙ ÙØ§ÙØ§Ø­ØªÙØ§Ø¸</div>
+        <div class="pdf-section-title">اللاعبون والاحتفاظ</div>
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙØ§Ø¹Ø¨ÙÙ</div>
             <div class="kpi-value">${r.playersCount}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Ø§ÙØ§Ø­ØªÙØ§Ø¸ Ø¨Ø§ÙØ£Ø¹Ø¶Ø§Ø¡</div>
+            <div class="kpi-label">الاحتفاظ بالأعضاء</div>
             <div class="kpi-value">${r.customerRetention.percentage}%</div>
             <div class="kpi-sub">${r.customerRetention.renewedCount} Ùâ¦Ù ${r.customerRetention.previousMonthCount}</div>
           </div>
@@ -218,7 +218,7 @@ export default function ReportPage() {
             <div class="kpi-value">${r.customerAcquisition}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">ÙØ³Ø¨Ø© Ø§ÙØªØ­ÙÙÙ</div>
+            <div class="kpi-label">نسبة التحويل</div>
             <div class="kpi-value">${r.acquisitionFromVisits.percentage}%</div>
             <div class="kpi-sub">${r.acquisitionFromVisits.acquiredFromVisits} Ùâ¦Ù ${r.acquisitionFromVisits.visits} Ø²ÙØ§Ø±Ø©</div>
           </div>
@@ -271,15 +271,15 @@ export default function ReportPage() {
       {!loading && r && (
         <>
           {/* ââââ Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª ââââ */}
-          <Section label="Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ´ÙØ±ÙØ©">
+          <Section label="الإيرادات الشهرية">
             <div className="grid-kpi">
-              <StatCard title="Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª"    value={`${r.incomeFromSubscription.toLocaleString()} Ø¬`} icon={Banknote}    color="blue"   />
-              <StatCard title="Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø¬Ø§ÙØ¨ÙØ© / Ø£Ø®Ø±Ù" value={`${r.otherRevenues.toLocaleString()} Ø¬`}          icon={ShoppingBag} color="muted"  />
+              <StatCard title="إيرادات الاشتراكات"    value={`${r.incomeFromSubscription.toLocaleString()} ج`} icon={Banknote}    color="blue"   />
+              <StatCard title="إيرادات جانبية / أخرى" value={`${r.otherRevenues.toLocaleString()} ج`}          icon={ShoppingBag} color="muted"  />
               <StatCard title="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù"           value={`${r.totalIncome.toLocaleString()} Ø¬`}             icon={Wallet}      color="yellow" subtitle="Ø§Ø´ØªØ±Ø§ÙØ§Øª + Ø¬Ø§ÙØ¨Ù" />
-              <StatCard title="ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­"              value={`${r.netProfit.toLocaleString()} Ø¬`}
+              <StatCard title="صافي الربح"              value={`${r.netProfit.toLocaleString()} ج`}
                 icon={r.netProfit >= 0 ? TrendingUp : TrendingDown}
                 color={r.netProfit >= 0 ? 'green' : 'red'}
-                trend={r.netProfit >= 0 ? { label: 'Ø±Ø¨Ø­', positive: true } : { label: 'Ø®Ø³Ø§Ø±Ø©', positive: false }} />
+                trend={r.netProfit >= 0 ? { label: 'ربح', positive: true } : { label: 'خسارة', positive: false }} />
             </div>
           </Section>
 
@@ -289,14 +289,14 @@ export default function ReportPage() {
           </Section>
 
           {/* ââââ Ø§ÙÙØ§Ø¹Ø¨ÙÙ ÙØ§ÙØ§Ø­ØªÙØ§Ø¸ ââââ */}
-          <Section label="Ø§ÙÙØ§Ø¹Ø¨ÙÙ ÙØ§ÙØ§Ø­ØªÙØ§Ø¸">
+          <Section label="اللاعبون والاحتفاظ">
             <div className="grid-kpi">
               <StatCard title="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙØ§Ø¹Ø¨ÙÙ"   value={r.playersCount}                               icon={Users}      color="blue"   />
-              <StatCard title="Ø§ÙØ§Ø­ØªÙØ§Ø¸ Ø¨Ø§ÙØ£Ø¹Ø¶Ø§Ø¡" value={`${r.customerRetention.percentage}%`}
+              <StatCard title="الاحتفاظ بالأعضاء" value={`${r.customerRetention.percentage}%`}
                 icon={RefreshCw} color="green"
                 subtitle={`${r.customerRetention.renewedCount} Ø¬Ø¯ÙâØ¯ Ùâ¦Ù ${r.customerRetention.previousMonthCount}`} />
               <StatCard title="Ø¹Ùâ¦ÙØ§Ø¡ Ø¬Ø¯Ø¯ Ùâ¦ÙØªØ³Ø¨ÙÙ" value={r.customerAcquisition}                        icon={UserPlus}   color="blue"   subtitle="ØªØ­ÙÙÙØ§ ÙØ§Ø´ØªØ±Ø§ÙØ§Øª" />
-              <StatCard title="ÙØ³Ø¨Ø© Ø§ÙØªØ­ÙÙÙ"       value={`${r.acquisitionFromVisits.percentage}%`}
+              <StatCard title="نسبة التحويل"       value={`${r.acquisitionFromVisits.percentage}%`}
                 icon={UserCheck}
                 color={r.acquisitionFromVisits.percentage >= 30 ? 'green' : 'muted'}
                 subtitle={`${r.acquisitionFromVisits.acquiredFromVisits} Ùâ¦Ù ${r.acquisitionFromVisits.visits} Ø²ÙØ§Ø±Ø©`} />
@@ -382,8 +382,8 @@ function ExpenseBreakdownCard({
     { label: 'Ø§ÙÙâ¦ÙØ¹Ø¨ / Ø§ÙØ¥ÙØ¬Ø§Ø±',    amount: r.expenses.field     },
     { label: 'Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª',    amount: r.expenses.tools     },
     { label: 'Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±',   amount: r.expenses.meetings  },
-    { label: 'Ø§ÙØªØ³ÙÙÙ ÙØ§ÙØ¥Ø¹ÙØ§ÙØ§Øª',  amount: r.expenses.marketing },
-    { label: 'Ø¨ÙÙØ¯ Ø£Ø®Ø±Ù',           amount: r.expenses.other     },
+    { label: 'التسويق والإعلانات',  amount: r.expenses.marketing },
+    { label: 'بنود أخرى',           amount: r.expenses.other     },
   ].filter(x => x.amount > 0)
 
   const rawRows: ExpRow[] = categoryRows.length === 0
@@ -448,7 +448,7 @@ function ExpenseBreakdownCard({
                   </span>
                 </div>
                 <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-                  {row.amount.toLocaleString()} Ø¬
+                  {row.amount.toLocaleString()} ج
                   <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400, marginRight: '0.4rem' }}>
                     {pct.toFixed(0)}%
                   </span>
@@ -471,9 +471,9 @@ function ExpenseBreakdownCard({
             backgroundColor: r.netProfit >= 0 ? 'var(--accent)' : 'var(--accent-subtle)',
             border: r.netProfit >= 0 ? 'none' : '1.5px solid var(--accent-border)',
           }}>
-            <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-volt)' }}>= ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­</span>
+            <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-volt)' }}>= صافي الربح</span>
             <span style={{ fontWeight: 900, fontSize: '1.1rem', fontVariantNumeric: 'tabular-nums', color: r.netProfit >= 0 ? 'var(--neon)' : 'var(--text-on-volt)' }}>
-              {r.netProfit.toLocaleString()} Ø¬
+              {r.netProfit.toLocaleString()} ج
             </span>
           </div>
         </div>

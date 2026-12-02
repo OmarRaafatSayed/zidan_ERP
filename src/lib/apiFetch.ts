@@ -31,7 +31,7 @@ export async function apiFetch(
       // body not JSON ââ keep HTTP status
     }
     console.error('[APIFETCH]', context, res.status, message)
-    alert(`ÙØ´Ù: ${context}\n${message}`)
+    alert(`فشل: ${context}\n${message}`)
   }
   return res
 }

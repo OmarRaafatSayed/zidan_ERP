@@ -548,7 +548,7 @@ function PricingSection() {
         await fetch('/api/age-groups', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label: agLabel, labelEn: agLabelEn }) })
       }
       resetAgForm(); loadAll()
-    } catch { setAgError('Ø­Ø¯Ø« Ø®Ø·Ø£') }
+    } catch { setAgError('حدث خطأ') }
     setAgSubmitting(false)
   }
 
@@ -572,7 +572,7 @@ function PricingSection() {
         await fetch('/api/training-types', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label: ttLabel, icon: ttIcon }) })
       }
       resetTtForm(); loadAll()
-    } catch { setTtError('Ø­Ø¯Ø« Ø®Ø·Ø£') }
+    } catch { setTtError('حدث خطأ') }
     setTtSubmitting(false)
   }
 
@@ -744,7 +744,7 @@ function PricingSection() {
                               placeholder="0" dir="ltr"
                               style={{ ...inputStyle, width: '110px', textAlign: 'center', paddingLeft: '1.75rem', fontSize: '0.9rem', fontVariantNumeric: 'tabular-nums' }}
                             />
-                            <span style={{ position: 'absolute', left: '0.5rem', fontSize: '0.72rem', color: 'var(--text-muted)', pointerEvents: 'none', fontWeight: 600 }}>Ø¬</span>
+                            <span style={{ position: 'absolute', left: '0.5rem', fontSize: '0.72rem', color: 'var(--text-muted)', pointerEvents: 'none', fontWeight: 600 }}>ج</span>
                           </div>
                         </td>
                       ))}

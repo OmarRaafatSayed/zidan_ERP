@@ -66,7 +66,7 @@ export interface ExpensesBreakdown {
   tools: number
   /** Ø§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª / Ø³ÙØ±ÙØ§Øª */
   meetings: number
-  /** ØªØ³ÙÙÙ / Ø¥Ø¹ÙØ§ÙØ§Øª */
+  /** تسويق / إعلانات */
   marketing: number
   /** anything else */
   other: number

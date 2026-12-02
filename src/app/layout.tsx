@@ -6,7 +6,7 @@ import { AuthProvider } from '@/lib/AuthContext'
 import { LocaleProvider } from '@/lib/LocaleContext'
 
 export const metadata: Metadata = {
-  title: 'Ø²ÙØ¯Ø§Ù ERP',
+  title: 'زيدان ERP',
   description: 'ÙØ¸Ø§Ùâ¦ Ø¥Ø¯Ø§Ø±Ø© Ø§ÙØ£ÙØ§Ø¯ÙÙâ¦ÙØ© Ø§ÙØ±ÙØ§Ø¶ÙØ©',
 }
 

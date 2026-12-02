@@ -204,7 +204,7 @@ export default function FinancePage() {
           ]),
         } as CsvSheet,
         {
-          name: 'Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ¬Ø§ÙØ¨ÙØ©',
+          name: 'الإيرادات الجانبية',
           headers: ['Ø§ÙÙØµÙ', 'Ø§ÙÙâ¦Ø¨ÙØº (Ø¬)', 'Ø§ÙØªØ§Ø±ÙØ®'],
           rows: sideItems.map(s => [s.description, fmt(s.amount), fmtDate(s.date)]),
         } as CsvSheet,
@@ -219,7 +219,7 @@ export default function FinancePage() {
       return `<tr>
         <td>${i + 1}</td>
         <td>${e.name}</td>
-        <td class="amount">${fmt(amt)} Ø¬</td>
+        <td class="amount">${fmt(amt)} ج</td>
         <td style="font-size:9pt;color:#666">${e.notes ?? ''}</td>
       </tr>`
     }).join('')
@@ -228,7 +228,7 @@ export default function FinancePage() {
       `<tr>
         <td>${i + 1}</td>
         <td>${s.description}</td>
-        <td class="amount">${fmt(s.amount)} Ø¬</td>
+        <td class="amount">${fmt(s.amount)} ج</td>
         <td>${fmtDate(s.date)}</td>
       </tr>`
     ).join('')
@@ -236,8 +236,8 @@ export default function FinancePage() {
     const body = `
       <div class="pdf-section">
         <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
-          <div class="kpi-card"><div class="kpi-label">Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª</div><div class="kpi-value">${fmt(subIncome)} Ø¬</div></div>
-          <div class="kpi-card"><div class="kpi-label">Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø¬Ø§ÙØ¨ÙØ©</div><div class="kpi-value">${fmt(sideTotal)} Ø¬</div></div>
+          <div class="kpi-card"><div class="kpi-label">إيرادات الاشتراكات</div><div class="kpi-value">${fmt(subIncome)} ج</div></div>
+          <div class="kpi-card"><div class="kpi-label">إيرادات جانبية</div><div class="kpi-value">${fmt(sideTotal)} ج</div></div>
           <div class="kpi-card"><div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ</div><div class="kpi-value">${fmt(totalExpenses)} Ø¬</div></div>
         </div>
       </div>
@@ -245,13 +245,13 @@ export default function FinancePage() {
         <div class="pdf-section-title">Ø¨ÙÙØ¯ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ</div>
         <table>
           <thead><tr><th>#</th><th>Ø§ÙØ¨ÙØ¯</th><th>Ø§ÙÙâ¦Ø¨ÙØº</th><th>Ùâ¦ÙØ§Ø­Ø¸Ø§Øª</th></tr></thead>
-          <tbody>${expRows || '<tr><td colspan="4">ÙØ§ ØªÙØ¬Ø¯ Ø¨ÙÙØ¯</td></tr>'}</tbody>
+          <tbody>${expRows || '<tr><td colspan="4">لا توجد بنود</td></tr>'}</tbody>
           <tr class="total-row"><td colspan="2">Ø§ÙØ¥Ø¬Ùâ¦Ø§ÙÙ</td><td>${fmt(totalExpenses)} Ø¬</td><td></td></tr>
         </table>
       </div>
       ${sideItems.length > 0 ? `
       <div class="pdf-section">
-        <div class="pdf-section-title">Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ¬Ø§ÙØ¨ÙØ©</div>
+        <div class="pdf-section-title">الإيرادات الجانبية</div>
         <table>
           <thead><tr><th>#</th><th>Ø§ÙÙØµÙ</th><th>Ø§ÙÙâ¦Ø¨ÙØº</th><th>Ø§ÙØªØ§Ø±ÙØ®</th></tr></thead>
           <tbody>${sideRows}</tbody>
@@ -315,7 +315,7 @@ export default function FinancePage() {
               <form onSubmit={addExpense} style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
                 <div style={{ display: 'flex', gap: '0.625rem', alignItems: 'flex-end' }}>
                   <div style={{ flex: '2 1 0', minWidth: 0 }}>
-                    <label style={labelStyle}>Ø§ÙØ¨ÙØ¯</label>
+                    <label style={labelStyle}>البند</label>
                     <input
                       required
                       value={expForm.name}
@@ -325,7 +325,7 @@ export default function FinancePage() {
                     />
                   </div>
                   <div style={{ flex: '1 1 0', minWidth: 0 }}>
-                    <label style={labelStyle}>Ø§ÙØªÙÙÙØ© (Ø¬)</label>
+                    <label style={labelStyle}>التكلفة (ج)</label>
                     <input
                       required
                       type="number" min="0" step="0.01"
@@ -359,7 +359,7 @@ export default function FinancePage() {
                       value={expForm.notes}
                       onChange={e => setExpForm({ ...expForm, notes: e.target.value })}
                       style={{ ...inputStyle, minHeight: '44px' }}
-                      placeholder="Ø£Ù ØªÙØ§ØµÙÙ Ø¥Ø¶Ø§ÙÙØ©..."
+                      placeholder="أي تفاصيل إضافية..."
                     />
                   </div>
                 )}
@@ -367,7 +367,7 @@ export default function FinancePage() {
                 <button type="submit" disabled={loading}
                   style={{ ...btnPrimary, width: '100%', minHeight: '44px', opacity: loading ? 0.6 : 1 }}>
                   <PlusCircle size={14} strokeWidth={2.5} />
-                  {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ¥Ø¶Ø§ÙØ©...' : 'Ø¥Ø¶Ø§ÙØ© Ø§ÙØ¨ÙØ¯'}
+                  {loading ? 'جاري الإضافة...' : 'إضافة البند'}
                 </button>
               </form>
             </CardContent>
@@ -402,7 +402,7 @@ export default function FinancePage() {
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
                           <span style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-                            {amount.toLocaleString()} Ø¬
+                            {amount.toLocaleString()} ج
                           </span>
                           <button
                             onClick={() => delExpense(e.id)}
@@ -418,7 +418,7 @@ export default function FinancePage() {
                   })}
                   <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.75rem', borderTop: '1.5px solid var(--border-default)', fontWeight: 800, fontSize: '0.875rem' }}>
                     <span style={{ color: 'var(--text-primary)' }}>Ø§ÙØ¥Ø¬Ùâ¦Ø§ÙÙ</span>
-                    <span style={{ color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>{totalExpenses.toLocaleString()} Ø¬</span>
+                    <span style={{ color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>{totalExpenses.toLocaleString()} ج</span>
                   </div>
                 </div>
               )}
@@ -434,7 +434,7 @@ export default function FinancePage() {
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <ShoppingBag size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                <CardTitle>Ø¥Ø¶Ø§ÙØ© Ø¥ÙØ±Ø§Ø¯ Ø¬Ø§ÙØ¨Ù</CardTitle>
+                <CardTitle>إضافة إيراد جانبي</CardTitle>
               </div>
             </CardHeader>
             <CardContent>
@@ -444,7 +444,7 @@ export default function FinancePage() {
               </div>
               <form onSubmit={addSide} style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
                 <div>
-                  <label style={labelStyle}>Ø§ÙÙØµÙ</label>
+                  <label style={labelStyle}>الوصف</label>
                   <input required value={sideForm.description}
                     onChange={e => setSideForm({ ...sideForm, description: e.target.value })}
                     style={{ ...inputStyle, minHeight: '44px' }}
@@ -458,7 +458,7 @@ export default function FinancePage() {
                     placeholder="0" inputMode="numeric" />
                 </div>
                 <div>
-                  <label style={labelStyle}>ØªØ§Ø±ÙØ® Ø§ÙØ¯ÙØ¹</label>
+                  <label style={labelStyle}>تاريخ الدفع</label>
                   <input type="date" value={sideForm.date}
                     onChange={e => setSideForm({ ...sideForm, date: e.target.value })}
                     style={{ ...inputStyle, minHeight: '44px' }} />
@@ -466,7 +466,7 @@ export default function FinancePage() {
                 <button type="submit" disabled={loading}
                   style={{ ...btnNeon, width: '100%', minHeight: '44px', opacity: loading ? 0.6 : 1 }}>
                   <PlusCircle size={14} strokeWidth={2.5} />
-                  {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ¥Ø¶Ø§ÙØ©...' : 'Ø¥Ø¶Ø§ÙØ© Ø¥ÙØ±Ø§Ø¯'}
+                  {loading ? 'جاري الإضافة...' : 'إضافة إيراد'}
                 </button>
               </form>
             </CardContent>
@@ -475,16 +475,16 @@ export default function FinancePage() {
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <CardTitle>Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ¬Ø§ÙØ¨ÙØ©</CardTitle>
+                <CardTitle>الإيرادات الجانبية</CardTitle>
                 <span style={{ fontWeight: 900, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-                  {sideTotal.toLocaleString()} Ø¬
+                  {sideTotal.toLocaleString()} ج
                 </span>
               </div>
             </CardHeader>
             <CardContent>
               {sideItems.length === 0 ? (
                 <p style={{ textAlign: 'center', padding: '2rem 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                  ÙØ§ ØªÙØ¬Ø¯ Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø¬Ø§ÙØ¨ÙØ©
+                  لا توجد إيرادات جانبية
                 </p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
@@ -504,7 +504,7 @@ export default function FinancePage() {
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
                         <span style={{ fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-                          {s.amount.toLocaleString()} Ø¬
+                          {s.amount.toLocaleString()} ج
                         </span>
                         <button onClick={() => delSide(s.id)}
                           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)', display: 'flex', padding: '4px', minHeight: '36px', minWidth: '36px', alignItems: 'center', justifyContent: 'center', borderRadius: '6px' }}
@@ -569,7 +569,7 @@ export default function FinancePage() {
                   >
                     {showEditor
                       ? <><ChevronUp size={13} strokeWidth={2} /> Ø·Ù Ø§ÙÙÙâ¦ÙØ°Ø¬</>
-                      : <><ChevronDown size={13} strokeWidth={2} /> ØªØ¹Ø¯ÙÙ Ø§ÙØ£ÙØ¯Ø§Ù</>
+                      : <><ChevronDown size={13} strokeWidth={2} /> تعديل الأهداف</>
                     }
                   </button>
                 </div>
@@ -630,20 +630,20 @@ export default function FinancePage() {
       {tab === 'config' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
-          {/* Ø§ÙÙØ¯Ù Ø§ÙØ´ÙØ±Ù Ø§ÙØ§ÙØªØ±Ø§Ø¶Ù */}
+          {/* الهدف الشهري الافتراضي */}
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
                 </div>
-                <CardTitle>Ø§ÙÙØ¯Ù Ø§ÙØ´ÙØ±Ù Ø§ÙØ§ÙØªØ±Ø§Ø¶Ù</CardTitle>
+                <CardTitle>الهدف الشهري الافتراضي</CardTitle>
               </div>
             </CardHeader>
             <CardContent>
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <div style={{ flex: '1 1 180px', maxWidth: '240px' }}>
-                  <label style={labelStyle}>Ø§ÙÙØ¯Ù ({settings.currency})</label>
+                  <label style={labelStyle}>الهدف ({settings.currency})</label>
                   <input
                     type="number" min={0}
                     value={settings.monthlyTarget}
@@ -666,13 +666,13 @@ export default function FinancePage() {
                 >
                   {configSaved
                     ? <><Check size={14} strokeWidth={2.5} /> ØªÙâ¦ Ø§ÙØ­ÙØ¸</>
-                    : 'Ø­ÙØ¸'}
+                    : 'حفظ'}
                 </button>
               </div>
             </CardContent>
           </Card>
 
-          {/* Ø£ÙØ¯Ø§Ù ØªÙØµÙÙÙØ© ÙÙÙ Ø´ÙØ± */}
+          {/* أهداف تفصيلية لكل شهر */}
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -699,8 +699,8 @@ export default function FinancePage() {
                     style={{ ...btnSecondary, fontSize: '0.78rem', padding: '0.4rem 0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
                   >
                     {showEditor
-                      ? <><ChevronUp size={13} strokeWidth={2} /> Ø·Ù</>
-                      : <><ChevronDown size={13} strokeWidth={2} /> ØªØ¹Ø¯ÙÙ</>}
+                      ? <><ChevronUp size={13} strokeWidth={2} /> طي</>
+                      : <><ChevronDown size={13} strokeWidth={2} /> تعديل</>}
                   </button>
                 </div>
               </div>

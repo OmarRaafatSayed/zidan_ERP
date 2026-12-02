@@ -72,8 +72,8 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<LocaleCtx>(() => ({
     locale,
     dir: locale === 'ar' ? 'rtl' : 'ltr',
-    t: (key: keyof Dict) => translate(locale, key),
-    monthName: (m: number) => getMonthName(locale, m),
+    t: (key: keyof Dict) => translate(key, locale),
+    monthName: (m: number) => getMonthName(m, locale),
     monthNames: () => getMonthNames(locale),
     setLocale,
     toggleLocale,

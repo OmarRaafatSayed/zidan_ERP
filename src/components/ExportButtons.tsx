@@ -8,7 +8,7 @@ interface ExportButtonsProps {
   onCSV: () => { sheets: CsvSheet[]; filename: string }
   /** Called when user clicks PDF ââ return print options */
   onPDF: () => PdfOptions
-  /** Label suffix shown in tooltip / button (e.g. "Ø§ÙØªÙØ±ÙØ± Ø§ÙØ´ÙØ±Ù") */
+  /** Label suffix shown in tooltip / button (e.g. "التقرير الشهري") */
   label?: string
 }
 
@@ -55,7 +55,7 @@ export default function ExportButtons({ onCSV, onPDF, label }: ExportButtonsProp
       <button
         onClick={handleCSV}
         disabled={busy !== null}
-        title={`ØªØµØ¯ÙØ± ${label ?? ''} Ø¥ÙÙ Excel / CSV`}
+        title={`تصدير ${label ?? ''} إلى Excel / CSV`}
         style={{ ...base, opacity: busy === 'csv' ? 0.55 : 1 }}
         onMouseEnter={e => {
           ;(e.currentTarget as HTMLElement).style.backgroundColor = 'var(--accent)'
@@ -76,7 +76,7 @@ export default function ExportButtons({ onCSV, onPDF, label }: ExportButtonsProp
       <button
         onClick={handlePDF}
         disabled={busy !== null}
-        title={`Ø·Ø¨Ø§Ø¹Ø© / Ø­ÙØ¸ ${label ?? ''} ÙÙ PDF`}
+        title={`طباعة / حفظ ${label ?? ''} كـ PDF`}
         style={{ ...base, opacity: busy === 'pdf' ? 0.55 : 1 }}
         onMouseEnter={e => {
           ;(e.currentTarget as HTMLElement).style.backgroundColor = 'var(--accent)'

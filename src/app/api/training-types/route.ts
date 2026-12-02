@@ -14,9 +14,9 @@ async function ensureDefaults() {
   if (count === 0) {
     await prisma.trainingTypeConfig.createMany({
       data: [
-        { key: 'fitness',  label: 'ÙØªÙØ³',    icon: 'ðï¸', order: 0 },
-        { key: 'football', label: 'ÙÙØ±Ø©',    icon: 'â½',  order: 1 },
-        { key: 'pro',      label: 'Ø§Ø­ØªØ±Ø§ÙÙ', icon: 'ð', order: 2 },
+        { key: 'fitness',  label: 'فتنس',    icon: '🏋️', order: 0 },
+        { key: 'football', label: 'كورة',    icon: '⚽',  order: 1 },
+        { key: 'pro',      label: 'احترافي', icon: '🏆', order: 2 },
       ],
     })
   }

@@ -235,23 +235,23 @@ function FinanceTab({ stats }: { stats: Stats }) {
         {/* ââââ Ledger ÙØ§Ùâ¦Ù ââââ */}
         <PanelCard icon={Receipt} title="Ùâ¦ÙØ®Øµ Ø§ÙØ­Ø³Ø§Ø¨Ø§Øª">
 
-          {/* Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª */}
-          <LedgerGroup label="Ø§ÙØ¥ÙØ±Ø§Ø¯Ø§Øª" />
+          {/* الإيرادات */}
+          <LedgerGroup label="الإيرادات" />
           <LedgerRow
-            label="Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª"
-            value={`${r.incomeFromSubscription.toLocaleString()} Ø¬`}
-            type="income" note="Ø§ÙØ£Ø³Ø§Ø³"
+            label="إيرادات الاشتراكات"
+            value={`${r.incomeFromSubscription.toLocaleString()} ج`}
+            type="income" note="الأساس"
           />
           {r.otherRevenues > 0 && (
             <LedgerRow
-              label="Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø¬Ø§ÙØ¨ÙØ© / Ø£Ø®Ø±Ù"
-              value={`${r.otherRevenues.toLocaleString()} Ø¬`}
+              label="إيرادات جانبية / أخرى"
+              value={`${r.otherRevenues.toLocaleString()} ج`}
               type="income"
             />
           )}
           <LedgerRow
             label="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù"
-            value={`${r.totalIncome.toLocaleString()} Ø¬`}
+            value={`${r.totalIncome.toLocaleString()} ج`}
             type="income" bold
           />
 
@@ -264,7 +264,7 @@ function FinanceTab({ stats }: { stats: Stats }) {
           {r.expenses.field > 0 && (
             <LedgerRow label="Ø§ÙÙâ¦ÙØ¹Ø¨ / Ø§ÙØ¥ÙØ¬Ø§Ø±" value={`${r.expenses.field.toLocaleString()} Ø¬`}     type="expense" />
           )}
-          {/* Ø§ÙØ£Ø¯ÙØ§Øª */}
+          {/* الأدوات */}
           {r.expenses.tools > 0 && (
             <LedgerRow label="Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª" value={`${r.expenses.tools.toLocaleString()} Ø¬`}     type="expense" />
           )}
@@ -272,13 +272,13 @@ function FinanceTab({ stats }: { stats: Stats }) {
           {r.expenses.meetings > 0 && (
             <LedgerRow label="Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±" value={`${r.expenses.meetings.toLocaleString()} Ø¬`} type="expense" />
           )}
-          {/* Ø§ÙØªØ³ÙÙÙ */}
+          {/* التسويق */}
           {r.expenses.marketing > 0 && (
-            <LedgerRow label="Ø§ÙØªØ³ÙÙÙ ÙØ§ÙØ¥Ø¹ÙØ§ÙØ§Øª" value={`${r.expenses.marketing.toLocaleString()} Ø¬`} type="expense" />
+            <LedgerRow label="التسويق والإعلانات" value={`${r.expenses.marketing.toLocaleString()} ج`} type="expense" />
           )}
-          {/* Ø¨ÙÙØ¯ Ø£Ø®Ø±Ù */}
+          {/* بنود أخرى */}
           {r.expenses.other > 0 && (
-            <LedgerRow label="Ø¨ÙÙØ¯ Ø£Ø®Ø±Ù" value={`${r.expenses.other.toLocaleString()} Ø¬`}             type="expense" />
+            <LedgerRow label="بنود أخرى" value={`${r.expenses.other.toLocaleString()} ج`}             type="expense" />
           )}
           {/* Ø¥Ù Ùâ¦Ø§ ÙØ§ÙØ´ ÙÙ Ø£Ù Ø¨ÙØ¯ Ùâ¦ØµÙÙâÙØ Ø§Ø¹Ø±Ø¶ Ø§ÙØ¨ÙÙØ¯ Ø§ÙØ®Ø§Ùâ¦ */}
           {r.expenses.field === 0 && r.expenses.tools === 0 && r.expenses.meetings === 0 &&
@@ -287,7 +287,7 @@ function FinanceTab({ stats }: { stats: Stats }) {
             stats.expensesBreakdown.map(e => (
               <LedgerRow
                 key={e.id} label={e.name}
-                value={`${e.calculatedAmount.toLocaleString()} Ø¬`}
+                value={`${e.calculatedAmount.toLocaleString()} ج`}
                 type="expense"
               />
             ))
@@ -304,11 +304,11 @@ function FinanceTab({ stats }: { stats: Stats }) {
           {/* Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ */}
           <LedgerRow
             label="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ"
-            value={`${r.expenses.total.toLocaleString()} Ø¬`}
+            value={`${r.expenses.total.toLocaleString()} ج`}
             type="expense" bold
           />
 
-          {/* ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­ */}
+          {/* صافي الربح */}
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
             gap: '0.75rem', marginTop: '1rem', padding: '0.875rem 1rem',
@@ -320,13 +320,13 @@ function FinanceTab({ stats }: { stats: Stats }) {
               {profitable
                 ? <TrendingUp  size={16} strokeWidth={2.5} color="var(--neon)" />
                 : <TrendingDown size={16} strokeWidth={2.5} color="var(--text-on-volt)" />}
-              <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-volt)' }}>ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­</span>
+              <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-volt)' }}>صافي الربح</span>
             </div>
             <span style={{
               fontWeight: 900, fontSize: '1.1rem', fontVariantNumeric: 'tabular-nums',
               color: profitable ? 'var(--neon)' : 'var(--text-on-volt)',
             }}>
-              {r.netProfit.toLocaleString()} Ø¬
+              {r.netProfit.toLocaleString()} ج
             </span>
           </div>
         </PanelCard>
@@ -335,7 +335,7 @@ function FinanceTab({ stats }: { stats: Stats }) {
         <PanelCard icon={Users} title="Ùâ¦Ø±ØªØ¨Ø§Øª Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ"
           accessory={r.expenses.salaries > 0
             ? <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-                {r.expenses.salaries.toLocaleString()} Ø¬
+                {r.expenses.salaries.toLocaleString()} ج
               </span>
             : undefined}
         >
@@ -362,16 +362,16 @@ function FinanceTab({ stats }: { stats: Stats }) {
                       {s.coach.name}
                     </p>
                     <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '1px', fontVariantNumeric: 'tabular-nums' }}>
-                      Ø£Ø³Ø§Ø³Ù {s.baseSalary.toLocaleString()} Ø¬
+                      أساسي {s.baseSalary.toLocaleString()} ج
                       {s.bonusAmount > 0 && (
                         <span style={{ color: 'var(--accent)', marginRight: '0.3rem' }}>
-                          + Ø¨ÙÙØµ {s.bonusAmount.toLocaleString()} Ø¬
+                          + بونص {s.bonusAmount.toLocaleString()} ج
                         </span>
                       )}
                     </p>
                   </div>
                   <span style={{ fontWeight: 900, fontSize: '1rem', color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-                    {s.totalPaid.toLocaleString()} Ø¬
+                    {s.totalPaid.toLocaleString()} ج
                   </span>
                 </div>
               ))}
@@ -384,7 +384,7 @@ function FinanceTab({ stats }: { stats: Stats }) {
               }}>
                 <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ±ÙØ§ØªØ¨</span>
                 <span style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-                  {r.expenses.salaries.toLocaleString()} Ø¬
+                  {r.expenses.salaries.toLocaleString()} ج
                 </span>
               </div>
             </div>
@@ -487,8 +487,8 @@ function ExpenseBreakdownPanel({
     { label: 'Ø§ÙÙâ¦ÙØ¹Ø¨ / Ø§ÙØ¥ÙØ¬Ø§Ø±',    amount: r.expenses.field,     tag: 'field'     },
     { label: 'Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª',    amount: r.expenses.tools,     tag: 'tools'     },
     { label: 'Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±',   amount: r.expenses.meetings,  tag: 'meetings'  },
-    { label: 'Ø§ÙØªØ³ÙÙÙ ÙØ§ÙØ¥Ø¹ÙØ§ÙØ§Øª',  amount: r.expenses.marketing, tag: 'marketing' },
-    { label: 'Ø¨ÙÙØ¯ Ø£Ø®Ø±Ù',           amount: r.expenses.other,     tag: 'other'     },
+    { label: 'التسويق والإعلانات',  amount: r.expenses.marketing, tag: 'marketing' },
+    { label: 'بنود أخرى',           amount: r.expenses.other,     tag: 'other'     },
   ].filter(x => x.amount > 0)
 
   /* ÙÙ Ùâ¦Ø§ ÙØ§ÙØ´ ÙÙ Ø¨ÙÙØ¯ Ùâ¦ØµÙÙâÙØ© Ø®Ø§ÙØµØ ÙØ¹Ø±Ø¶ Ø§ÙØ¨ÙÙØ¯ Ø§ÙØ®Ø§Ùâ¦ Ùâ¦Ù Ø§ÙØ¯Ø§ØªØ§Ø¨ÙØ² */
@@ -555,7 +555,7 @@ function ExpenseBreakdownPanel({
                   </span>
                 </div>
                 <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-                  {row.amount.toLocaleString()} Ø¬
+                  {row.amount.toLocaleString()} ج
                   <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400, marginRight: '0.4rem' }}>
                     {pct.toFixed(0)}%
                   </span>
@@ -579,12 +579,12 @@ function ExpenseBreakdownPanel({
         }}>
           <FormulaRow
             label="Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù"
-            value={`${r.totalIncome.toLocaleString()} Ø¬`}
+            value={`${r.totalIncome.toLocaleString()} ج`}
             color="var(--accent)"
           />
           <FormulaRow
             label="ââ Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ"
-            value={`${grandTotal.toLocaleString()} Ø¬`}
+            value={`${grandTotal.toLocaleString()} ج`}
             color="var(--text-muted)"
           />
           <div style={{
@@ -595,10 +595,10 @@ function ExpenseBreakdownPanel({
             marginTop: '0.25rem',
           }}>
             <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-volt)' }}>
-              = ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­
+              = صافي الربح
             </span>
             <span style={{ fontWeight: 900, fontSize: '1.1rem', fontVariantNumeric: 'tabular-nums', color: r.netProfit >= 0 ? 'var(--neon)' : 'var(--text-on-volt)' }}>
-              {r.netProfit.toLocaleString()} Ø¬
+              {r.netProfit.toLocaleString()} ج
             </span>
           </div>
         </div>
@@ -661,7 +661,7 @@ function GoalsGrid({ goals }: { goals: Stats['goals'] }) {
               <div style={{ height: '100%', borderRadius: '99px', backgroundColor: barColor, width: `${pct}%`, transition: 'width 0.6s cubic-bezier(0.4,0,0.2,1)' }} />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Ø§ÙØ­Ø§ÙÙ</span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>الحالي</span>
               <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '0.78rem', fontWeight: 700 }}>
                 <span style={{ color: done ? 'var(--neon-text)' : 'var(--accent)', fontSize: '0.95rem', fontWeight: 900 }}>{g.achieved}</span>
                 <span style={{ color: 'var(--text-disabled)', margin: '0 0.2rem' }}>/</span>

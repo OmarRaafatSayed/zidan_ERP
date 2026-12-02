@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       }
       player = await prisma.player.create({
         data: {
-          name:  body.name  || 'Ø²Ø§Ø¦Ø±',
+          name:  body.name  || 'زائر',
           phone: body.phone || null,
         },
       })

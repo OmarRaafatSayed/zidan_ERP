@@ -177,7 +177,7 @@ export default function SubscriptionsPage() {
   }
 
   async function deleteTt(tt: TrainingType) {
-    if (!confirm(`Ø­Ø°Ù "${tt.label}"Ø`)) return
+    if (!confirm(`حذف "${tt.label}"؟`)) return
     await fetch('/api/training-types', {
       method: 'DELETE', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: tt.id }),
@@ -208,7 +208,7 @@ export default function SubscriptionsPage() {
   }
 
   async function deleteAg(ag: AgeGroup) {
-    if (!confirm(`Ø­Ø°Ù "${ag.label}"Ø`)) return
+    if (!confirm(`حذف "${ag.label}"؟`)) return
     await fetch('/api/age-groups', {
       method: 'DELETE', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: ag.id }),
@@ -218,25 +218,25 @@ export default function SubscriptionsPage() {
 
   const exportBtn = subscriptions.length > 0 ? (
     <ExportButtons
-      label="Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª"
+      label="الاشتراكات"
       onCSV={() => ({
         sheets: [{
-          name: 'Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª',
+          name: 'الاشتراكات',
           headers: ['Ø§ÙÙØ§Ø¹Ø¨', 'Ø§Ùï¿½â¦ÙØ¨Ø§ÙÙ', 'Ø§ÙÙØ±Ø¹', 'Ø§Ùï¿½â¦Ø¨ÙØº (Ø¬)', 'Ø§ÙØ¨Ø¯Ø§ÙØ©', 'Ø§ÙØ§ÙØªÙØ§Ø¡', 'Ø§ÙØ­Ø§ÙØ©'],
           rows: subscriptions.map(s => [
             s.player.name, s.player.phone ?? '', s.branch.name,
             fmt(s.amount), fmtDate(s.startDate), fmtDate(s.endDate), sl(s.status),
           ]),
         } as CsvSheet],
-        filename: 'Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª',
+        filename: 'الاشتراكات',
       })}
       onPDF={() => {
         const total = subscriptions.reduce((s, x) => s + x.amount, 0)
         return {
-          title: 'Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª',
+          title: 'الاشتراكات',
           body: `<div class="pdf-section"><table>
             <thead><tr><th>#</th><th>Ø§ÙÙØ§Ø¹Ø¨</th><th>Ø§ÙÙØ±Ø¹</th><th>Ø§Ùï¿½â¦Ø¨ÙØº</th><th>Ø§ÙØ¨Ø¯Ø§ÙØ©</th><th>Ø§ÙØ§ÙØªÙØ§Ø¡</th><th>Ø§ÙØ­Ø§ÙØ©</th></tr></thead>
-            <tbody>${subscriptions.map((s, i) => `<tr><td>${i+1}</td><td>${s.player.name}</td><td>${s.branch.name}</td><td>${fmt(s.amount)} Ø¬</td><td>${fmtDate(s.startDate)}</td><td>${fmtDate(s.endDate)}</td><td>${sl(s.status)}</td></tr>`).join('')}</tbody>
+            <tbody>${subscriptions.map((s, i) => `<tr><td>${i+1}</td><td>${s.player.name}</td><td>${s.branch.name}</td><td>${fmt(s.amount)} ج</td><td>${fmtDate(s.startDate)}</td><td>${fmtDate(s.endDate)}</td><td>${sl(s.status)}</td></tr>`).join('')}</tbody>
             <tr class="total-row"><td colspan="3">Ø§ÙØ¥Ø¬ï¿½â¦Ø§ÙÙ</td><td>${fmt(total)} Ø¬</td><td colspan="3"></td></tr>
           </table></div>`,
         } as PdfOptions
@@ -245,15 +245,15 @@ export default function SubscriptionsPage() {
   ) : null
 
   const tabs: { key: PageTab; label: string; icon: React.ElementType }[] = [
-    { key: 'subscriptions', label: 'Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª',    icon: ClipboardList },
-    { key: 'training',      label: 'Ø£ÙÙØ§Ø¹ Ø§ÙØªØ¯Ø±ÙØ¨', icon: Dumbbell },
+    { key: 'subscriptions', label: 'الاشتراكات',    icon: ClipboardList },
+    { key: 'training',      label: 'أنواع التدريب', icon: Dumbbell },
     { key: 'ageGroups',     label: 'Ø§ÙÙØ¦Ø§Øª Ø§ÙØ¹ï¿½â¦Ø±ÙØ©', icon: Users },
   ]
 
   return (
     <div className="animate-fade-in" dir="rtl" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
 
-      <PageHeader title="Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª ÙØ§ÙØªØ¯Ø±ÙØ¨Ø§Øª" subtitle="Ø¥Ø¯Ø§Ø±Ø© Ø§Ø´ØªØ±Ø§ÙØ§Øª Ø§ÙÙØ§Ø¹Ø¨ÙÙ ÙØ£ÙÙØ§Ø¹ Ø§ÙØªØ¯Ø±ÙØ¨" />
+      <PageHeader title="الاشتراكات والتدريبات" subtitle="إدارة اشتراكات اللاعبين وأنواع التدريب" />
 
       {/* Tab strip */}
       <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
@@ -285,19 +285,19 @@ export default function SubscriptionsPage() {
                 <ChevronDown size={13} strokeWidth={2.5} style={{ position: 'absolute', left: '0.65rem', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                 <select value={filterBranch} onChange={e => setFilterBranch(e.target.value)}
                   style={{ ...selectStyle, paddingRight: '2.25rem', paddingLeft: '2rem', minHeight: '44px' }}>
-                  <option value="">ÙÙ Ø§ÙÙØ±ÙØ¹</option>
+                  <option value="">كل الفروع</option>
                   {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
               </div>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{subscriptions.length} Ø§Ø´ØªØ±Ø§Ù</span>
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{subscriptions.length} اشتراك</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               {exportBtn}
               <button onClick={() => { setShowForm(v => !v); if (showForm) resetForm() }}
                 style={{ ...btnPrimary, padding: '0.5rem 1rem', minHeight: '44px' }}>
                 {showForm
-                  ? <><X size={15} strokeWidth={2.5} /><span>Ø¥ÙØºØ§Ø¡</span></>
-                  : <><PlusCircle size={15} strokeWidth={2.5} /><span style={{ whiteSpace: 'nowrap' }}>Ø§Ø´ØªØ±Ø§Ù Ø¬Ø¯ÙØ¯</span></>}
+                  ? <><X size={15} strokeWidth={2.5} /><span>إلغاء</span></>
+                  : <><PlusCircle size={15} strokeWidth={2.5} /><span style={{ whiteSpace: 'nowrap' }}>اشتراك جديد</span></>}
               </button>
             </div>
           </div>
@@ -307,28 +307,28 @@ export default function SubscriptionsPage() {
               <CardHeader>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <ClipboardList size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                  <CardTitle>ØªØ³Ø¬ÙÙ Ø§Ø´ØªØ±Ø§Ù Ø¬Ø¯ÙØ¯</CardTitle>
+                  <CardTitle>تسجيل اشتراك جديد</CardTitle>
                 </div>
               </CardHeader>
               <CardContent>
                 <form onSubmit={submitSub} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                   <SmartSearch
-                    label="Ø§ÙÙØ§Ø¹Ø¨"
+                    label="اللاعب"
                     placeholder="Ø§Ø¨Ø­Ø« Ø¨Ø§ÙØ§Ø³ï¿½â¦ Ø£Ù Ø§Ùï¿½â¦ÙØ¨Ø§ÙÙ..."
                     value={playerSearch}
                     onChange={v => { setPlayerSearch(v); if (selectedPlayer) { setSelectedPlayer(null); setForm(f => ({ ...f, playerId: '' })) } }}
                     onSelect={p => { setSelectedPlayer(p); setPlayerSearch(p.name + (p.phone ? '  Â·  ' + p.phone : '')); setForm(f => ({ ...f, playerId: String(p.id) })) }}
                     onClear={() => { setSelectedPlayer(null); setPlayerSearch(''); setForm(f => ({ ...f, playerId: '' })) }}
                     confirmed={!!selectedPlayer}
-                    hint="Ø§ÙØªØ¨ Ø­Ø±ÙÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ ÙÙØ¨Ø­Ø«"
+                    hint="اكتب حرفين على الأقل للبحث"
                   />
                   <div className="form-grid">
                     <div>
-                      <label style={labelStyle}>Ø§ÙÙØ±Ø¹</label>
+                      <label style={labelStyle}>الفرع</label>
                       <select required value={form.branchId}
                         onChange={e => setForm({ ...form, branchId: e.target.value, ageGroupKey: '' })}
                         style={{ ...inputStyle, minHeight: '44px' }}>
-                        <option value="">Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹...</option>
+                        <option value="">اختر الفرع...</option>
                         {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                       </select>
                     </div>
@@ -338,7 +338,7 @@ export default function SubscriptionsPage() {
                         onChange={e => setForm({ ...form, ageGroupKey: e.target.value })}
                         style={{ ...inputStyle, minHeight: '44px' }}
                         disabled={!form.branchId || selectedBranchAgeGroups.length === 0}>
-                        <option value="">{!form.branchId ? 'Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹ Ø£ÙÙØ§Ù...' : selectedBranchAgeGroups.length === 0 ? 'ÙØ§ ØªÙØ¬Ø¯ ÙØ¦Ø§Øª' : 'Ø§Ø®ØªØ± Ø§ÙÙØ¦Ø©...'}</option>
+                        <option value="">{!form.branchId ? 'اختر الفرع أولاً...' : selectedBranchAgeGroups.length === 0 ? 'لا توجد فئات' : 'اختر الفئة...'}</option>
                         {selectedBranchAgeGroups.map(ag => (
                           <option key={ag.ageGroupKey} value={ag.ageGroupKey}>
                             {ag.label}{ag.labelEn ? ` (${ag.labelEn})` : ''}
@@ -370,10 +370,10 @@ export default function SubscriptionsPage() {
                   <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <button type="submit" disabled={loading || !form.playerId}
                       style={{ ...btnPrimary, minHeight: '44px', flex: '1 1 140px', opacity: (loading || !form.playerId) ? 0.5 : 1 }}>
-                      {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : 'ØªØ³Ø¬ÙÙ Ø§ÙØ§Ø´ØªØ±Ø§Ù'}
+                      {loading ? 'جاري الحفظ...' : 'تسجيل الاشتراك'}
                     </button>
                     <button type="button" onClick={() => { setShowForm(false); resetForm() }}
-                      style={{ ...btnSecondary, minHeight: '44px', flex: '0 0 auto' }}>Ø¥ÙØºØ§Ø¡</button>
+                      style={{ ...btnSecondary, minHeight: '44px', flex: '0 0 auto' }}>إلغاء</button>
                   </div>
                 </form>
               </CardContent>
@@ -395,7 +395,7 @@ export default function SubscriptionsPage() {
                   <div style={{ width: '52px', height: '52px', borderRadius: '16px', backgroundColor: 'var(--bg-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <FileX size={24} strokeWidth={1.5} color="var(--text-disabled)" />
                   </div>
-                  <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>ÙØ§ ØªÙØ¬Ø¯ Ø§Ø´ØªØ±Ø§ÙØ§Øª</p>
+                  <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>لا توجد اشتراكات</p>
                   <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '220px', lineHeight: 1.5 }}>Ø³Ø¬ï¿½âÙ Ø§Ø´ØªØ±Ø§ÙØ§Ù Ø¬Ø¯ÙØ¯Ø§Ù Ø¨Ø§ÙØ¶ØºØ· Ø¹ÙÙ Â«Ø§Ø´ØªØ±Ø§Ù Ø¬Ø¯ÙØ¯Â»</p>
                 </div>
               ) : (
@@ -420,7 +420,7 @@ export default function SubscriptionsPage() {
                               {s.player.phone && <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', direction: 'ltr', textAlign: 'right' }}>{s.player.phone}</p>}
                             </td>
                             <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{s.branch.name}</td>
-                            <td style={{ padding: '0.75rem 0.5rem', fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{s.amount.toLocaleString()} Ø¬</td>
+                            <td style={{ padding: '0.75rem 0.5rem', fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{s.amount.toLocaleString()} ج</td>
                             <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>{new Date(s.startDate).toLocaleDateString('ar-EG')}</td>
                             <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>{new Date(s.endDate).toLocaleDateString('ar-EG')}</td>
                             <td style={{ padding: '0.75rem 0' }}><Badge variant={sv(s.status)}>{sl(s.status)}</Badge></td>
@@ -438,7 +438,7 @@ export default function SubscriptionsPage() {
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Settings2 size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                <CardTitle>Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª</CardTitle>
+                <CardTitle>إعدادات الاشتراكات</CardTitle>
               </div>
             </CardHeader>
             <CardContent>
@@ -462,7 +462,7 @@ export default function SubscriptionsPage() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-surface)' }}>
-                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>ØªÙØ¹ÙÙ QR Code ÙÙØ­Ø¶ÙØ±</span>
+                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>تفعيل QR Code للحضور</span>
                   <Toggle on={settings.enableQR} onChange={v => updateSetting('enableQR', v)} />
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-surface)' }}>
@@ -488,11 +488,11 @@ export default function SubscriptionsPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Dumbbell size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-                <CardTitle>Ø£ÙÙØ§Ø¹ Ø§ÙØªØ¯Ø±ÙØ¨</CardTitle>
+                <CardTitle>أنواع التدريب</CardTitle>
               </div>
               {!ttShowForm && (
                 <button onClick={startAddTt} style={{ ...btnPrimary, padding: '0.45rem 0.875rem', fontSize: '0.84rem' }}>
-                  <Plus size={14} strokeWidth={2.5} /> Ø¥Ø¶Ø§ÙØ© ÙÙØ¹
+                  <Plus size={14} strokeWidth={2.5} /> إضافة نوع
                 </button>
               )}
             </div>
@@ -515,10 +515,10 @@ export default function SubscriptionsPage() {
                   <button onClick={submitTt} disabled={ttSubmitting || !ttLabel.trim()}
                     style={{ ...btnPrimary, padding: '0.5rem 1rem', opacity: (ttSubmitting || !ttLabel.trim()) ? 0.6 : 1 }}>
                     <Check size={14} strokeWidth={2.5} />
-                    {ttSubmitting ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : ttEditId ? 'Ø­ÙØ¸ Ø§ÙØªØ¹Ø¯ÙÙ' : 'Ø¥Ø¶Ø§ÙØ©'}
+                    {ttSubmitting ? 'جاري الحفظ...' : ttEditId ? 'حفظ التعديل' : 'إضافة'}
                   </button>
                   <button onClick={resetTtForm} style={{ ...btnSecondary, padding: '0.5rem 1rem' }}>
-                    <X size={14} strokeWidth={2} /> Ø¥ÙØºØ§Ø¡
+                    <X size={14} strokeWidth={2} /> إلغاء
                   </button>
                 </div>
               </div>
@@ -529,10 +529,10 @@ export default function SubscriptionsPage() {
                 <div style={{ width: '52px', height: '52px', borderRadius: '16px', backgroundColor: 'var(--bg-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Dumbbell size={24} strokeWidth={1.5} color="var(--text-disabled)" />
                 </div>
-                <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>ÙØ§ ØªÙØ¬Ø¯ Ø£ÙÙØ§Ø¹ ØªØ¯Ø±ÙØ¨</p>
+                <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>لا توجد أنواع تدريب</p>
                 <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', maxWidth: '240px', lineHeight: 1.5 }}>Ø£Ø¶Ù Ø£ÙÙØ§Ø¹ Ø§ÙØªØ¯Ø±ÙØ¨ Ø§Ùï¿½â¦ØªØ§Ø­Ø© ÙÙ Ø§ÙØ£ÙØ§Ø¯Ùï¿½â¦ÙØ©</p>
                 <button onClick={startAddTt} style={{ ...btnPrimary, marginTop: '0.5rem', minHeight: '44px' }}>
-                  <Plus size={14} strokeWidth={2.5} /> Ø¥Ø¶Ø§ÙØ© ÙÙØ¹ ØªØ¯Ø±ÙØ¨
+                  <Plus size={14} strokeWidth={2.5} /> إضافة نوع تدريب
                 </button>
               </div>
             ) : (
@@ -549,9 +549,9 @@ export default function SubscriptionsPage() {
                     <div style={{ display: 'flex', gap: '0.375rem', flexShrink: 0 }}>
                       <button onClick={() => startEditTt(tt)}
                         style={{ ...btnSecondary, padding: '0.4rem 0.75rem', fontSize: '0.78rem' }}>
-                        <Pencil size={13} strokeWidth={2} /> ØªØ¹Ø¯ÙÙ
+                        <Pencil size={13} strokeWidth={2} /> تعديل
                       </button>
-                      <button onClick={() => deleteTt(tt)} style={btnDestructive} title="Ø­Ø°Ù">
+                      <button onClick={() => deleteTt(tt)} style={btnDestructive} title="حذف">
                         <Trash2 size={14} strokeWidth={2} />
                       </button>
                     </div>
@@ -574,7 +574,7 @@ export default function SubscriptionsPage() {
               </div>
               {!agShowForm && (
                 <button onClick={startAddAg} style={{ ...btnPrimary, padding: '0.45rem 0.875rem', fontSize: '0.84rem' }}>
-                  <Plus size={14} strokeWidth={2.5} /> Ø¥Ø¶Ø§ÙØ© ÙØ¦Ø©
+                  <Plus size={14} strokeWidth={2.5} /> إضافة فئة
                 </button>
               )}
             </div>
@@ -609,10 +609,10 @@ export default function SubscriptionsPage() {
                   <button onClick={submitAg} disabled={agSubmitting || !agLabel.trim()}
                     style={{ ...btnPrimary, padding: '0.5rem 1rem', opacity: (agSubmitting || !agLabel.trim()) ? 0.6 : 1 }}>
                     <Check size={14} strokeWidth={2.5} />
-                    {agSubmitting ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : agEditId ? 'Ø­ÙØ¸ Ø§ÙØªØ¹Ø¯ÙÙ' : 'Ø¥Ø¶Ø§ÙØ©'}
+                    {agSubmitting ? 'جاري الحفظ...' : agEditId ? 'حفظ التعديل' : 'إضافة'}
                   </button>
                   <button onClick={resetAgForm} style={{ ...btnSecondary, padding: '0.5rem 1rem' }}>
-                    <X size={14} strokeWidth={2} /> Ø¥ÙØºØ§Ø¡
+                    <X size={14} strokeWidth={2} /> إلغاء
                   </button>
                 </div>
               </div>
@@ -644,9 +644,9 @@ export default function SubscriptionsPage() {
                     <div style={{ display: 'flex', gap: '0.375rem', flexShrink: 0 }}>
                       <button onClick={() => startEditAg(ag)}
                         style={{ ...btnSecondary, padding: '0.4rem 0.75rem', fontSize: '0.78rem' }}>
-                        <Pencil size={13} strokeWidth={2} /> ØªØ¹Ø¯ÙÙ
+                        <Pencil size={13} strokeWidth={2} /> تعديل
                       </button>
-                      <button onClick={() => deleteAg(ag)} style={btnDestructive} title="Ø­Ø°Ù">
+                      <button onClick={() => deleteAg(ag)} style={btnDestructive} title="حذف">
                         <Trash2 size={14} strokeWidth={2} />
                       </button>
                     </div>
@@ -691,7 +691,7 @@ function SubscriptionCard({ sub: s, trainingTypes }: { sub: Subscription; traini
           {new Date(s.endDate).toLocaleDateString('ar-EG')}
         </span>
         <span style={{ fontWeight: 900, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-          {s.amount.toLocaleString()} Ø¬
+          {s.amount.toLocaleString()} ج
         </span>
       </div>
     </div>

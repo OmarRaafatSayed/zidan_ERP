@@ -112,8 +112,8 @@ function ConfirmDialog({
           </div>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-          <button onClick={onCancel}  style={{ ...btnSecondary, minHeight: '40px' }}>Ø¥ÙØºØ§Ø¡</button>
-          <button onClick={onConfirm} style={{ ...btnPrimary,   minHeight: '40px' }}>ØªØ£ÙÙØ¯ Ø§ÙØ­Ø°Ù</button>
+          <button onClick={onCancel}  style={{ ...btnSecondary, minHeight: '40px' }}>إلغاء</button>
+          <button onClick={onConfirm} style={{ ...btnPrimary,   minHeight: '40px' }}>تأكيد الحذف</button>
         </div>
       </div>
     </div>
@@ -601,7 +601,7 @@ export default function DepartmentsPage() {
                         {emps.length === 0 ? (
                           <EmptyState
                             icon={Users}
-                            heading={empQuery ? (locale === 'ar' ? 'ÙØ§ ØªÙØ¬Ø¯ ÙØªØ§Ø¦Ø¬' : 'No results') : t('emp_no_employees')}
+                            heading={empQuery ? (locale === 'ar' ? 'لا توجد نتائج' : 'No results') : t('emp_no_employees')}
                             hint=""
                             compact
                           />

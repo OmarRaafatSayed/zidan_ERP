@@ -138,7 +138,7 @@ export default function CheckInPage() {
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <UserCheck size={17} strokeWidth={2} style={{ color: 'var(--color-volt-blue)', flexShrink: 0 }} />
-              <CardTitle>ØªØ³Ø¬ÙÙ Ø­Ø¶ÙØ± Ø³Ø±ÙØ¹</CardTitle>
+              <CardTitle>تسجيل حضور سريع</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
@@ -166,7 +166,7 @@ export default function CheckInPage() {
 
               {/* Branch selector */}
               <div>
-                <label style={labelStyle}>Ø§ÙÙØ±Ø¹</label>
+                <label style={labelStyle}>الفرع</label>
                 <div style={{ position: 'relative' }}>
                   <Building2
                     size={15} strokeWidth={2}
@@ -195,7 +195,7 @@ export default function CheckInPage() {
                     }}
                   >
                     <option value="" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
-                      Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹...
+                      اختر الفرع...
                     </option>
                     <option value={ALL_BRANCHES} style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
                       ðâ Ø§ÙÙÙ ââ ÙÙ Ø§ÙÙØ±ÙØ¹
@@ -319,7 +319,7 @@ export default function CheckInPage() {
                 }}
               >
                 <UserCheck size={18} strokeWidth={2.3} />
-                {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØªØ³Ø¬ÙÙ...' : 'ØªØ³Ø¬ÙÙ Ø§ÙØ­Ø¶ÙØ±'}
+                {loading ? 'جاري التسجيل...' : 'تسجيل الحضور'}
               </button>
             </form>
           </CardContent>

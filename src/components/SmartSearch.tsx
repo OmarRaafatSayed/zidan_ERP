@@ -31,7 +31,7 @@ export interface SmartSearchProps {
 
 function normalise(s: string) {
   return s.trim()
-    .replace(/[Ø£Ø¥Ø¢]/g, 'Ø§').replace(/Ø©/g, 'Ù').replace(/Ù/g, 'Ù')
+    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
     .replace(/\s+/g, ' ').toLowerCase()
 }
 
@@ -169,7 +169,7 @@ export default function SmartSearch({
       )}
 
       {open && !confirmed && (
-        <ul ref={listRef} id={listboxId} role="listbox" aria-label="ÙØªØ§Ø¦Ø¬ Ø§ÙØ¨Ø­Ø«"
+        <ul ref={listRef} id={listboxId} role="listbox" aria-label="نتائج البحث"
           style={{
             ...dropdownStyle, margin: 0, padding: '0.375rem',
             backgroundColor: 'var(--bg-card)',
@@ -199,7 +199,7 @@ export default function SmartSearch({
                   onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'transparent')}
                 >
                   <ChevronRight size={12} strokeWidth={2.5} style={{ transform: 'rotate(180deg)' }} />
-                  Ø§ÙØ¨Ø­Ø« ÙÙ ÙÙ Ø§ÙÙØ±ÙØ¹
+                  البحث في كل الفروع
                 </button>
               )}
             </li>

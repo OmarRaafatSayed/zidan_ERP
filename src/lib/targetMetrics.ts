@@ -41,9 +41,9 @@ export interface MetricDef {
 export const METRIC_DEFS: MetricDef[] = [
   // ââââ Income ââââââââââââââââââââââââââââââââââââââââââââââï¿½ï¿½ï¿½ââââââââââââââââââââââââââââââââââââââââââââââââââââ
   { key: 'totalIncome',           labelAr: 'Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ¯Ø®Ù',          labelEn: 'Total Income',          kind: 'income',  group: 'income'  },
-  { key: 'incomeFromSubscription',labelAr: 'Ø¯Ø®Ù Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª',         labelEn: 'Subscription Income',   kind: 'income',  group: 'income'  },
-  { key: 'otherRevenues',         labelAr: 'Ø¥ÙØ±Ø§Ø¯Ø§Øª Ø¬Ø§ÙØ¨ÙØ©',         labelEn: 'Side Income',           kind: 'income',  group: 'income'  },
-  { key: 'netProfit',             labelAr: 'ØµØ§ÙÙ Ø§ÙØ±Ø¨Ø­',             labelEn: 'Net Profit',            kind: 'income',  group: 'income'  },
+  { key: 'incomeFromSubscription',labelAr: 'دخل الاشتراكات',         labelEn: 'Subscription Income',   kind: 'income',  group: 'income'  },
+  { key: 'otherRevenues',         labelAr: 'إيرادات جانبية',         labelEn: 'Side Income',           kind: 'income',  group: 'income'  },
+  { key: 'netProfit',             labelAr: 'صافي الربح',             labelEn: 'Net Profit',            kind: 'income',  group: 'income'  },
 
   // ââââ Expenses ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   { key: 'expenses.total',        labelAr: 'Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙâ¦ØµØ§Ø±ÙÙ',        labelEn: 'Total Expenses',        kind: 'expense', group: 'expense' },
@@ -51,17 +51,17 @@ export const METRIC_DEFS: MetricDef[] = [
   { key: 'expenses.salaries',     labelAr: 'Ø±ÙØ§ØªØ¨ Ø§ÙÙâ¦Ø¯Ø±Ø¨ÙÙ',          labelEn: 'Coach Salaries',        kind: 'expense', group: 'expense' },
   { key: 'expenses.tools',        labelAr: 'Ø§ÙØ£Ø¯ÙØ§Øª ÙØ§ÙÙâ¦Ø¹Ø¯Ø§Øª',       labelEn: 'Tools & Equipment',     kind: 'expense', group: 'expense' },
   { key: 'expenses.meetings',     labelAr: 'Ø§ÙØ§Ø¬ØªÙâ¦Ø§Ø¹Ø§Øª ÙØ§ÙØ³ÙØ±',      labelEn: 'Meetings & Travel',     kind: 'expense', group: 'expense' },
-  { key: 'expenses.marketing',    labelAr: 'Ø§ÙØªØ³ÙÙÙ ÙØ§ÙØ¥Ø¹ÙØ§ÙØ§Øª',     labelEn: 'Marketing & Ads',       kind: 'expense', group: 'expense' },
+  { key: 'expenses.marketing',    labelAr: 'التسويق والإعلانات',     labelEn: 'Marketing & Ads',       kind: 'expense', group: 'expense' },
 
   // ââââ Players ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
-  { key: 'playersCount',          labelAr: 'Ø¹Ø¯Ø¯ Ø§ÙÙØ§Ø¹Ø¨ÙÙ',           labelEn: 'Player Count',          kind: 'income',  group: 'players' },
+  { key: 'playersCount',          labelAr: 'عدد اللاعبين',           labelEn: 'Player Count',          kind: 'income',  group: 'players' },
   { key: 'customerAcquisition',   labelAr: 'Ø¹Ùâ¦ÙØ§Ø¡ Ø¬Ø¯Ø¯ Ùâ¦ÙØªØ³Ø¨ÙÙ',      labelEn: 'New Customers',         kind: 'income',  group: 'players' },
 
   // ââââ Visits & Retention ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   { key: 'visits',                labelAr: 'Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙØ²ÙØ§Ø±Ø§Øª',        labelEn: 'Total Visits',          kind: 'income',  group: 'visits'  },
   { key: 'visitsFromAds',         labelAr: 'Ø²ÙØ§Ø±Ø§Øª Ùâ¦Ù Ø¥Ø¹ÙØ§ÙØ§Øª',      labelEn: 'Visits from Ads',       kind: 'income',  group: 'visits'  },
-  { key: 'customerRetention',     labelAr: 'Ø§ÙØ§Ø­ØªÙØ§Ø¸ Ø¨Ø§ÙØ£Ø¹Ø¶Ø§Ø¡ %',   labelEn: 'Member Retention %',    kind: 'income',  group: 'visits',  isPct: true },
-  { key: 'acquisitionFromVisits', labelAr: 'ÙØ³Ø¨Ø© Ø§ÙØªØ­ÙÙÙ %',         labelEn: 'Visit Conversion %',    kind: 'income',  group: 'visits',  isPct: true },
+  { key: 'customerRetention',     labelAr: 'الاحتفاظ بالأعضاء %',   labelEn: 'Member Retention %',    kind: 'income',  group: 'visits',  isPct: true },
+  { key: 'acquisitionFromVisits', labelAr: 'نسبة التحويل %',         labelEn: 'Visit Conversion %',    kind: 'income',  group: 'visits',  isPct: true },
 ]
 
 /** All target keys as a set for fast lookups */

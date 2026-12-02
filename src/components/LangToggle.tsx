@@ -46,7 +46,7 @@ export default function LangToggle({
           ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--bg-surface)')
         }
       >
-        {isAr ? 'EN' : 'Ø¹Ø±Ø¨Ù'}
+        {isAr ? 'EN' : 'عربي'}
       </button>
     )
   }
@@ -78,7 +78,7 @@ export default function LangToggle({
         }
       >
         <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent)', lineHeight: 1 }}>
-          {isAr ? 'EN' : 'Ø¹'}
+          {isAr ? 'EN' : 'ع'}
         </span>
         <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
           {isAr ? t('lang_en') : t('lang_ar')}
@@ -128,7 +128,7 @@ export default function LangToggle({
         color: 'var(--text-on-volt)',
         letterSpacing: '0.02em',
       }}>
-        {isAr ? 'EN' : 'Ø¹Ø±'}
+        {isAr ? 'EN' : 'عر'}
       </div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -136,7 +136,7 @@ export default function LangToggle({
           {t('lang_label')}
         </p>
         <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '1px' }}>
-          {isAr ? 'Ø§ÙØªØ¨Ø¯ÙÙ ÙÙØ¥ÙØ¬ÙÙØ²ÙØ©' : 'Switch to Arabic'}
+          {isAr ? 'التبديل للإنجليزية' : 'Switch to Arabic'}
         </p>
       </div>
     </button>

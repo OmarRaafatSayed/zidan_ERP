@@ -93,12 +93,12 @@ export default function CoachesPage() {
                   style={{ ...inputStyle, minHeight: '44px' }} placeholder="01xxxxxxxxx" inputMode="tel" />
               </div>
               <div>
-                <label style={labelStyle}>Ø§ÙØ±Ø§ØªØ¨ Ø§ÙØ£Ø³Ø§Ø³Ù (Ø¬)</label>
+                <label style={labelStyle}>الراتب الأساسي (ج)</label>
                 <input required type="number" value={coachForm.baseSalary} onChange={e => setCoachForm({...coachForm, baseSalary: e.target.value})}
                   style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
               </div>
               <div>
-                <label style={labelStyle}>ÙØ³Ø¨Ø© Ø§ÙØ¨ÙÙØµ (%)</label>
+                <label style={labelStyle}>نسبة البونص (%)</label>
                 <input type="number" min="0" max="100" value={coachForm.bonusRate} onChange={e => setCoachForm({...coachForm, bonusRate: e.target.value})}
                   style={{ ...inputStyle, minHeight: '44px' }} placeholder="20" inputMode="decimal" />
                 <p style={hintStyle}>ÙØ³Ø¨Ø© Ùâ¦Ø¦ÙÙØ© Ùâ¦Ù Ø§ÙØ±Ø§ØªØ¨ Ø¹ÙØ¯ ØªØ­ÙÙÙ Ø§ÙÙØ¯Ù</p>
@@ -107,7 +107,7 @@ export default function CoachesPage() {
                 <button type="submit" disabled={loading} style={{ ...btnPrimary, minHeight: '44px', opacity: loading ? 0.6 : 1 }}>
                   {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : (editId ? 'Ø­ÙØ¸ Ø§ÙØªØ¹Ø¯ÙÙØ§Øª' : 'Ø¥Ø¶Ø§ÙØ© Ø§ÙÙâ¦Ø¯Ø±Ø¨')}
                 </button>
-                <button type="button" onClick={() => setShowAddCoach(false)} style={{ ...btnSecondary, minHeight: '44px' }}>Ø¥ÙØºØ§Ø¡</button>
+                <button type="button" onClick={() => setShowAddCoach(false)} style={{ ...btnSecondary, minHeight: '44px' }}>إلغاء</button>
               </div>
             </form>
           </CardContent>
@@ -127,25 +127,25 @@ export default function CoachesPage() {
               {/* Summary tiles */}
               <div className="grid-2col" style={{ gap: '0.75rem', marginBottom: '1.25rem' }}>
                 <div style={{ padding: '0.875rem 1rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)' }}>
-                  <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>Ø§ÙØ±Ø§ØªØ¨ Ø§ÙØ£Ø³Ø§Ø³Ù</p>
-                  <p style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>{selectedCoach.baseSalary.toLocaleString()} Ø¬</p>
+                  <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>الراتب الأساسي</p>
+                  <p style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>{selectedCoach.baseSalary.toLocaleString()} ج</p>
                 </div>
                 <div style={{ padding: '0.875rem 1rem', borderRadius: '10px', backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--accent-border)' }}>
-                  <p style={{ fontSize: '0.72rem', color: 'var(--accent)', marginBottom: '0.25rem' }}>ÙØ³Ø¨Ø© Ø§ÙØ¨ÙÙØµ</p>
+                  <p style={{ fontSize: '0.72rem', color: 'var(--accent)', marginBottom: '0.25rem' }}>نسبة البونص</p>
                   <p style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>{(selectedCoach.bonusRate * 100).toFixed(0)}%</p>
                 </div>
               </div>
 
             <form onSubmit={saveSalary} className="form-grid">
               <div>
-                <label style={labelStyle}>Ø§ÙØ´ÙØ±</label>
+                <label style={labelStyle}>الشهر</label>
                 <select value={salaryForm.month} onChange={e => setSalaryForm({...salaryForm, month: parseInt(e.target.value)})}
                   style={{ ...inputStyle, minHeight: '44px' }}>
                   {MONTHS.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
                 </select>
               </div>
               <div>
-                <label style={labelStyle}>Ø§ÙØ³ÙØ©</label>
+                <label style={labelStyle}>السنة</label>
                 <select value={salaryForm.year} onChange={e => setSalaryForm({...salaryForm, year: parseInt(e.target.value)})}
                   style={{ ...inputStyle, minHeight: '44px' }}>
                   {[2024,2025,2026,2027].map(y => <option key={y} value={y}>{y}</option>)}
@@ -157,16 +157,16 @@ export default function CoachesPage() {
                   style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)', cursor: 'pointer', minHeight: '44px' }}
                   onClick={() => setSalaryForm(f => ({...f, applyBonus: !f.applyBonus}))}>
                   <input type="checkbox" checked={salaryForm.applyBonus} onChange={() => {}} style={{ width: '16px', height: '16px', accentColor: 'var(--accent)', cursor: 'pointer', flexShrink: 0 }} />
-                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', flex: 1, minWidth: 0 }}>ØªØ·Ø¨ÙÙ Ø§ÙØ¨ÙÙØµ Ø§ÙØªÙÙØ§Ø¦Ù</span>
+                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', flex: 1, minWidth: 0 }}>تطبيق البونص التلقائي</span>
                   <span style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 700, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
-                    + {(selectedCoach.baseSalary * selectedCoach.bonusRate).toLocaleString()} Ø¬
+                    + {(selectedCoach.baseSalary * selectedCoach.bonusRate).toLocaleString()} ج
                   </span>
                 </label>
               </div>
 
               {!salaryForm.applyBonus && (
                 <div>
-                  <label style={labelStyle}>Ø¨ÙÙØµ ÙØ¯ÙÙ (Ø¬)</label>
+                  <label style={labelStyle}>بونص يدوي (ج)</label>
                   <input type="number" min="0" value={salaryForm.bonusAmount} onChange={e => setSalaryForm({...salaryForm, bonusAmount: e.target.value})}
                     style={{ ...inputStyle, minHeight: '44px' }} placeholder="0" inputMode="numeric" />
                 </div>
@@ -184,7 +184,7 @@ export default function CoachesPage() {
                 <p style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
                   {(selectedCoach.baseSalary + (salaryForm.applyBonus
                     ? selectedCoach.baseSalary * selectedCoach.bonusRate
-                    : parseFloat(salaryForm.bonusAmount || '0'))).toLocaleString()} Ø¬
+                    : parseFloat(salaryForm.bonusAmount || '0'))).toLocaleString()} ج
                 </p>
               </div>
 
@@ -193,7 +193,7 @@ export default function CoachesPage() {
                   <Banknote size={15} strokeWidth={2.5} />
                   {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : 'ØµØ±Ù Ø§ÙÙâ¦Ø±ØªØ¨'}
                 </button>
-                <button type="button" onClick={() => setShowSalary(null)} style={{ ...btnSecondary, minHeight: '44px' }}>Ø¥ÙØºØ§Ø¡</button>
+                <button type="button" onClick={() => setShowSalary(null)} style={{ ...btnSecondary, minHeight: '44px' }}>إلغاء</button>
               </div>
             </form>
           </CardContent>
@@ -234,16 +234,16 @@ export default function CoachesPage() {
               {/* Tiles */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem', marginBottom: '1rem' }}>
                 <div style={{ padding: '0.75rem', borderRadius: '10px', backgroundColor: 'var(--accent)' }}>
-                  <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.65)', marginBottom: '0.2rem' }}>Ø§ÙØ±Ø§ØªØ¨ Ø§ÙØ£Ø³Ø§Ø³Ù</p>
-                  <p style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-on-volt)', fontVariantNumeric: 'tabular-nums' }}>{coach.baseSalary.toLocaleString()} Ø¬</p>
+                  <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.65)', marginBottom: '0.2rem' }}>الراتب الأساسي</p>
+                  <p style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-on-volt)', fontVariantNumeric: 'tabular-nums' }}>{coach.baseSalary.toLocaleString()} ج</p>
                 </div>
                 <div style={{ padding: '0.75rem', borderRadius: '10px', backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--accent-border)' }}>
-                  <p style={{ fontSize: '0.68rem', color: 'var(--accent)', marginBottom: '0.2rem' }}>ÙØ³Ø¨Ø© Ø§ÙØ¨ÙÙØµ</p>
+                  <p style={{ fontSize: '0.68rem', color: 'var(--accent)', marginBottom: '0.2rem' }}>نسبة البونص</p>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.3rem' }}>
                     <p style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--accent)' }}>{(coach.bonusRate * 100).toFixed(0)}%</p>
                     <Award size={12} color="var(--accent)" strokeWidth={2} />
                   </div>
-                  <p style={{ fontSize: '0.65rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>= {(coach.baseSalary * coach.bonusRate).toLocaleString()} Ø¬</p>
+                  <p style={{ fontSize: '0.65rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>= {(coach.baseSalary * coach.bonusRate).toLocaleString()} ج</p>
                 </div>
               </div>
 
@@ -256,7 +256,7 @@ export default function CoachesPage() {
                       <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-surface)' }}>
                         <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', flexShrink: 0 }}>{MONTHS[s.month - 1]} {s.year}</span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-                          <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{s.totalPaid.toLocaleString()} Ø¬</span>
+                          <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{s.totalPaid.toLocaleString()} ج</span>
                           <Badge variant={s.paid ? 'neon' : 'warning'}>{s.paid ? 'Ùâ¦ØµØ±ÙÙ' : 'Ùâ¦Ø¹ÙÙ'}</Badge>
                         </div>
                       </div>

@@ -217,7 +217,7 @@ export default function PlayersPage() {
   }
 
   async function deleteSub(subId: number) {
-    if (!confirm('Ø­Ø°Ù ÙØ°Ø§ Ø§ÙØ§Ø´ØªØ±Ø§ÙØ')) return
+    if (!confirm('حذف هذا الاشتراك؟')) return
     await fetch(`/api/subscriptions?id=${subId}`, { method: 'DELETE' })
     load(query)
   }
@@ -238,11 +238,11 @@ export default function PlayersPage() {
   // ââââ Export ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
   function buildCSV(): { sheets: CsvSheet[]; filename: string } {
     return {
-      sheets: [{ name: 'Ø§ÙÙØ§Ø¹Ø¨ÙÙ',
+      sheets: [{ name: 'اللاعبون',
         headers: ['Ø§ÙØ§Ø³Ùâ¦','Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ','Ø§ÙÙØ±Ø¹','Ø§ÙÙØ¦Ø©','ÙÙØ¹ Ø§ÙØªØ¯Ø±ÙØ¨','Ø¹Ø¯Ø¯ Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª','Ø§ÙØ­Ø§ÙØ©'],
         rows: players.map(p => [p.name, p.phone ?? '', p.branch?.name ?? '', ageLabel(p.ageGroup) ?? '',
           trainLabel(p.trainingType) ?? '', p.subscriptions.length,
-          p.subscriptions.some(s => s.status === 'active') ? 'ÙØ´Ø·' : 'ØºÙØ± ÙØ´Ø·']),
+          p.subscriptions.some(s => s.status === 'active') ? 'نشط' : 'غير نشط']),
       }],
       filename: 'ÙØ§Ø¦Ùâ¦Ø©-Ø§ÙÙØ§Ø¹Ø¨ÙÙ',
     }
@@ -254,15 +254,15 @@ export default function PlayersPage() {
       <td dir="ltr" style="text-align:right">${p.phone ?? 'ââ'}</td>
       <td>${p.branch?.name ?? 'ââ'}</td><td>${ageLabel(p.ageGroup) ?? 'ââ'}</td>
       <td>${trainLabel(p.trainingType) ?? 'ââ'}</td><td>${p.subscriptions.length}</td>
-      <td>${p.subscriptions.some(s => s.status === 'active') ? 'ÙØ´Ø·' : 'ØºÙØ± ÙØ´Ø·'}</td></tr>`).join('')
+      <td>${p.subscriptions.some(s => s.status === 'active') ? 'نشط' : 'غير نشط'}</td></tr>`).join('')
     return {
       title: 'ÙØ§Ø¦Ùâ¦Ø© Ø§ÙÙØ§Ø¹Ø¨ÙÙ', subtitle: `${players.length} ÙØ§Ø¹Ø¨`,
       body: `
         <div class="pdf-section">
           <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
             <div class="kpi-card"><div class="kpi-label">Ø¥Ø¬Ùâ¦Ø§ÙÙ Ø§ÙÙØ§Ø¹Ø¨ÙÙ</div><div class="kpi-value">${total}</div></div>
-            <div class="kpi-card"><div class="kpi-label">ÙØ§Ø¹Ø¨ÙÙ ÙØ´Ø·ÙÙ</div><div class="kpi-value">${activeCount}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Ø¨Ø¯ÙÙ Ø§Ø´ØªØ±Ø§Ù ÙØ´Ø·</div><div class="kpi-value">${total - activeCount}</div></div>
+            <div class="kpi-card"><div class="kpi-label">لاعبون نشطون</div><div class="kpi-value">${activeCount}</div></div>
+            <div class="kpi-card"><div class="kpi-label">بدون اشتراك نشط</div><div class="kpi-value">${total - activeCount}</div></div>
           </div>
         </div>
         <div class="pdf-section">
@@ -296,13 +296,13 @@ export default function PlayersPage() {
       <div className="grid-3col">
         <StatCard title={t('players_total')}  value={total}             icon={Users} color="blue"  />
         <StatCard title="ÙØ§Ø¹Ø¨ÙÙ ÙØ´Ø·ÙÙ"         value={activeCount}       icon={Users} color="green" subtitle="Ø§Ø´ØªØ±Ø§Ù ÙØ¹ÙâØ§Ù" />
-        <StatCard title="Ø¨Ø¯ÙÙ Ø§Ø´ØªØ±Ø§Ù ÙØ´Ø·"      value={total-activeCount} icon={Users} color="muted" />
+        <StatCard title="بدون اشتراك نشط"      value={total-activeCount} icon={Users} color="muted" />
       </div>
 
       {/* ââââ Add / Edit player form ââââ */}
       {showForm && (
         <Card>
-          <CardHeader><CardTitle>{editId ? 'ØªØ¹Ø¯ÙÙ Ø¨ÙØ§ÙØ§Øª Ø§ÙÙØ§Ø¹Ø¨' : t('players_add')}</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{editId ? 'تعديل بيانات اللاعب' : t('players_add')}</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem' }}>
@@ -319,7 +319,7 @@ export default function PlayersPage() {
               <Field label={t('players_branch')}>
                 <select value={form.branchId} onChange={e => setForm({ ...form, branchId: e.target.value })}
                   style={{ ...inputStyle, minHeight: '44px' }}>
-                  <option value="">Ø§Ø®ØªØ± Ø§ÙÙØ±Ø¹...</option>
+                  <option value="">اختر الفرع...</option>
                   {branches.map(b => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
@@ -368,7 +368,7 @@ export default function PlayersPage() {
                         <span>{tt.label}</span>
                         {price !== null && price > 0 && form.ageGroup && (
                           <span style={{ fontSize: '0.7rem', fontWeight: 600, opacity: active ? 0.9 : 0.6 }}>
-                            {price.toLocaleString()} Ø¬
+                            {price.toLocaleString()} ج
                           </span>
                         )}
                       </button>
@@ -410,10 +410,10 @@ export default function PlayersPage() {
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <button type="submit" disabled={loading}
                   style={{ ...btnPrimary, minHeight: '44px', flex: '1 1 140px', opacity: loading ? 0.6 : 1 }}>
-                  {loading ? 'Ø¬Ø§Ø±Ù Ø§ÙØ­ÙØ¸...' : editId ? 'Ø­ÙØ¸ Ø§ÙØªØ¹Ø¯ÙÙØ§Øª' : 'Ø­ÙØ¸ Ø§ÙÙØ§Ø¹Ø¨'}
+                  {loading ? 'جاري الحفظ...' : editId ? 'حفظ التعديلات' : 'حفظ اللاعب'}
                 </button>
                 <button type="button" onClick={cancelForm}
-                  style={{ ...btnSecondary, minHeight: '44px', flex: '0 0 auto' }}>Ø¥ÙØºØ§Ø¡</button>
+                  style={{ ...btnSecondary, minHeight: '44px', flex: '0 0 auto' }}>إلغاء</button>
               </div>
             </form>
           </CardContent>
@@ -440,7 +440,7 @@ export default function PlayersPage() {
             </div>
             {players.length > 0 && (
               <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
-                {players.length} ÙØ§Ø¹Ø¨
+                {players.length} لاعب
               </span>
             )}
           </div>
@@ -452,7 +452,7 @@ export default function PlayersPage() {
                 <FileX size={24} strokeWidth={1.5} color="var(--text-disabled)" />
               </div>
               <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                {query ? 'ÙØ§ ØªÙØ¬Ø¯ ÙØªØ§Ø¦Ø¬' : t('players_no_players')}
+                {query ? 'لا توجد نتائج' : t('players_no_players')}
               </p>
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 {query ? 'Ø¬Ø±ÙâØ¨ Ø¨Ø­Ø«Ø§Ù Ø¢Ø®Ø±' : 'Ø£Ø¶Ù ÙØ§Ø¹Ø¨Ø§Ù Ø¬Ø¯ÙØ¯Ø§Ù Ø¨Ø§ÙØ¶ØºØ· Ø¹ÙÙ Ø§ÙØ²Ø± Ø£Ø¹ÙØ§Ù'}
@@ -498,12 +498,12 @@ export default function PlayersPage() {
                         </div>
                       </button>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
-                        <button onClick={() => startEdit(p)} title="ØªØ¹Ø¯ÙÙ"
+                        <button onClick={() => startEdit(p)} title="تعديل"
                           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex', padding: '6px', borderRadius: '6px', minHeight: '36px', minWidth: '36px', alignItems: 'center', justifyContent: 'center' }}>
                           <Pencil size={14} strokeWidth={2} />
                         </button>
                         {superAdmin && (
-                          <button onClick={() => deletePlayer(p.id)} title="Ø­Ø°Ù"
+                          <button onClick={() => deletePlayer(p.id)} title="حذف"
                             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)', display: 'flex', padding: '6px', borderRadius: '6px', minHeight: '36px', minWidth: '36px', alignItems: 'center', justifyContent: 'center' }}>
                             <Trash2 size={14} strokeWidth={2} />
                           </button>
@@ -520,19 +520,19 @@ export default function PlayersPage() {
                         {/* Info chips */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.625rem', marginTop: '0.875rem' }}>
                           {p.phone    && <DetailChip icon={Phone}    label="Ø§ÙÙâ¦ÙØ¨Ø§ÙÙ"                   value={p.phone}  ltr />}
-                          {p.email    && <DetailChip icon={Mail}     label="Ø§ÙØ¨Ø±ÙØ¯"                     value={p.email}  ltr />}
+                          {p.email    && <DetailChip icon={Mail}     label="البريد"                     value={p.email}  ltr />}
                           {p.branch   && <DetailChip icon={Building2} label={t('players_branch')}       value={p.branch.name} />}
                           {ag         && <DetailChip icon={Users}    label={t('players_age_group')}     value={ag} />}
                           {tt         && <DetailChip icon={Dumbbell} label={t('players_training_type')} value={tt} />}
                           {p.birthDate && <DetailChip icon={Calendar} label={t('players_birthdate')}    value={new Date(p.birthDate).toLocaleDateString('ar-EG')} />}
-                          <DetailChip icon={ClipboardList} label={t('players_subs')} value={`${p.subscriptions.length} Ø§Ø´ØªØ±Ø§Ù`} />
+                          <DetailChip icon={ClipboardList} label={t('players_subs')} value={`${p.subscriptions.length} اشتراك`} />
                         </div>
 
                         {/* ââââ Subscriptions list ââââ */}
                         <div style={{ marginTop: '1rem' }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                             <p style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                              Ø§ÙØ§Ø´ØªØ±Ø§ÙØ§Øª
+                              الاشتراكات
                             </p>
                             <button
                               onClick={() => { setSubFormFor(isSubForm ? null : p.id); setSubForm(emptySubForm()) }}
@@ -544,7 +544,7 @@ export default function PlayersPage() {
                                 cursor: 'pointer',
                               }}>
                               <PlusCircle size={13} strokeWidth={2.5} />
-                              Ø§Ø´ØªØ±Ø§Ù Ø¬Ø¯ÙØ¯
+                              اشتراك جديد
                             </button>
                           </div>
 
@@ -557,11 +557,11 @@ export default function PlayersPage() {
                             }}>
                               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem' }}>
                                 <div>
-                                  <label style={labelStyle}>Ø§ÙÙØ±Ø¹ *</label>
+                                  <label style={labelStyle}>الفرع *</label>
                                   <select required value={subForm.branchId}
                                     onChange={e => setSubForm({ ...subForm, branchId: e.target.value })}
                                     style={{ ...inputStyle, minHeight: '40px' }}>
-                                    <option value="">Ø§Ø®ØªØ±...</option>
+                                    <option value="">اختر...</option>
                                     {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                                   </select>
                                 </div>
@@ -586,7 +586,7 @@ export default function PlayersPage() {
                               <div style={{ display: 'flex', gap: '0.5rem' }}>
                                 <button onClick={() => addSubscription(p.id)} disabled={loading}
                                   style={{ ...btnPrimary, minHeight: '40px', flex: 1, fontSize: '0.84rem', opacity: loading ? 0.6 : 1 }}>
-                                  <Check size={14} strokeWidth={2.5} /> Ø­ÙØ¸ Ø§ÙØ§Ø´ØªØ±Ø§Ù
+                                  <Check size={14} strokeWidth={2.5} /> حفظ الاشتراك
                                 </button>
                                 <button onClick={() => setSubFormFor(null)}
                                   style={{ ...btnSecondary, minHeight: '40px', flex: '0 0 auto' }}>
@@ -598,7 +598,7 @@ export default function PlayersPage() {
 
                           {/* Subscriptions rows */}
                           {p.subscriptions.length === 0 && !isSubForm && (
-                            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '0.5rem 0' }}>ÙØ§ ØªÙØ¬Ø¯ Ø§Ø´ØªØ±Ø§ÙØ§Øª</p>
+                            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '0.5rem 0' }}>لا توجد اشتراكات</p>
                           )}
 
                           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
@@ -624,15 +624,15 @@ export default function PlayersPage() {
                                       </div>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
                                         <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-                                          {s.amount.toLocaleString()} Ø¬
+                                          {s.amount.toLocaleString()} ج
                                         </span>
                                         <Badge variant={statusVariant(s.status)}>{statusLabel(s.status)}</Badge>
-                                        <button onClick={() => startEditSub(s)} title="ØªØ¹Ø¯ÙÙ"
+                                        <button onClick={() => startEditSub(s)} title="تعديل"
                                           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '4px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}>
                                           <Pencil size={13} strokeWidth={2} />
                                         </button>
                                         {superAdmin && (
-                                          <button onClick={() => deleteSub(s.id)} title="Ø­Ø°Ù"
+                                          <button onClick={() => deleteSub(s.id)} title="حذف"
                                             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)', padding: '4px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}>
                                             <Trash2 size={13} strokeWidth={2} />
                                           </button>
@@ -644,7 +644,7 @@ export default function PlayersPage() {
                                     <div style={{ padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
                                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                                         <div>
-                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>Ø§ÙÙØ±Ø¹</label>
+                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>الفرع</label>
                                           <select value={subEdit.branchId}
                                             onChange={e => setSubEdit({ ...subEdit, branchId: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }}>
@@ -658,19 +658,19 @@ export default function PlayersPage() {
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }} />
                                         </div>
                                         <div>
-                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>Ø§ÙØ¨Ø¯Ø§ÙØ©</label>
+                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>البداية</label>
                                           <input type="date" value={subEdit.startDate}
                                             onChange={e => setSubEdit({ ...subEdit, startDate: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }} />
                                         </div>
                                         <div>
-                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>Ø§ÙØ§ÙØªÙØ§Ø¡</label>
+                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>الانتهاء</label>
                                           <input type="date" value={subEdit.endDate}
                                             onChange={e => setSubEdit({ ...subEdit, endDate: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }} />
                                         </div>
                                         <div>
-                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>ÙÙØ¹ Ø§ÙØ³ÙØ´Ù</label>
+                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>نوع السيشن</label>
                                           <select value={subEdit.sessionType}
                                             onChange={e => setSubEdit({ ...subEdit, sessionType: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }}>
@@ -679,11 +679,11 @@ export default function PlayersPage() {
                                           </select>
                                         </div>
                                         <div>
-                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>Ø§ÙØ­Ø§ÙØ©</label>
+                                          <label style={{ ...labelStyle, fontSize: '0.7rem' }}>الحالة</label>
                                           <select value={subEdit.status}
                                             onChange={e => setSubEdit({ ...subEdit, status: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }}>
-                                            <option value="active">ÙØ´Ø·</option>
+                                            <option value="active">نشط</option>
                                             <option value="expired">Ùâ¦ÙØªÙÙ</option>
                                             <option value="cancelled">Ùâ¦ÙØºÙ</option>
                                           </select>
@@ -692,11 +692,11 @@ export default function PlayersPage() {
                                       <div style={{ display: 'flex', gap: '0.5rem' }}>
                                         <button onClick={() => saveEditSub(s.id)} disabled={loading}
                                           style={{ ...btnPrimary, minHeight: '36px', flex: 1, fontSize: '0.8rem', opacity: loading ? 0.6 : 1 }}>
-                                          <Check size={13} strokeWidth={2.5} /> Ø­ÙØ¸
+                                          <Check size={13} strokeWidth={2.5} /> حفظ
                                         </button>
                                         <button onClick={() => setEditingSub(null)}
                                           style={{ ...btnSecondary, minHeight: '36px', flex: '0 0 auto' }}>
-                                          <X size={13} strokeWidth={2} /> Ø¥ÙØºØ§Ø¡
+                                          <X size={13} strokeWidth={2} /> إلغاء
                                         </button>
                                       </div>
                                     </div>

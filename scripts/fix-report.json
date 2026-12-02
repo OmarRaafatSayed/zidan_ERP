@@ -1,0 +1,512 @@
+[
+  {
+    "file": "README.md",
+    "badLines": [
+      {
+        "line": 1,
+        "unreversed": true,
+        "text": "# زيدان ERP - نظام إدارة الأكاديمية الرياضية"
+      },
+      {
+        "line": 3,
+        "unreversed": true,
+        "text": "نظام متكامل لإدارة الأكاديمية الرياضية يشمل:"
+      },
+      {
+        "line": 4,
+        "unreversed": true,
+        "text": "- تسجيل الحضور السريع"
+      },
+      {
+        "line": 5,
+        "unreversed": true,
+        "text": "- إدارة الزوار ونسبة التحويل"
+      },
+      {
+        "line": 6,
+        "unreversed": true,
+        "text": "- الاشتراكات والفروع"
+      },
+      {
+        "line": 7,
+        "unreversed": true,
+        "text": "- المدربون والمرتبات والبونص"
+      },
+      {
+        "line": 8,
+        "unreversed": true,
+        "text": "- الإدارة المالية والتقارير"
+      },
+      {
+        "line": 12,
+        "unreversed": true,
+        "text": "## التشغيل السريع"
+      },
+      {
+        "line": 14,
+        "unreversed": true,
+        "text": "### المرة الأولى فقط:"
+      },
+      {
+        "line": 16,
+        "unreversed": true,
+        "text": "# Windows — انقر نقراً مزدوجاً على:"
+      },
+      {
+        "line": 19,
+        "unreversed": true,
+        "text": "# أو يدوياً:"
+      },
+      {
+        "line": 27,
+        "unreversed": true,
+        "text": "### التشغيل العادي:"
+      },
+      {
+        "line": 31,
+        "unreversed": true,
+        "text": "ثم افتح: **http://localhost:3000**"
+      },
+      {
+        "line": 35,
+        "unreversed": true,
+        "text": "## هيكل النظام"
+      },
+      {
+        "line": 37,
+        "unreversed": true,
+        "text": "| الصفحة | المسار | الوظيفة |"
+      },
+      {
+        "line": 39,
+        "unreversed": true,
+        "text": "| الرئيسية | `/` | لوحة التحكم والإحصائيات |"
+      },
+      {
+        "line": 40,
+        "unreversed": true,
+        "text": "| الحضور | `/checkin` | تسجيل حضور سريع |"
+      },
+      {
+        "line": 41,
+        "unreversed": true,
+        "text": "| الزوار | `/visitors` | تسجيل الزيارات ونسبة التحويل |"
+      },
+      {
+        "line": 42,
+        "unreversed": true,
+        "text": "| الاشتراكات | `/subscriptions` | إدارة الاشتراكات والفروع |"
+      },
+      {
+        "line": 43,
+        "unreversed": true,
+        "text": "| المدربون | `/coaches` | الرواتب والبونص |"
+      },
+      {
+        "line": 44,
+        "unreversed": true,
+        "text": "| المالية | `/finance` | المصاريف، الإيرادات الجانبية، الأهداف |"
+      },
+      {
+        "line": 48,
+        "unreversed": true,
+        "text": "## قواعد البيانات والحسابات المالية"
+      },
+      {
+        "line": 50,
+        "unreversed": true,
+        "text": "- **الأساس المالي**: إيرادات الاشتراكات فقط هي المرجع لحساب نسب المصاريف والرواتب"
+      },
+      {
+        "line": 51,
+        "unreversed": true,
+        "text": "- **الإيرادات الجانبية** (شنط، تست، كامب...): تُضاف للدخل الإجمالي لكن لا تدخل في الحسبة المئوية"
+      },
+      {
+        "line": 52,
+        "unreversed": true,
+        "text": "- **البونص**: نسبة مئوية من الراتب الأساسي تُصرف عند تحقيق الأهداف"
+      },
+      {
+        "line": 53,
+        "unreversed": true,
+        "text": "- **نسبة التحويل**: عدد الزوار الذين أصبحوا مشتركين ÷ إجمالي الزوار"
+      },
+      {
+        "line": 57,
+        "unreversed": true,
+        "text": "## التقنيات المستخدمة"
+      },
+      {
+        "line": 59,
+        "unreversed": true,
+        "text": "- **Next.js 16** — إطار العمل"
+      },
+      {
+        "line": 60,
+        "unreversed": true,
+        "text": "- **TypeScript** — لغة البرمجة"
+      },
+      {
+        "line": 61,
+        "unreversed": true,
+        "text": "- **Tailwind CSS** — التصميم"
+      },
+      {
+        "line": 62,
+        "unreversed": true,
+        "text": "- **Prisma + SQLite** — قاعدة البيانات (ملف محلي)"
+      }
+    ]
+  },
+  {
+    "file": "TEST_CHECKLIST.md",
+    "badLines": [
+      {
+        "line": 3,
+        "unreversed": true,
+        "text": "## ✅ Pre-Test Setup"
+      },
+      {
+        "line": 12,
+        "unreversed": true,
+        "text": "## 🧪 Test Suite"
+      },
+      {
+        "line": 21,
+        "unreversed": true,
+        "text": "4. Click **تسجيل الدخول**"
+      },
+      {
+        "line": 24,
+        "unreversed": true,
+        "text": "- Redirected to home page (لوحة التحكم)"
+      },
+      {
+        "line": 27,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 34,
+        "unreversed": true,
+        "text": "2. Look for **الإعدادات (Settings)** tab in sidebar"
+      },
+      {
+        "line": 40,
+        "unreversed": true,
+        "text": "- Shows \"إضافة مسؤول جديد\" button"
+      },
+      {
+        "line": 42,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 48,
+        "unreversed": true,
+        "text": "1. On Settings page, click **إضافة مسؤول جديد**"
+      },
+      {
+        "line": 52,
+        "unreversed": true,
+        "text": "- **Display Name**: `أحمد المدير`"
+      },
+      {
+        "line": 53,
+        "unreversed": true,
+        "text": "- **Role**: Select **مسؤول عادي (Admin)**"
+      },
+      {
+        "line": 55,
+        "unreversed": true,
+        "text": "- ✅ لوحة التحكم (home)"
+      },
+      {
+        "line": 56,
+        "unreversed": true,
+        "text": "- ✅ تسجيل الحضور (checkin)"
+      },
+      {
+        "line": 57,
+        "unreversed": true,
+        "text": "- ✅ الزوار (visitors)"
+      },
+      {
+        "line": 59,
+        "unreversed": true,
+        "text": "3. Click **حفظ (Save)**"
+      },
+      {
+        "line": 62,
+        "unreversed": true,
+        "text": "- New admin \"أحمد المدير\" appears in admin list"
+      },
+      {
+        "line": 63,
+        "unreversed": true,
+        "text": "- Shows \"3 صفحة مسموح بها\""
+      },
+      {
+        "line": 65,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 81,
+        "unreversed": true,
+        "text": "4. Click **تسجيل الدخول**"
+      },
+      {
+        "line": 85,
+        "unreversed": true,
+        "text": "- الرئيسي group: لوحة التحكم"
+      },
+      {
+        "line": 86,
+        "unreversed": true,
+        "text": "- الأعضاء group: تسجيل الحضور, الزوار"
+      },
+      {
+        "line": 88,
+        "unreversed": true,
+        "text": "- التقرير الشهري"
+      },
+      {
+        "line": 89,
+        "unreversed": true,
+        "text": "- اللاعبون"
+      },
+      {
+        "line": 90,
+        "unreversed": true,
+        "text": "- الاشتراكات"
+      },
+      {
+        "line": 91,
+        "unreversed": true,
+        "text": "- المدربون"
+      },
+      {
+        "line": 92,
+        "unreversed": true,
+        "text": "- المالية"
+      },
+      {
+        "line": 93,
+        "unreversed": true,
+        "text": "- الفروع"
+      },
+      {
+        "line": 94,
+        "unreversed": true,
+        "text": "- الإعدادات"
+      },
+      {
+        "line": 95,
+        "unreversed": true,
+        "text": "- **BottomNav shows ONLY**: لوحة التحكم, تسجيل الحضور, الزوار (plus theme toggle)"
+      },
+      {
+        "line": 97,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 114,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 122,
+        "unreversed": true,
+        "text": "3. Find \"أحمد المدير\" and click **تعديل**"
+      },
+      {
+        "line": 124,
+        "unreversed": true,
+        "text": "- ✅ المالية (finance)"
+      },
+      {
+        "line": 125,
+        "unreversed": true,
+        "text": "5. Click **حفظ**"
+      },
+      {
+        "line": 129,
+        "unreversed": true,
+        "text": "- Now **المالية** tab appears in sidebar"
+      },
+      {
+        "line": 132,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 140,
+        "unreversed": true,
+        "text": "3. Edit \"أحمد المدير\""
+      },
+      {
+        "line": 141,
+        "unreversed": true,
+        "text": "4. Toggle **حساب نشط** to OFF"
+      },
+      {
+        "line": 142,
+        "unreversed": true,
+        "text": "5. Click **حفظ**"
+      },
+      {
+        "line": 149,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 157,
+        "unreversed": true,
+        "text": "3. Find \"أحمد المدير\""
+      },
+      {
+        "line": 164,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 183,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 201,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 210,
+        "unreversed": true,
+        "text": "- Role: **مسؤول رئيسي (Super Admin)**"
+      },
+      {
+        "line": 217,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 225,
+        "unreversed": true,
+        "text": "3. Set viewport to mobile (e.g., iPhone 12, 390×844)"
+      },
+      {
+        "line": 234,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 245,
+        "unreversed": true,
+        "text": "label: 'وحدة تجريبية',"
+      },
+      {
+        "line": 248,
+        "unreversed": true,
+        "text": "group: 'النظام',"
+      },
+      {
+        "line": 256,
+        "unreversed": true,
+        "text": "- \"وحدة تجريبية\" appears in permission checkboxes"
+      },
+      {
+        "line": 260,
+        "unreversed": true,
+        "text": "**Status**: ⬜ Pass / ⬜ Fail"
+      },
+      {
+        "line": 264,
+        "unreversed": true,
+        "text": "## 📊 Test Summary"
+      },
+      {
+        "line": 268,
+        "unreversed": true,
+        "text": "| 1. Initial Login | ⬜ | |"
+      },
+      {
+        "line": 269,
+        "unreversed": true,
+        "text": "| 2. Super Admin Access | ⬜ | |"
+      },
+      {
+        "line": 270,
+        "unreversed": true,
+        "text": "| 3. Create Limited Admin | ⬜ | |"
+      },
+      {
+        "line": 271,
+        "unreversed": true,
+        "text": "| 4. Navigation Filtering | ⬜ | |"
+      },
+      {
+        "line": 272,
+        "unreversed": true,
+        "text": "| 5. Route Protection | ⬜ | |"
+      },
+      {
+        "line": 273,
+        "unreversed": true,
+        "text": "| 6. Edit Permissions | ⬜ | |"
+      },
+      {
+        "line": 274,
+        "unreversed": true,
+        "text": "| 7. Inactive Admin | ⬜ | |"
+      },
+      {
+        "line": 275,
+        "unreversed": true,
+        "text": "| 8. Delete Admin | ⬜ | |"
+      },
+      {
+        "line": 276,
+        "unreversed": true,
+        "text": "| 9. Theme Consistency | ⬜ | |"
+      },
+      {
+        "line": 277,
+        "unreversed": true,
+        "text": "| 10. RTL Layout | ⬜ | |"
+      },
+      {
+        "line": 278,
+        "unreversed": true,
+        "text": "| 11. Super Admin Full Access | ⬜ | |"
+      },
+      {
+        "line": 279,
+        "unreversed": true,
+        "text": "| 12. Mobile Responsive | ⬜ | |"
+      },
+      {
+        "line": 280,
+        "unreversed": true,
+        "text": "| 13. Tab Registry | ⬜ | |"
+      },
+      {
+        "line": 284,
+        "unreversed": true,
+        "text": "## 🐛 Known Issues / Bugs Found"
+      },
+      {
+        "line": 290,
+        "unreversed": true,
+        "text": "## 🎯 Pass Criteria"
+      },
+      {
+        "line": 296,
+        "unreversed": true,
+        "text": "## 📝 Additional Notes"
+      }
+    ]
+  }
+]

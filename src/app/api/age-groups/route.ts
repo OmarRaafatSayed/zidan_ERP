@@ -7,8 +7,8 @@ async function ensureDefaults() {
   if (count === 0) {
     await prisma.ageGroupConfig.createMany({
       data: [
-        { key: 'junior', label: 'ÙØ§Ø´Ø¦ÙÙ', labelEn: 'Juniors', order: 0 },
-        { key: 'senior', label: 'ÙØ¨Ø§Ø±',   labelEn: 'Seniors', order: 1 },
+        { key: 'junior', label: 'ناشئين', labelEn: 'Juniors', order: 0 },
+        { key: 'senior', label: 'كبار',   labelEn: 'Seniors', order: 1 },
       ],
     })
   }
