@@ -4,9 +4,9 @@ import { Download, FileSpreadsheet, Printer } from 'lucide-react'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
 
 interface ExportButtonsProps {
-  /** Called when user clicks CSV — return the sheets to download */
+  /** Called when user clicks CSV -- return the sheets to download */
   onCSV: () => { sheets: CsvSheet[]; filename: string }
-  /** Called when user clicks PDF — return print options */
+  /** Called when user clicks PDF -- return print options */
   onPDF: () => PdfOptions
   /** Label suffix shown in tooltip / button (e.g. "التقرير الشهري") */
   label?: string
@@ -59,7 +59,7 @@ export default function ExportButtons({ onCSV, onPDF, label }: ExportButtonsProp
         style={{ ...base, opacity: busy === 'csv' ? 0.55 : 1 }}
         onMouseEnter={e => {
           ;(e.currentTarget as HTMLElement).style.backgroundColor = 'var(--accent)'
-          ;(e.currentTarget as HTMLElement).style.color = 'var(--text-on-volt)'
+          ;(e.currentTarget as HTMLElement).style.color = 'var(--text-on-lime)'
           ;(e.currentTarget as HTMLElement).style.borderColor = 'var(--accent)'
         }}
         onMouseLeave={e => {
@@ -80,7 +80,7 @@ export default function ExportButtons({ onCSV, onPDF, label }: ExportButtonsProp
         style={{ ...base, opacity: busy === 'pdf' ? 0.55 : 1 }}
         onMouseEnter={e => {
           ;(e.currentTarget as HTMLElement).style.backgroundColor = 'var(--accent)'
-          ;(e.currentTarget as HTMLElement).style.color = 'var(--text-on-volt)'
+          ;(e.currentTarget as HTMLElement).style.color = 'var(--text-on-lime)'
           ;(e.currentTarget as HTMLElement).style.borderColor = 'var(--accent)'
         }}
         onMouseLeave={e => {

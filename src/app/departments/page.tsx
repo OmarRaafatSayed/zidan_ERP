@@ -1,6 +1,6 @@
 'use client'
 /**
- * Departments (الإدارات) page — Full CRUD for departments + employees.
+ * Departments (الإدارات) page -- Full CRUD for departments + employees.
  *
  * Stability rules followed:
  * - No new Date() calls during render; all date work happens in handlers/effects.
@@ -133,7 +133,7 @@ function Toast({ msg, type, onDone }: { msg: string; type: 'ok' | 'err'; onDone:
       display: 'flex', alignItems: 'center', gap: '0.5rem',
       backgroundColor: type === 'ok' ? 'var(--accent)' : 'var(--bg-card)',
       border: type === 'err' ? '1px solid var(--neon-border)' : 'none',
-      color: type === 'ok' ? 'var(--text-on-volt)' : 'var(--neon-text)',
+      color: type === 'ok' ? 'var(--text-on-lime)' : 'var(--neon-text)',
       borderRadius: '12px', padding: '0.65rem 1rem',
       boxShadow: 'var(--shadow-dropdown)',
       fontSize: '0.84rem', fontWeight: 600,
@@ -506,7 +506,7 @@ export default function DepartmentsPage() {
                           width: '40px', height: '40px', borderRadius: '12px',
                           backgroundColor: 'var(--accent)', flexShrink: 0,
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '1rem', fontWeight: 900, color: 'var(--text-on-volt)',
+                          fontSize: '1rem', fontWeight: 900, color: 'var(--text-on-lime)',
                         }}>
                           {dept.name.charAt(0)}
                         </div>
@@ -546,7 +546,7 @@ export default function DepartmentsPage() {
                         }} />
                       </button>
 
-                      {/* Action buttons — Super Admin only */}
+                      {/* Action buttons -- Super Admin only */}
                       {isSA && (
                         <div style={{ display: 'flex', gap: '0.25rem', flexShrink: 0 }}>
                           <button
@@ -850,7 +850,7 @@ export default function DepartmentsPage() {
                   required
                   style={{ ...inputStyle, minHeight: '44px' }}
                 >
-                  <option value="">{locale === 'ar' ? '— اختر القسم —' : '— Select department —'}</option>
+                  <option value="">{locale === 'ar' ? '-- اختر القسم --' : '-- Select department --'}</option>
                   {departments
                     .filter(d => d.id !== editEmp.departmentId)
                     .map(d => (

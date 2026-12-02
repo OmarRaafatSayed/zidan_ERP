@@ -2,11 +2,11 @@
 
 /* ============================================================
    BRAND CONSTANTS  (never change, never theme-swap)
-   #AFFE3D  Neon Lime   — primary accent / CTA
-   #2A8754  Deep Emerald— secondary / success accent
-   #C2BDAC  Warm Sand   — neutral accent / subtle surfaces
-   #0A0D09  Deep Black  — darkest surface / text on lime
-   #FFFFFF  Pure White  — lightest surface
+   #AFFE3D  Neon Lime   -- primary accent / CTA
+   #2A8754  Deep Emerald-- secondary / success accent
+   #C2BDAC  Warm Sand   -- neutral accent / subtle surfaces
+   #0A0D09  Deep Black  -- darkest surface / text on lime
+   #FFFFFF  Pure White  -- lightest surface
    ============================================================ */
 :root {
   --brand-lime:    #AFFE3D;
@@ -17,7 +17,7 @@
 }
 
 /* ============================================================
-   SEMANTIC DESIGN TOKENS  — DARK (default)
+   SEMANTIC DESIGN TOKENS  -- DARK (default)
    Every token used by components MUST come from here.
    ============================================================ */
 :root {
@@ -40,11 +40,8 @@
   --text-secondary: rgba(240,239,235,0.60); /* sub-labels, metadata     */
   --text-muted:     rgba(240,239,235,0.38); /* hints, placeholders      */
   --text-disabled:  rgba(240,239,235,0.22);
-  --text-on-lime:   #0A0D09;          /* text sitting on lime fill — ALWAYS dark */
+  --text-on-lime:   #0A0D09;          /* text sitting on lime fill -- ALWAYS dark */
   --text-on-emerald:#FFFFFF;          /* text sitting on emerald fill   */
-  /* legacy alias kept for any var(--text-on-volt) refs */
-  --text-on-volt:   #0A0D09;
-  --text-on-neon:   #0A0D09;
 
   /* ── Accent: Neon Lime (primary CTA / active states) ── */
   --accent:         #AFFE3D;
@@ -60,10 +57,10 @@
   --secondary-hover:  rgba(42,135,84,0.25);
 
   /* ── Neutral Accent: Warm Sand ── */
-  --neon:           #AFFE3D;          /* alias — keeps legacy var(--neon) working  */
+  --neon:           #AFFE3D;          /* alias -- keeps legacy var(--neon) working  */
   --neon-subtle:    rgba(175,254,61,0.10);
   --neon-border:    rgba(175,254,61,0.25);
-  --neon-text:      #AFFE3D;          /* lime as text — only on dark bg            */
+  --neon-text:      #AFFE3D;          /* lime as text -- only on dark bg            */
 
   /* ── Status ── */
   --status-success-bg:   rgba(42,135,84,0.18);
@@ -109,7 +106,7 @@
 }
 
 /* ============================================================
-   SEMANTIC DESIGN TOKENS  — LIGHT  [data-theme="light"]
+   SEMANTIC DESIGN TOKENS  -- LIGHT  [data-theme="light"]
    ============================================================ */
 [data-theme="light"] {
   --bg-page:        #F5F4F0;          /* warm off-white canvas          */
@@ -128,13 +125,12 @@
   --text-secondary: rgba(17,20,17,0.58);
   --text-muted:     rgba(17,20,17,0.44);
   --text-disabled:  rgba(17,20,17,0.28);
-  --text-on-lime:   #0A0D09;          /* ALWAYS dark on lime — no exceptions */
+  --text-on-lime:   #0A0D09;          /* ALWAYS dark on lime -- no exceptions */
   --text-on-emerald:#FFFFFF;
-  --text-on-volt:   #0A0D09;
-  --text-on-neon:   #0A0D09;
+  --text-on-lime:   #0A0D09;
 
-  /* Lime stays the same in light — it's dark-text only, contrast is fine */
-  --accent:         #96E832;          /* slightly deeper lime — better on white */
+  /* Lime stays the same in light -- it's dark-text only, contrast is fine */
+  --accent:         #96E832;          /* slightly deeper lime -- better on white */
   --accent-subtle:  rgba(150,232,50,0.12);
   --accent-border:  rgba(150,232,50,0.35);
   --accent-hover:   rgba(150,232,50,0.20);
@@ -148,7 +144,7 @@
   --neon:           #96E832;
   --neon-subtle:    rgba(150,232,50,0.12);
   --neon-border:    rgba(150,232,50,0.30);
-  --neon-text:      #2A6020;          /* dark green — legible on light surfaces */
+  --neon-text:      #2A6020;          /* dark green -- legible on light surfaces */
 
   --status-success-bg:   rgba(42,135,84,0.10);
   --status-success-text: #1a5c35;
@@ -328,7 +324,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 .sidebar-backdrop.open { display: block; }
 
-/* ── Sidebar drawer — RTL default (RIGHT) ── */
+/* ── Sidebar drawer -- RTL default (RIGHT) ── */
 .sidebar-drawer {
   position: fixed;
   top: 0;
@@ -347,7 +343,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 .sidebar-drawer.open { transform: translateX(0); }
 
-/* ── Sidebar drawer — LTR override (LEFT) ── */
+/* ── Sidebar drawer -- LTR override (LEFT) ── */
 [dir=ltr] .sidebar-drawer {
   right: auto;
   left: 0;
@@ -380,7 +376,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* ── Page shell ── */
 .page-shell { display: flex; flex-direction: column; min-height: 100dvh; overflow-x: hidden; }
 
-/* ── Main content — RTL default (sidebar on RIGHT) ── */
+/* ── Main content -- RTL default (sidebar on RIGHT) ── */
 .main-content {
   flex: 1; min-width: 0;
   padding: 1.25rem 1rem 3rem;
@@ -451,7 +447,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .mobile-hidden { display: none; }
 @media (min-width: 1024px) { .mobile-hidden { display: flex; } }
 
-/* Bottom navigation — mobile only */
+/* Bottom navigation -- mobile only */
 .bottom-nav { display: flex; }
 @media (min-width: 1024px) {
   .bottom-nav,
@@ -462,14 +458,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   .mobile-topbar .tap-target { opacity: 0.75; }
 }
 
-/* Finance tab strip wrapper — theme-aware background */
+/* Finance tab strip wrapper -- theme-aware background */
 .tab-strip-bg {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: 12px;
 }
 
-/* Theme transition — smooth across all surfaces */
+/* Theme transition -- smooth across all surfaces */
 *, *::before, *::after {
   transition-property: background-color, border-color, color;
   transition-duration: 0.18s;

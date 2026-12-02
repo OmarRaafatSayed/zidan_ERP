@@ -1,7 +1,7 @@
 'use client'
 /**
- * SmartSearch — shared instant-autocomplete / typeahead.
- * All colors reference CSS custom-property tokens — theme-aware.
+ * SmartSearch -- shared instant-autocomplete / typeahead.
+ * All colors reference CSS custom-property tokens -- theme-aware.
  */
 import React, { useState, useEffect, useRef, useCallback, useId } from 'react'
 import { Search, X, AlertCircle, ChevronRight } from 'lucide-react'
@@ -221,7 +221,7 @@ export default function SmartSearch({
                   backgroundColor: isActive ? 'var(--accent)' : 'var(--accent-subtle)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: '0.75rem', fontWeight: 900,
-                  color: isActive ? 'var(--text-on-volt)' : 'var(--accent)',
+                  color: isActive ? 'var(--text-on-lime)' : 'var(--accent)',
                 }}>
                   {p.name.charAt(0)}
                 </div>

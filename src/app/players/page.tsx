@@ -251,9 +251,9 @@ export default function PlayersPage() {
   function buildPDF(): PdfOptions {
     const rows = players.map((p, i) => `
       <tr><td>${i + 1}</td><td>${p.name}</td>
-      <td dir="ltr" style="text-align:right">${p.phone ?? '—'}</td>
-      <td>${p.branch?.name ?? '—'}</td><td>${ageLabel(p.ageGroup) ?? '—'}</td>
-      <td>${trainLabel(p.trainingType) ?? '—'}</td><td>${p.subscriptions.length}</td>
+      <td dir="ltr" style="text-align:right">${p.phone ?? '--'}</td>
+      <td>${p.branch?.name ?? '--'}</td><td>${ageLabel(p.ageGroup) ?? '--'}</td>
+      <td>${trainLabel(p.trainingType) ?? '--'}</td><td>${p.subscriptions.length}</td>
       <td>${p.subscriptions.some(s => s.status === 'active') ? 'نشط' : 'غير نشط'}</td></tr>`).join('')
     return {
       title: 'قائمة اللاعبين', subtitle: `${players.length} لاعب`,
@@ -338,7 +338,7 @@ export default function PlayersPage() {
                           flex: '1 1 0', minWidth: '80px', minHeight: '44px', borderRadius: '10px',
                           border: `1.5px solid ${active ? 'var(--accent)' : 'var(--border-strong)'}`,
                           backgroundColor: active ? 'var(--accent)' : 'var(--bg-surface)',
-                          color: active ? 'var(--text-on-volt)' : 'var(--text-secondary)',
+                          color: active ? 'var(--text-on-lime)' : 'var(--text-secondary)',
                           fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer', transition: 'all 0.15s',
                         }}>
                         {ag.label}
@@ -361,7 +361,7 @@ export default function PlayersPage() {
                           flex: '1 1 100px', minHeight: '54px', borderRadius: '10px',
                           border: `1.5px solid ${active ? 'var(--accent)' : 'var(--border-strong)'}`,
                           backgroundColor: active ? 'var(--accent)' : 'var(--bg-surface)',
-                          color: active ? 'var(--text-on-volt)' : 'var(--text-secondary)',
+                          color: active ? 'var(--text-on-lime)' : 'var(--text-secondary)',
                           fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer', transition: 'all 0.15s',
                           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px',
                         }}>
@@ -385,7 +385,7 @@ export default function PlayersPage() {
                       {t('players_suggested_price')}
                     </span>
                     <span style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
-                      {suggestedPrice > 0 ? `${suggestedPrice.toLocaleString()} ج` : '—'}
+                      {suggestedPrice > 0 ? `${suggestedPrice.toLocaleString()} ج` : '--'}
                     </span>
                   </div>
                 )}
@@ -477,7 +477,7 @@ export default function PlayersPage() {
                       <div style={{
                         width: '38px', height: '38px', borderRadius: '11px', flexShrink: 0,
                         backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center',
-                        justifyContent: 'center', fontSize: '0.9rem', fontWeight: 900, color: 'var(--text-on-volt)',
+                        justifyContent: 'center', fontSize: '0.9rem', fontWeight: 900, color: 'var(--text-on-lime)',
                       }}>
                         {p.name.charAt(0)}
                       </div>
@@ -640,7 +640,7 @@ export default function PlayersPage() {
                                       </div>
                                     </div>
                                   ) : (
-                                    /* Edit mode — inline */
+                                    /* Edit mode -- inline */
                                     <div style={{ padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
                                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
                                         <div>
@@ -674,7 +674,7 @@ export default function PlayersPage() {
                                           <select value={subEdit.sessionType}
                                             onChange={e => setSubEdit({ ...subEdit, sessionType: e.target.value })}
                                             style={{ ...inputStyle, minHeight: '38px', fontSize: '0.84rem' }}>
-                                            <option value="">—</option>
+                                            <option value="">--</option>
                                             {SESSION_TYPES.map(s => <option key={s} value={s}>{s}</option>)}
                                           </select>
                                         </div>

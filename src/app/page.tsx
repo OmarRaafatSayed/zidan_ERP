@@ -95,7 +95,7 @@ export default function Dashboard() {
                 fontSize: '0.84rem', fontWeight: 700,
                 border: 'none', cursor: 'pointer', minHeight: '40px',
                 backgroundColor: active ? 'var(--accent)' : 'transparent',
-                color: active ? 'var(--text-on-volt)' : 'var(--text-secondary)',
+                color: active ? 'var(--text-on-lime)' : 'var(--text-secondary)',
                 transition: 'background-color 0.15s, color 0.15s',
                 whiteSpace: 'nowrap', fontFamily: 'inherit',
               }}>
@@ -168,7 +168,7 @@ function OverviewTab({ stats }: { stats: Stats }) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   TAB 2 — التقرير
+   TAB 2 -- التقرير
 ══════════════════════════════════════════════════════════════ */
 function ReportTab({ stats }: { stats: Stats }) {
   const { t } = useLocale()
@@ -210,7 +210,7 @@ function ReportTab({ stats }: { stats: Stats }) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   TAB 3 — المالية
+   TAB 3 -- المالية
 ══════════════════════════════════════════════════════════════ */
 function FinanceTab({ stats }: { stats: Stats }) {
   const { t } = useLocale()
@@ -257,7 +257,7 @@ function FinanceTab({ stats }: { stats: Stats }) {
 
           <Spacer />
 
-          {/* المصروفات — البنود من الداتابيز */}
+          {/* المصروفات -- البنود من الداتابيز */}
           <LedgerGroup label="المصاريف" />
 
           {/* الملعب / الإيجار */}
@@ -319,12 +319,12 @@ function FinanceTab({ stats }: { stats: Stats }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               {profitable
                 ? <TrendingUp  size={16} strokeWidth={2.5} color="var(--neon)" />
-                : <TrendingDown size={16} strokeWidth={2.5} color="var(--text-on-volt)" />}
-              <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-volt)' }}>صافي الربح</span>
+                : <TrendingDown size={16} strokeWidth={2.5} color="var(--text-on-lime)" />}
+              <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-lime)' }}>صافي الربح</span>
             </div>
             <span style={{
               fontWeight: 900, fontSize: '1.1rem', fontVariantNumeric: 'tabular-nums',
-              color: profitable ? 'var(--neon)' : 'var(--text-on-volt)',
+              color: profitable ? 'var(--neon)' : 'var(--text-on-lime)',
             }}>
               {r.netProfit.toLocaleString()} ج
             </span>
@@ -353,7 +353,7 @@ function FinanceTab({ stats }: { stats: Stats }) {
                     width: '34px', height: '34px', borderRadius: '10px',
                     backgroundColor: 'var(--accent)', flexShrink: 0,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '0.75rem', fontWeight: 900, color: 'var(--text-on-volt)',
+                    fontSize: '0.75rem', fontWeight: 900, color: 'var(--text-on-lime)',
                   }}>
                     {s.coach.name.charAt(0)}
                   </div>
@@ -397,7 +397,7 @@ function FinanceTab({ stats }: { stats: Stats }) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   TAB 4 — الفروع
+   TAB 4 -- الفروع
 ══════════════════════════════════════════════════════════════ */
 function BranchesTab({ stats }: { stats: Stats }) {
   const { t } = useLocale()
@@ -472,7 +472,7 @@ function BranchesTab({ stats }: { stats: Stats }) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Expense Breakdown Panel — تاب التقرير
+   Expense Breakdown Panel -- تاب التقرير
    يعرض البنود الكاملة بغض النظر عن التصنيف
 ══════════════════════════════════════════════════════════════ */
 function ExpenseBreakdownPanel({
@@ -528,7 +528,7 @@ function ExpenseBreakdownPanel({
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
           <div style={{ width: '32px', height: '32px', borderRadius: '9px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Receipt size={15} strokeWidth={2.2} color="var(--text-on-volt)" />
+            <Receipt size={15} strokeWidth={2.2} color="var(--text-on-lime)" />
           </div>
           <h3 style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)' }}>توزيع المصروفات</h3>
         </div>
@@ -594,10 +594,10 @@ function ExpenseBreakdownPanel({
             border: r.netProfit >= 0 ? 'none' : '1.5px solid var(--accent-border)',
             marginTop: '0.25rem',
           }}>
-            <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-volt)' }}>
+            <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-lime)' }}>
               = صافي الربح
             </span>
-            <span style={{ fontWeight: 900, fontSize: '1.1rem', fontVariantNumeric: 'tabular-nums', color: r.netProfit >= 0 ? 'var(--neon)' : 'var(--text-on-volt)' }}>
+            <span style={{ fontWeight: 900, fontSize: '1.1rem', fontVariantNumeric: 'tabular-nums', color: r.netProfit >= 0 ? 'var(--neon)' : 'var(--text-on-lime)' }}>
               {r.netProfit.toLocaleString()} ج
             </span>
           </div>
@@ -703,7 +703,7 @@ function PanelCard({ icon: Icon, title, accessory, children }: {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', padding: '1.125rem 1.375rem', borderBottom: '1px solid var(--border-default)', flexWrap: 'wrap', rowGap: '0.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', minWidth: 0 }}>
           <div style={{ width: '32px', height: '32px', borderRadius: '9px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Icon size={15} strokeWidth={2.2} color="var(--text-on-volt)" />
+            <Icon size={15} strokeWidth={2.2} color="var(--text-on-lime)" />
           </div>
           <h3 style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>{title}</h3>
         </div>

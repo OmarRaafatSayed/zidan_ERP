@@ -17,9 +17,7 @@ export async function GET(req: Request) {
 
     const visitors = await prisma.visitor.findMany({
       where: { visitDate: { gte: startDate, lte: endDate } },
-      include: {
-        subscription: true,
-      },
+      include: { subscription: true },
       orderBy: { visitDate: 'desc' },
     })
 
@@ -42,14 +40,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'name is required' }, { status: 400 })
     }
 
+    // Clear socialPlatform when source is not "social"
+    const socialPlatform =
+      body.source === 'social' ? (body.socialPlatform?.trim() || null) : null
+
     const visitor = await prisma.visitor.create({
       data: {
         name:                body.name.trim(),
-        phone:               body.phone?.trim()      || null,
-        source:              body.source?.trim()     || null,
-        referredBy:          body.referredBy?.trim() || null,
-        referredByPlayerId:  body.referredByPlayerId ? parseInt(body.referredByPlayerId) : null,
-        notes:               body.notes?.trim()      || null,
+        phone:               body.phone?.trim()       || null,
+        source:              body.source?.trim()      || null,
+        socialPlatform,
+        referredBy:          body.referredBy?.trim()  || null,
+        referredByPlayerId:  body.referredByPlayerId  ? parseInt(body.referredByPlayerId) : null,
+        notes:               body.notes?.trim()       || null,
         visitDate:           body.visitDate ? new Date(body.visitDate) : new Date(),
         branchId:            body.branchId  ? parseInt(body.branchId)  : null,
         ageGroupKey:         body.ageGroupKey?.trim() || null,

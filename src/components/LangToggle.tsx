@@ -1,6 +1,6 @@
 'use client'
 /**
- * LangToggle — one-click AR ↔ EN switcher.
+ * LangToggle -- one-click AR ↔ EN switcher.
  * variant="sidebar"  → pill in sidebar footer (matches ThemeToggle style)
  * variant="nav"      → compact tile in mobile bottom nav / more sheet
  * variant="inline"   → small badge button for header / quick-controls
@@ -125,7 +125,7 @@ export default function LangToggle({
         flexShrink: 0,
         fontSize: '0.6rem',
         fontWeight: 900,
-        color: 'var(--text-on-volt)',
+        color: 'var(--text-on-lime)',
         letterSpacing: '0.02em',
       }}>
         {isAr ? 'EN' : 'عر'}

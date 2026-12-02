@@ -1,6 +1,6 @@
 'use client'
 /**
- * TargetsVsActual — comparison panel used in the Monthly Report page.
+ * TargetsVsActual -- comparison panel used in the Monthly Report page.
  *
  * Shows:
  *  - Target vs. Actual bar chart (pure CSS, no external lib)
@@ -8,7 +8,7 @@
  *  - Status badge: exceeded / on-target / below / no-target
  *
  * Receives pre-computed AchievementRow[] from targetMetrics.ts so this
- * component is purely presentational — no business logic inside.
+ * component is purely presentational -- no business logic inside.
  */
 import type { Dict } from '@/lib/i18n'
 import { Target } from 'lucide-react'
@@ -172,7 +172,7 @@ function ComparisonTable({ rows, fmt, currency }: {
                 <td style={{ padding: '0.55rem 0.75rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
                   {hasTarget
                     ? `${fmt(row.target!)}${row.def.isPct ? '%' : ' ' + currency}`
-                    : <span style={{ color: 'var(--text-disabled)' }}>—</span>}
+                    : <span style={{ color: 'var(--text-disabled)' }}>--</span>}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem', color: 'var(--text-primary)', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                   {row.def.isPct ? `${row.actual}%` : `${fmt(row.actual)} ${currency}`}
@@ -180,10 +180,10 @@ function ComparisonTable({ rows, fmt, currency }: {
                 <td style={{ padding: '0.55rem 0.75rem', color: varColor, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                   {row.variance !== null
                     ? `${row.variance >= 0 ? '+' : ''}${row.def.isPct ? row.variance.toFixed(1) + '%' : fmt(row.variance) + ' ' + currency}`
-                    : <span style={{ color: 'var(--text-disabled)' }}>—</span>}
+                    : <span style={{ color: 'var(--text-disabled)' }}>--</span>}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem', color: c.text, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-                  {row.achievementPct !== null ? `${row.achievementPct.toFixed(1)}%` : '—'}
+                  {row.achievementPct !== null ? `${row.achievementPct.toFixed(1)}%` : '--'}
                 </td>
                 <td style={{ padding: '0.55rem 0.75rem' }}>
                   <StatusBadge status={row.status} kind={row.def.kind} t={t} />
@@ -273,7 +273,7 @@ export default function TargetsVsActual({ rows, currency = 'ج.م' }: Props) {
             backgroundColor: 'var(--accent)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <Target size={15} strokeWidth={2.2} color="var(--text-on-volt)" />
+            <Target size={15} strokeWidth={2.2} color="var(--text-on-lime)" />
           </div>
           <h3 style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
             {t('target_vs_actual_title')}

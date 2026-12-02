@@ -289,7 +289,7 @@ export default function FinancePage() {
               fontSize: '0.84rem', fontWeight: 700, border: 'none', cursor: 'pointer',
               minHeight: '44px',
               backgroundColor: tab === key ? 'var(--accent)' : 'transparent',
-              color: tab === key ? 'var(--text-on-volt)' : 'var(--text-secondary)',
+              color: tab === key ? 'var(--text-on-lime)' : 'var(--text-secondary)',
               boxShadow: tab === key ? 'var(--shadow-sm)' : 'none',
               transition: 'background-color 0.15s, color 0.15s',
               whiteSpace: 'nowrap',
@@ -537,9 +537,9 @@ export default function FinancePage() {
                     backgroundColor: 'var(--accent)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                   }}>
-                    <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
+                    <Target size={13} strokeWidth={2.5} color="var(--text-on-lime)" />
                   </div>
-                  <CardTitle>{t('target_set_title')} — {monthName(month)} {year}</CardTitle>
+                  <CardTitle>{t('target_set_title')} -- {monthName(month)} {year}</CardTitle>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {hasTargets && (
@@ -592,7 +592,7 @@ export default function FinancePage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
               <span style={{ display: 'block', width: '3px', height: '14px', borderRadius: '99px', backgroundColor: 'var(--accent)', flexShrink: 0 }} />
               <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                {t('target_vs_actual_title')} — {monthName(month)} {year}
+                {t('target_vs_actual_title')} -- {monthName(month)} {year}
               </span>
             </div>
 
@@ -635,7 +635,7 @@ export default function FinancePage() {
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
+                  <Target size={13} strokeWidth={2.5} color="var(--text-on-lime)" />
                 </div>
                 <CardTitle>الهدف الشهري الافتراضي</CardTitle>
               </div>
@@ -678,9 +678,9 @@ export default function FinancePage() {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <div style={{ width: '28px', height: '28px', borderRadius: '8px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <Target size={13} strokeWidth={2.5} color="var(--text-on-volt)" />
+                    <Target size={13} strokeWidth={2.5} color="var(--text-on-lime)" />
                   </div>
-                  <CardTitle>{t('target_set_title')} — {monthName(month)} {year}</CardTitle>
+                  <CardTitle>{t('target_set_title')} -- {monthName(month)} {year}</CardTitle>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   {Object.values(targets).some(v => v > 0) && (

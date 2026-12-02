@@ -58,6 +58,7 @@ model Visitor {
   name               String
   phone              String?
   source             String?   // source key e.g. "referral", "social", "walk_in", "call", "other"
+  socialPlatform     String?   // set when source = "social": "facebook"|"instagram"|"tiktok"|"youtube"
   referredBy         String?   // free-text fallback (legacy / non-player referrals)
   referredByPlayerId Int?      // FK → Player.id when source = "referral"
   notes              String?

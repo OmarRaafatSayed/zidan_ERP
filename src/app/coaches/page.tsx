@@ -16,7 +16,7 @@ interface Coach {
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
 
 export default function CoachesPage() {
-  // Lazy initialisers — evaluated client-side only, not during SSR render.
+  // Lazy initialisers -- evaluated client-side only, not during SSR render.
   const [coaches,      setCoaches]      = useState<Coach[]>([])
   const [showAddCoach, setShowAddCoach] = useState(false)
   const [showSalary,   setShowSalary]   = useState<number | null>(null)
@@ -120,7 +120,7 @@ export default function CoachesPage() {
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <div style={{ width: '4px', height: '20px', borderRadius: '99px', backgroundColor: 'var(--color-neon-beam)', flexShrink: 0 }} />
-              <CardTitle>صرف مرتب — {selectedCoach.name}</CardTitle>
+              <CardTitle>صرف مرتب -- {selectedCoach.name}</CardTitle>
             </div>
           </CardHeader>
           <CardContent>
@@ -211,7 +211,7 @@ export default function CoachesPage() {
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '1rem', paddingTop: '0.5rem', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
                   <div style={{ width: '38px', height: '38px', borderRadius: '10px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <PersonStanding size={19} strokeWidth={2} color="var(--text-on-volt)" />
+                    <PersonStanding size={19} strokeWidth={2} color="var(--text-on-lime)" />
                   </div>
                   <div style={{ minWidth: 0 }}>
                     <p style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{coach.name}</p>
@@ -235,7 +235,7 @@ export default function CoachesPage() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem', marginBottom: '1rem' }}>
                 <div style={{ padding: '0.75rem', borderRadius: '10px', backgroundColor: 'var(--accent)' }}>
                   <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.65)', marginBottom: '0.2rem' }}>الراتب الأساسي</p>
-                  <p style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-on-volt)', fontVariantNumeric: 'tabular-nums' }}>{coach.baseSalary.toLocaleString()} ج</p>
+                  <p style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-on-lime)', fontVariantNumeric: 'tabular-nums' }}>{coach.baseSalary.toLocaleString()} ج</p>
                 </div>
                 <div style={{ padding: '0.75rem', borderRadius: '10px', backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--accent-border)' }}>
                   <p style={{ fontSize: '0.68rem', color: 'var(--accent)', marginBottom: '0.2rem' }}>نسبة البونص</p>

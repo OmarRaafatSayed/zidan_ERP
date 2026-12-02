@@ -345,7 +345,7 @@ export default function ReportPage() {
                 marginBottom: '1rem',
               }}>
                 <h4 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>
-                  {t('target_set_title')} — {monthLabel}
+                  {t('target_set_title')} -- {monthLabel}
                 </h4>
                 <TargetEditor
                   month={month} year={year}
@@ -405,7 +405,7 @@ function ExpenseBreakdownCard({
         backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)',
         color: 'var(--text-muted)', fontSize: '0.84rem',
       }}>
-        لا توجد مصاريف مسجلة هذا الشهر — أضف بنوداً من صفحة المالية
+        لا توجد مصاريف مسجلة هذا الشهر -- أضف بنوداً من صفحة المالية
       </div>
     )
   }
@@ -423,7 +423,7 @@ function ExpenseBreakdownCard({
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
           <div style={{ width: '32px', height: '32px', borderRadius: '9px', backgroundColor: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Receipt size={15} strokeWidth={2.2} color="var(--text-on-volt)" />
+            <Receipt size={15} strokeWidth={2.2} color="var(--text-on-lime)" />
           </div>
           <h3 style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)' }}>توزيع المصروفات</h3>
         </div>
@@ -471,8 +471,8 @@ function ExpenseBreakdownCard({
             backgroundColor: r.netProfit >= 0 ? 'var(--accent)' : 'var(--accent-subtle)',
             border: r.netProfit >= 0 ? 'none' : '1.5px solid var(--accent-border)',
           }}>
-            <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-volt)' }}>= صافي الربح</span>
-            <span style={{ fontWeight: 900, fontSize: '1.1rem', fontVariantNumeric: 'tabular-nums', color: r.netProfit >= 0 ? 'var(--neon)' : 'var(--text-on-volt)' }}>
+            <span style={{ fontWeight: 800, fontSize: '0.875rem', color: 'var(--text-on-lime)' }}>= صافي الربح</span>
+            <span style={{ fontWeight: 900, fontSize: '1.1rem', fontVariantNumeric: 'tabular-nums', color: r.netProfit >= 0 ? 'var(--neon)' : 'var(--text-on-lime)' }}>
               {r.netProfit.toLocaleString()} ج
             </span>
           </div>

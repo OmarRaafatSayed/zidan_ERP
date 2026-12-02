@@ -23,7 +23,7 @@ export default function CheckInPage() {
   const [branches,  setBranches]  = useState<Branch[]>([])
   const [checkIns,  setCheckIns]  = useState<CheckIn[]>([])
 
-  /* branch selector — empty string = "اختر الفرع", ALL_BRANCHES = "الكل" */
+  /* branch selector -- empty string = "اختر الفرع", ALL_BRANCHES = "الكل" */
   const [branchId,  setBranchId]  = useState('')
 
   /* SmartSearch state */
@@ -41,7 +41,7 @@ export default function CheckInPage() {
 
   function loadToday() {
     // new Date() is called inside a plain function that is only ever
-    // invoked from useEffect or event handlers — never during render.
+    // invoked from useEffect or event handlers -- never during render.
     const today = new Date().toISOString().split('T')[0]
     fetch(`/api/checkin?date=${today}`).then(r => r.json()).then(setCheckIns)
   }
@@ -71,7 +71,7 @@ export default function CheckInPage() {
     /* keep the query so the search re-fires against all branches */
   }, [])
 
-  /* Actual branchId to send to API — null when "all" or nothing selected */
+  /* Actual branchId to send to API -- null when "all" or nothing selected */
   const apibranchId =
     branchId === '' || branchId === ALL_BRANCHES ? null : branchId
 
@@ -97,7 +97,7 @@ export default function CheckInPage() {
     }
 
     if (selected) {
-      /* Confirmed pick — send by ID to avoid ambiguity */
+      /* Confirmed pick -- send by ID to avoid ambiguity */
       payload.playerId = selected.id
     } else if (isPhone) {
       payload.phone = query.trim()
@@ -198,7 +198,7 @@ export default function CheckInPage() {
                       اختر الفرع...
                     </option>
                     <option value={ALL_BRANCHES} style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
-                      🔍 الكل — كل الفروع
+                      🔍 الكل -- كل الفروع
                     </option>
                     {branches.map(b => (
                       <option key={b.id} value={b.id} style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
@@ -216,7 +216,7 @@ export default function CheckInPage() {
                 )}
               </div>
 
-              {/* Smart search — branch-aware */}
+              {/* Smart search -- branch-aware */}
               <SmartSearch
                 label="بحث سريع (موبايل أو اسم)"
                 placeholder="اكتب رقم الموبايل أو الاسم..."
@@ -245,7 +245,7 @@ export default function CheckInPage() {
                     width: '28px', height: '28px', borderRadius: '8px', flexShrink: 0,
                     backgroundColor: 'var(--accent)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '0.75rem', fontWeight: 900, color: 'var(--text-on-volt)',
+                    fontSize: '0.75rem', fontWeight: 900, color: 'var(--text-on-lime)',
                   }}>
                     {selected.name.charAt(0)}
                   </div>
