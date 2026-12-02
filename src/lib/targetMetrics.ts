@@ -1,4 +1,4 @@
-﻿﻿/**
+﻿﻿﻿/**
  * targetMetrics.ts
  * â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
  * Pure calculation layer for Monthly Targets vs. Actual comparison.
@@ -39,7 +39,7 @@ export interface MetricDef {
 }
 
 export const METRIC_DEFS: MetricDef[] = [
-  // â”â” Income â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”ï¿½ï¿½ï¿½â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+  // â”â” Income â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   { key: 'totalIncome',           labelAr: 'إجمالي الدخل',          labelEn: 'Total Income',          kind: 'income',  group: 'income'  },
   { key: 'incomeFromSubscription',labelAr: 'دخل الاشتراكات',         labelEn: 'Subscription Income',   kind: 'income',  group: 'income'  },
   { key: 'otherRevenues',         labelAr: 'إيرادات جانبية',         labelEn: 'Side Income',           kind: 'income',  group: 'income'  },
