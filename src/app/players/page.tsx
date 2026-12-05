@@ -384,7 +384,7 @@ export default function PlayersPage() {
                     <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                       {t('players_suggested_price')}
                     </span>
-                    <span style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>
                       {suggestedPrice > 0 ? `${suggestedPrice.toLocaleString()} ج` : ' �'}
                     </span>
                   </div>
@@ -435,7 +435,7 @@ export default function PlayersPage() {
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Users size={17} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+              <Users size={17} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
               <CardTitle>قائمة اللاعبين</CardTitle>
             </div>
             {players.length > 0 && (
@@ -493,7 +493,7 @@ export default function PlayersPage() {
                             </span>
                           )}
                           {ag && <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '1px 6px', borderRadius: '6px', backgroundColor: 'var(--bg-surface-2)', color: 'var(--text-secondary)' }}>{ag}</span>}
-                          {tt && <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '1px 6px', borderRadius: '6px', backgroundColor: 'var(--accent-subtle)', color: 'var(--accent)' }}>{tt}</span>}
+                          {tt && <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '1px 6px', borderRadius: '6px', backgroundColor: 'var(--accent-subtle)', color: 'var(--accent-fg)' }}>{tt}</span>}
                           {latestSub && <Badge variant={statusVariant(latestSub.status)}>{statusLabel(latestSub.status)}</Badge>}
                         </div>
                       </button>
@@ -540,7 +540,7 @@ export default function PlayersPage() {
                                 display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
                                 padding: '0.3rem 0.75rem', borderRadius: '8px', fontSize: '0.75rem',
                                 fontWeight: 700, border: '1.5px solid var(--accent)',
-                                backgroundColor: 'var(--accent-subtle)', color: 'var(--accent)',
+                                backgroundColor: 'var(--accent-subtle)', color: 'var(--accent-fg)',
                                 cursor: 'pointer',
                               }}>
                               <PlusCircle size={13} strokeWidth={2.5} />
@@ -623,7 +623,7 @@ export default function PlayersPage() {
                                         </p>
                                       </div>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
-                                        <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+                                        <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>
                                           {s.amount.toLocaleString()} ج
                                         </span>
                                         <Badge variant={statusVariant(s.status)}>{statusLabel(s.status)}</Badge>
@@ -739,7 +739,7 @@ function DetailChip({ icon: Icon, label, value, ltr }: {
       padding: '0.5rem 0.625rem', borderRadius: '8px',
       backgroundColor: 'var(--bg-surface-2)',
     }}>
-      <Icon size={13} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: '1px' }} />
+      <Icon size={13} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0, marginTop: '1px' }} />
       <div style={{ minWidth: 0 }}>
         <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginBottom: '1px' }}>{label}</p>
         <p style={{

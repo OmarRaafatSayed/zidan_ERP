@@ -20,13 +20,11 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
   useEffect(() => { setYear(new Date().getFullYear()) }, [])
   useEffect(() => { setMounted(true) }, [])
 
-  // Defer auth-dependent nav to after mount so SSR and first client
-  // render both see an empty nav  � eliminating the hydration mismatch.
   const navGroups = mounted ? getGroupedVisibleTabs(admin) : []
 
   return (
     <>
-      {/* â”â” Brand â”â” */}
+      {/* Brand */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: '0.75rem',
         padding: '1.125rem 1.25rem',
@@ -35,22 +33,22 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
       }}>
         <div style={{
           width: '36px', height: '36px', borderRadius: '10px',
-          backgroundColor: 'var(--accent)',
+          backgroundColor: 'var(--secondary)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}>
-          <span style={{ color: 'var(--text-on-volt)', fontWeight: 900, fontSize: '0.95rem' }}>Z</span>
+          <span style={{ color: '#FFFFFF', fontWeight: 900, fontSize: '0.95rem' }}>Z</span>
         </div>
         <div>
           <div style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.9rem', lineHeight: 1.2 }}>
             {t('brand_name')}
           </div>
-          <div style={{ color: 'var(--neon-text)', fontSize: '0.65rem', fontWeight: 600, marginTop: '1px' }}>
+          <div style={{ color: 'var(--accent-fg)', fontSize: '0.65rem', fontWeight: 600, marginTop: '1px' }}>
             {t('brand_tagline')}
           </div>
         </div>
       </div>
 
-      {/* â”â” Nav groups â”â” */}
+      {/* Nav groups */}
       <nav
         style={{
           flex: 1, padding: '0.5rem 0.625rem', overflowY: 'auto',
@@ -79,8 +77,8 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
                     padding: '0.6rem 0.875rem', borderRadius: '10px',
                     fontSize: '0.875rem', fontWeight: active ? 700 : 500,
                     textDecoration: 'none', minHeight: '44px',
-                    backgroundColor: active ? 'var(--accent)' : 'transparent',
-                    color: active ? 'var(--text-on-volt)' : 'var(--text-muted)',
+                    backgroundColor: active ? 'var(--secondary)' : 'transparent',
+                    color: active ? '#FFFFFF' : 'var(--text-muted)',
                     position: 'relative',
                     transition: 'background-color 0.12s, color 0.12s',
                   }}
@@ -104,7 +102,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
                       left:  dir === 'ltr' ? 0 : 'auto',
                       top: '50%', transform: 'translateY(-50%)',
                       width: '3px', height: '55%', borderRadius: '99px',
-                      backgroundColor: 'var(--neon)',
+                      backgroundColor: 'var(--accent)',
                     }} />
                   )}
                   <tab.Icon size={17} strokeWidth={active ? 2.2 : 1.8} />
@@ -116,7 +114,7 @@ function DrawerContents({ onLinkClick }: { onLinkClick?: () => void }) {
         ))}
       </nav>
 
-      {/* â”â” Footer â”â” */}
+      {/* Footer */}
       <div style={{
         padding: '0.75rem 0.875rem',
         borderTop: '1px solid var(--border-default)',
@@ -155,10 +153,10 @@ export function MobileTopBar({ onOpen }: { onOpen: () => void }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
         <div style={{
           width: '30px', height: '30px', borderRadius: '8px',
-          backgroundColor: 'var(--accent)',
+          backgroundColor: 'var(--secondary)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <span style={{ color: 'var(--text-on-volt)', fontWeight: 900, fontSize: '0.85rem' }}>Z</span>
+          <span style={{ color: '#FFFFFF', fontWeight: 900, fontSize: '0.85rem' }}>Z</span>
         </div>
         <span style={{ color: 'var(--text-primary)', fontWeight: 800, fontSize: '0.9rem' }}>{t('brand_name')}</span>
       </div>

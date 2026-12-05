@@ -3,13 +3,12 @@ import { useEffect, useState, useCallback } from 'react'
 import {
   Banknote, ShoppingBag, Wallet, TrendingUp, TrendingDown,
   Users, Eye, UserCheck, RefreshCw, UserPlus, Megaphone,
-  BarChart2, Receipt, Target,
+  BarChart2, Receipt,
 } from 'lucide-react'
 import StatCard from '@/components/StatCard'
 import PageHeader from '@/components/PageHeader'
 import ExportButtons from '@/components/ExportButtons'
 import TargetsVsActual from '@/components/TargetsVsActual'
-import TargetEditor from '@/components/TargetEditor'
 import type { MonthlyReport } from '@/lib/reportMetrics'
 import type { CsvSheet, PdfOptions } from '@/lib/export'
 import { fmt } from '@/lib/export'
@@ -50,7 +49,6 @@ export default function ReportPage() {
 
   // â”â” Monthly targets â”â”
   const [targets,       setTargets]       = useState<TargetMap>({})
-  const [showEditor,    setShowEditor]    = useState(false)
 
   const loadTargets = useCallback(async () => {
     if (!ready) return
@@ -318,41 +316,6 @@ export default function ReportPage() {
 
           {/* â”â” Targets vs. Actual â”â” */}
           <Section label={t('target_vs_actual_title')}>
-            {/* Edit targets toggle */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
-              <button
-                onClick={() => setShowEditor(e => !e)}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-                  padding: '0.45rem 0.875rem', borderRadius: '8px',
-                  border: '1.5px solid var(--border-strong)',
-                  backgroundColor: showEditor ? 'var(--accent-subtle)' : 'var(--bg-surface)',
-                  color: showEditor ? 'var(--accent)' : 'var(--text-secondary)',
-                  fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
-                <Target size={14} strokeWidth={2.2} />
-                {t('target_edit_btn')}
-              </button>
-            </div>
-
-            {/* Editor panel */}
-            {showEditor && (
-              <div style={{
-                backgroundColor: 'var(--bg-card)', borderRadius: '14px',
-                border: '1px solid var(--border-default)', padding: '1.25rem 1.375rem',
-                marginBottom: '1rem',
-              }}>
-                <h4 style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>
-                  {t('target_set_title')}  � {monthLabel}
-                </h4>
-                <TargetEditor
-                  month={month} year={year}
-                  onSaved={loadTargets}
-                />
-              </div>
-            )}
 
             {/* Comparison chart + table */}
             <TargetsVsActual
@@ -427,7 +390,7 @@ function ExpenseBreakdownCard({
           </div>
           <h3 style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)' }}>توزيع المصروفات</h3>
         </div>
-        <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+        <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>
           {grandTotal.toLocaleString()} ج إجمالي
         </span>
       </div>

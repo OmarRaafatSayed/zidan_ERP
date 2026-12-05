@@ -307,7 +307,7 @@ export default function FinancePage() {
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <PlusCircle size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <PlusCircle size={15} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
                 <CardTitle>إضافة بند مصروف</CardTitle>
               </div>
             </CardHeader>
@@ -401,7 +401,7 @@ export default function FinancePage() {
                           )}
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
-                          <span style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>
                             {amount.toLocaleString()} ج
                           </span>
                           <button
@@ -418,7 +418,7 @@ export default function FinancePage() {
                   })}
                   <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.75rem', borderTop: '1.5px solid var(--border-default)', fontWeight: 800, fontSize: '0.875rem' }}>
                     <span style={{ color: 'var(--text-primary)' }}>الإجمالي</span>
-                    <span style={{ color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>{totalExpenses.toLocaleString()} ج</span>
+                    <span style={{ color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>{totalExpenses.toLocaleString()} ج</span>
                   </div>
                 </div>
               )}
@@ -433,7 +433,7 @@ export default function FinancePage() {
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <ShoppingBag size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <ShoppingBag size={15} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
                 <CardTitle>إضافة إيراد جانبي</CardTitle>
               </div>
             </CardHeader>
@@ -476,7 +476,7 @@ export default function FinancePage() {
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <CardTitle>الإيرادات الجانبية</CardTitle>
-                <span style={{ fontWeight: 900, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                <span style={{ fontWeight: 900, fontSize: '0.95rem', color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
                   {sideTotal.toLocaleString()} ج
                 </span>
               </div>
@@ -503,7 +503,7 @@ export default function FinancePage() {
                         </p>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
-                        <span style={{ fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+                        <span style={{ fontWeight: 800, color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>
                           {s.amount.toLocaleString()} ج
                         </span>
                         <button onClick={() => delSide(s.id)}
@@ -604,7 +604,7 @@ export default function FinancePage() {
                 fontSize: '0.875rem',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
               }}>
-                <RefreshCw size={16} strokeWidth={2} style={{ animation: 'spin 1s linear infinite', color: 'var(--accent)' }} />
+                <RefreshCw size={16} strokeWidth={2} style={{ animation: 'spin 1s linear infinite', color: 'var(--accent-fg)' }} />
                 {t('target_loading_report')}
               </div>
             ) : report ? (

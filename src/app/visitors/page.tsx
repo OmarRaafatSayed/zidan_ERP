@@ -782,7 +782,7 @@ export default function VisitorsPage() {
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-              <Users size={17} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+              <Users size={17} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
               <CardTitle>قائمة الزوار</CardTitle>
             </div>
             {data && data.total > 0 && (
@@ -1008,7 +1008,7 @@ function ConvertModal({
         {success ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '2.5rem 1.5rem', gap: '0.75rem', textAlign: 'center' }}>
             <div style={{ width: '56px', height: '56px', borderRadius: '18px', backgroundColor: 'var(--status-success-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <CheckCircle size={28} strokeWidth={2} style={{ color: 'var(--accent)' }} />
+              <CheckCircle size={28} strokeWidth={2} style={{ color: 'var(--accent-fg)' }} />
             </div>
             <p style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>تم التحويل بنجاح!</p>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>

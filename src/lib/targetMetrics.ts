@@ -46,16 +46,8 @@ export const METRIC_DEFS: MetricDef[] = [
   { key: 'netProfit',             labelAr: 'صافي الربح',             labelEn: 'Net Profit',            kind: 'income',  group: 'income'  },
 
   // â”â” Expenses â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-  { key: 'expenses.total',        labelAr: 'إجمالي المصاريف',        labelEn: 'Total Expenses',        kind: 'expense', group: 'expense' },
-  { key: 'expenses.field',        labelAr: 'المنشأة / الإيجار',      labelEn: 'Venue / Rent',          kind: 'expense', group: 'expense' },
-  { key: 'expenses.salaries',     labelAr: 'رواتب المدربين',          labelEn: 'Coach Salaries',        kind: 'expense', group: 'expense' },
-  { key: 'expenses.tools',        labelAr: 'الأدوات والمعدات',       labelEn: 'Tools & Equipment',     kind: 'expense', group: 'expense' },
-  { key: 'expenses.meetings',     labelAr: 'الاجتماعات والسفر',      labelEn: 'Meetings & Travel',     kind: 'expense', group: 'expense' },
-  { key: 'expenses.marketing',    labelAr: 'التسويق والإعلانات',     labelEn: 'Marketing & Ads',       kind: 'expense', group: 'expense' },
 
   // â”â” Players â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-  { key: 'playersCount',          labelAr: 'عدد اللاعبين',           labelEn: 'Player Count',          kind: 'income',  group: 'players' },
-  { key: 'customerAcquisition',   labelAr: 'عملاء جدد مكتسبون',      labelEn: 'New Customers',         kind: 'income',  group: 'players' },
 
   // â”â” Visits & Retention â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
   { key: 'visits',                labelAr: 'إجمالي الزيارات',        labelEn: 'Total Visits',          kind: 'income',  group: 'visits'  },
@@ -90,12 +82,6 @@ export interface AchievementRow {
 // Extract an actual value from MonthlyReport by metric key
 // â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
 function extractActual(report: MonthlyReport, key: string): number {
-  if (key === 'expenses.total')     return report.expenses.total
-  if (key === 'expenses.field')     return report.expenses.field
-  if (key === 'expenses.salaries')  return report.expenses.salaries
-  if (key === 'expenses.tools')     return report.expenses.tools
-  if (key === 'expenses.meetings')  return report.expenses.meetings
-  if (key === 'expenses.marketing') return report.expenses.marketing
   if (key === 'customerRetention')  return report.customerRetention.percentage
   if (key === 'acquisitionFromVisits') return report.acquisitionFromVisits.percentage
 

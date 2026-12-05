@@ -12,10 +12,6 @@ interface StatCardProps {
   trend?: { label: string; positive: boolean }
 }
 
-/**
- * All color values reference CSS custom properties from globals.css.
- * They respond automatically to light/dark theme switching.
- */
 const schemes: Record<StatCardColor, {
   card: React.CSSProperties
   iconWrap: React.CSSProperties
@@ -25,51 +21,51 @@ const schemes: Record<StatCardColor, {
   hintColor: string
   divider: string
 }> = {
-  /* Volt Blue fill   primary brand card */
+  /* Primary — emerald fill. Readable, not eye-burning lime. */
   blue: {
-    card:       { backgroundColor: 'var(--accent)', border: 'none', boxShadow: 'none' },
+    card:       { backgroundColor: 'var(--secondary)', border: 'none', boxShadow: 'none' },
     iconWrap:   { backgroundColor: 'rgba(255,255,255,0.15)' },
-    iconColor:  'var(--text-on-volt)',
-    valueColor: 'var(--text-on-volt)',
-    labelColor: 'rgba(255,255,255,0.65)',
-    hintColor:  'rgba(255,255,255,0.45)',
+    iconColor:  '#FFFFFF',
+    valueColor: '#FFFFFF',
+    labelColor: 'rgba(255,255,255,0.72)',
+    hintColor:  'rgba(255,255,255,0.50)',
     divider:    'rgba(255,255,255,0.18)',
   },
-  /* Neon accent   dark card, neon text only (no full neon fill) */
+  /* Accent highlight — lime border, plain text value */
   yellow: {
-    card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--neon-border)', boxShadow: 'var(--shadow-sm)' },
-    iconWrap:   { backgroundColor: 'var(--neon-subtle)' },
-    iconColor:  'var(--neon-text)',
-    valueColor: 'var(--neon-text)',
-    labelColor: 'var(--text-secondary)',
-    hintColor:  'var(--text-muted)',
-    divider:    'var(--border-default)',
-  },
-  /* Success / positive   volt blue border accent */
-  green: {
-    card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--accent)', boxShadow: 'var(--shadow-sm)' },
+    card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--accent-border)', boxShadow: 'var(--shadow-sm)' },
     iconWrap:   { backgroundColor: 'var(--accent-subtle)' },
-    iconColor:  'var(--accent)',
+    iconColor:  'var(--accent-fg)',
     valueColor: 'var(--text-primary)',
     labelColor: 'var(--text-secondary)',
     hintColor:  'var(--text-muted)',
     divider:    'var(--border-default)',
   },
-  /* Loss / alert   neon border, neon value */
-  red: {
-    card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--neon-border)', boxShadow: 'var(--shadow-sm)' },
-    iconWrap:   { backgroundColor: 'var(--neon-subtle)' },
-    iconColor:  'var(--neon-text)',
-    valueColor: 'var(--neon-text)',
+  /* Success / positive */
+  green: {
+    card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--secondary-border)', boxShadow: 'var(--shadow-sm)' },
+    iconWrap:   { backgroundColor: 'var(--secondary-subtle)' },
+    iconColor:  'var(--secondary)',
+    valueColor: 'var(--text-primary)',
     labelColor: 'var(--text-secondary)',
     hintColor:  'var(--text-muted)',
     divider:    'var(--border-default)',
   },
-  /* Muted   secondary context */
+  /* Loss / alert */
+  red: {
+    card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid rgba(220,60,60,0.25)', boxShadow: 'var(--shadow-sm)' },
+    iconWrap:   { backgroundColor: 'var(--status-danger-bg)' },
+    iconColor:  'var(--status-danger-text)',
+    valueColor: 'var(--status-danger-text)',
+    labelColor: 'var(--text-secondary)',
+    hintColor:  'var(--text-muted)',
+    divider:    'var(--border-default)',
+  },
+  /* Muted — secondary context */
   muted: {
     card:       { backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-default)', boxShadow: 'var(--shadow-sm)' },
     iconWrap:   { backgroundColor: 'var(--bg-surface)' },
-    iconColor:  'var(--accent)',
+    iconColor:  'var(--accent-fg)',
     valueColor: 'var(--text-primary)',
     labelColor: 'var(--text-secondary)',
     hintColor:  'var(--text-muted)',
@@ -134,9 +130,9 @@ export default function StatCard({
               <span style={{
                 display: 'inline-flex', alignItems: 'center', gap: '0.2rem',
                 fontSize: '0.72rem', fontWeight: 700,
-                color: trend.positive ? 'var(--neon-text)' : 'var(--text-muted)',
+                color: trend.positive ? 'var(--secondary)' : 'var(--text-muted)',
               }}>
-                {trend.positive ? 'â‘' : 'â“'} {trend.label}
+                {trend.positive ? '↑' : '↓'} {trend.label}
               </span>
             )}
             {subtitle && (

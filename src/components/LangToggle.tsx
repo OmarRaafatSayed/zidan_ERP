@@ -77,7 +77,7 @@ export default function LangToggle({
           ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--bg-surface)')
         }
       >
-        <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent)', lineHeight: 1 }}>
+        <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-fg)', lineHeight: 1 }}>
           {isAr ? 'EN' : 'ع'}
         </span>
         <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>

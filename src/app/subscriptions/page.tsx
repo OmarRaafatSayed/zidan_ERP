@@ -306,7 +306,7 @@ export default function SubscriptionsPage() {
             <Card>
               <CardHeader>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <ClipboardList size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                  <ClipboardList size={15} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
                   <CardTitle>تسجيل اشتراك جديد</CardTitle>
                 </div>
               </CardHeader>
@@ -420,7 +420,7 @@ export default function SubscriptionsPage() {
                               {s.player.phone && <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', direction: 'ltr', textAlign: 'right' }}>{s.player.phone}</p>}
                             </td>
                             <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{s.branch.name}</td>
-                            <td style={{ padding: '0.75rem 0.5rem', fontWeight: 800, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{s.amount.toLocaleString()} ج</td>
+                            <td style={{ padding: '0.75rem 0.5rem', fontWeight: 800, color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{s.amount.toLocaleString()} ج</td>
                             <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>{new Date(s.startDate).toLocaleDateString('ar-EG')}</td>
                             <td style={{ padding: '0.75rem 0.5rem', color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>{new Date(s.endDate).toLocaleDateString('ar-EG')}</td>
                             <td style={{ padding: '0.75rem 0' }}><Badge variant={sv(s.status)}>{sl(s.status)}</Badge></td>
@@ -437,7 +437,7 @@ export default function SubscriptionsPage() {
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Settings2 size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <Settings2 size={15} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
                 <CardTitle>إعدادات الاشتراكات</CardTitle>
               </div>
             </CardHeader>
@@ -487,7 +487,7 @@ export default function SubscriptionsPage() {
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Dumbbell size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <Dumbbell size={15} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
                 <CardTitle>أنواع التدريب</CardTitle>
               </div>
               {!ttShowForm && (
@@ -569,7 +569,7 @@ export default function SubscriptionsPage() {
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Users size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <Users size={15} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
                 <CardTitle>الفئات العمرية</CardTitle>
               </div>
               {!agShowForm && (
@@ -675,7 +675,7 @@ function SubscriptionCard({ sub: s, trainingTypes }: { sub: Subscription; traini
         </Badge>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <span style={{ padding: '0.15rem 0.5rem', borderRadius: '6px', backgroundColor: 'var(--accent-subtle)', fontSize: '0.72rem', fontWeight: 600, color: 'var(--accent)' }}>
+        <span style={{ padding: '0.15rem 0.5rem', borderRadius: '6px', backgroundColor: 'var(--accent-subtle)', fontSize: '0.72rem', fontWeight: 600, color: 'var(--accent-fg)' }}>
           {s.branch.name}
         </span>
         {s.trainingType && (
@@ -690,7 +690,7 @@ function SubscriptionCard({ sub: s, trainingTypes }: { sub: Subscription; traini
           <span style={{ color: 'var(--text-disabled)', margin: '0 0.25rem' }}>’</span>
           {new Date(s.endDate).toLocaleDateString('ar-EG')}
         </span>
-        <span style={{ fontWeight: 900, fontSize: '0.95rem', color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+        <span style={{ fontWeight: 900, fontSize: '0.95rem', color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>
           {s.amount.toLocaleString()} ج
         </span>
       </div>

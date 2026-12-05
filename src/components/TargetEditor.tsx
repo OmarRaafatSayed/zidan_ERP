@@ -65,8 +65,6 @@ export default function TargetEditor({ month, year, onSaved }: Props) {
   // Group defs for rendering
   const groups = [
     { key: 'income',  labelKey: 'sec_income'   },
-    { key: 'expense', labelKey: 'sec_expenses'  },
-    { key: 'players', labelKey: 'kpi_total_players' },
     { key: 'visits',  labelKey: 'sec_visits'    },
   ] as const
 
@@ -161,7 +159,7 @@ export default function TargetEditor({ month, year, onSaved }: Props) {
         </button>
 
         {saved && (
-          <span style={{ fontSize: '0.84rem', color: 'var(--accent)', fontWeight: 600 }}>
+          <span style={{ fontSize: '0.84rem', color: 'var(--accent-fg)', fontWeight: 600 }}>
             â“ {t('success')}
           </span>
         )}

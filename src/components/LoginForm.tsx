@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 import { useState } from 'react'
 import { LogIn } from 'lucide-react'
 import { useAuth } from '@/lib/AuthContext'
@@ -71,7 +71,7 @@ export default function LoginForm() {
         <label style={labelStyle}>{t('login_password')}</label>
         <input
           type="password" value={password} onChange={e => setPassword(e.target.value)}
-          placeholder="••••••••" required style={inputStyle}
+          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" required style={inputStyle}
         />
       </div>
 
@@ -88,7 +88,7 @@ export default function LoginForm() {
         textAlign: 'center', lineHeight: 1.6,
       }}>
         {t('login_hint_user')}: <strong style={{ color: 'var(--text-secondary)' }}>admin</strong>
-        {'  ·  '}
+        {'  Â·  '}
         {t('login_hint_pass')}: <strong style={{ color: 'var(--text-secondary)' }}>admin123</strong>
       </div>
     </form>

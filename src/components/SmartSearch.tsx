@@ -192,7 +192,7 @@ export default function SmartSearch({
                     display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.25rem',
                     background: 'none', border: 'none', cursor: 'pointer',
                     padding: '0.45rem 0.5rem', borderRadius: '8px',
-                    fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent)',
+                    fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent-fg)',
                     width: '100%', textAlign: 'right',
                   }}
                   onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = 'var(--accent-subtle)')}
@@ -240,7 +240,7 @@ export default function SmartSearch({
                     display: 'inline-flex', alignItems: 'center',
                     padding: '0.15rem 0.5rem', borderRadius: '6px', flexShrink: 0,
                     backgroundColor: 'var(--accent-subtle)',
-                    fontSize: '0.68rem', fontWeight: 700, color: 'var(--accent)',
+                    fontSize: '0.68rem', fontWeight: 700, color: 'var(--accent-fg)',
                     whiteSpace: 'nowrap',
                   }}>
                     {branchTag}

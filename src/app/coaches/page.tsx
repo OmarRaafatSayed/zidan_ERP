@@ -131,8 +131,8 @@ export default function CoachesPage() {
                   <p style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>{selectedCoach.baseSalary.toLocaleString()} ج</p>
                 </div>
                 <div style={{ padding: '0.875rem 1rem', borderRadius: '10px', backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--accent-border)' }}>
-                  <p style={{ fontSize: '0.72rem', color: 'var(--accent)', marginBottom: '0.25rem' }}>نسبة البونص</p>
-                  <p style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>{(selectedCoach.bonusRate * 100).toFixed(0)}%</p>
+                  <p style={{ fontSize: '0.72rem', color: 'var(--accent-fg)', marginBottom: '0.25rem' }}>نسبة البونص</p>
+                  <p style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>{(selectedCoach.bonusRate * 100).toFixed(0)}%</p>
                 </div>
               </div>
 
@@ -158,7 +158,7 @@ export default function CoachesPage() {
                   onClick={() => setSalaryForm(f => ({...f, applyBonus: !f.applyBonus}))}>
                   <input type="checkbox" checked={salaryForm.applyBonus} onChange={() => {}} style={{ width: '16px', height: '16px', accentColor: 'var(--accent)', cursor: 'pointer', flexShrink: 0 }} />
                   <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', flex: 1, minWidth: 0 }}>تطبيق البونص التلقائي</span>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 700, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--accent-fg)', fontWeight: 700, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
                     + {(selectedCoach.baseSalary * selectedCoach.bonusRate).toLocaleString()} ج
                   </span>
                 </label>
@@ -180,8 +180,8 @@ export default function CoachesPage() {
 
               {/* Total preview */}
               <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '1rem', borderRadius: '12px', backgroundColor: 'var(--accent-subtle)', border: '1.5px solid var(--accent-border)' }}>
-                <p style={{ fontSize: '0.75rem', color: 'var(--accent)', marginBottom: '0.25rem' }}>الإجمالي المتوقع</p>
-                <p style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--accent)', fontVariantNumeric: 'tabular-nums' }}>
+                <p style={{ fontSize: '0.75rem', color: 'var(--accent-fg)', marginBottom: '0.25rem' }}>الإجمالي المتوقع</p>
+                <p style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums' }}>
                   {(selectedCoach.baseSalary + (salaryForm.applyBonus
                     ? selectedCoach.baseSalary * selectedCoach.bonusRate
                     : parseFloat(salaryForm.bonusAmount || '0'))).toLocaleString()} ج
@@ -238,9 +238,9 @@ export default function CoachesPage() {
                   <p style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-on-volt)', fontVariantNumeric: 'tabular-nums' }}>{coach.baseSalary.toLocaleString()} ج</p>
                 </div>
                 <div style={{ padding: '0.75rem', borderRadius: '10px', backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--accent-border)' }}>
-                  <p style={{ fontSize: '0.68rem', color: 'var(--accent)', marginBottom: '0.2rem' }}>نسبة البونص</p>
+                  <p style={{ fontSize: '0.68rem', color: 'var(--accent-fg)', marginBottom: '0.2rem' }}>نسبة البونص</p>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.3rem' }}>
-                    <p style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--accent)' }}>{(coach.bonusRate * 100).toFixed(0)}%</p>
+                    <p style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--accent-fg)' }}>{(coach.bonusRate * 100).toFixed(0)}%</p>
                     <Award size={12} color="var(--accent)" strokeWidth={2} />
                   </div>
                   <p style={{ fontSize: '0.65rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>= {(coach.baseSalary * coach.bonusRate).toLocaleString()} ج</p>

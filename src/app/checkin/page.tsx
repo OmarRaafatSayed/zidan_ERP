@@ -154,7 +154,7 @@ export default function CheckInPage() {
                   padding: '0.75rem 0.875rem',
                 }}>
                   <CheckCircle2 size={17} strokeWidth={2.5}
-                    style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                    style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
                   <span style={{
                     fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)',
                     minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',

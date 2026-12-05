@@ -1,11 +1,11 @@
-import React from 'react'
+﻿import React from 'react'
 
 export type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'neon'
 
 const styles: Record<BadgeVariant, React.CSSProperties> = {
   default: { backgroundColor: 'var(--bg-surface)',      color: 'var(--text-secondary)' },
   success: { backgroundColor: 'var(--accent)',           color: 'var(--text-on-volt)'   },
-  warning: { backgroundColor: 'var(--accent-subtle)',    color: 'var(--accent)'         },
+  warning: { backgroundColor: 'var(--accent-subtle)',    color: 'var(--accent-fg)'         },
   danger:  { backgroundColor: 'var(--accent)',           color: 'var(--text-on-volt)'   },
   info:    { backgroundColor: 'var(--accent)',           color: 'var(--text-on-volt)'   },
   neon:    { backgroundColor: 'var(--neon)',             color: 'var(--text-on-neon)'   },

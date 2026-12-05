@@ -454,7 +454,7 @@ export default function DepartmentsPage() {
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Layers size={17} strokeWidth={2} style={{ color: 'var(--accent)' }} />
+              <Layers size={17} strokeWidth={2} style={{ color: 'var(--accent-fg)' }} />
               <CardTitle>{t('dept_title')}</CardTitle>
             </div>
             {departments.length > 0 && (
@@ -576,7 +576,7 @@ export default function DepartmentsPage() {
                           gap: '0.5rem', marginBottom: '0.875rem', flexWrap: 'wrap',
                         }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <Users size={15} strokeWidth={2} style={{ color: 'var(--accent)' }} />
+                            <Users size={15} strokeWidth={2} style={{ color: 'var(--accent-fg)' }} />
                             <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                               {t('dept_employees')} ({dept._count.employees})
                             </span>
@@ -929,7 +929,7 @@ function EmployeeRow({
             width: '34px', height: '34px', borderRadius: '9px', flexShrink: 0,
             backgroundColor: 'var(--accent-subtle)', border: '1px solid var(--accent-border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '0.78rem', fontWeight: 800, color: 'var(--accent)',
+            fontSize: '0.78rem', fontWeight: 800, color: 'var(--accent-fg)',
           }}>
             {emp.name.charAt(0)}
           </div>
@@ -1021,7 +1021,7 @@ function EmpChip({ icon: Icon, label, value, ltr }: {
       padding: '0.45rem 0.6rem', borderRadius: '7px',
       backgroundColor: 'var(--bg-surface)',
     }}>
-      <Icon size={12} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: '2px' }} />
+      <Icon size={12} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0, marginTop: '2px' }} />
       <div style={{ minWidth: 0 }}>
         <p style={{ fontSize: '0.62rem', color: 'var(--text-muted)', marginBottom: '1px' }}>{label}</p>
         <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)', direction: ltr ? 'ltr' : undefined, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

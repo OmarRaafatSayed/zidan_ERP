@@ -52,6 +52,7 @@
   --accent-border:  rgba(175,254,61,0.30);
   --accent-hover:   rgba(175,254,61,0.20);
   --accent-text:    #0A0D09;          /* text color when accent is background */
+  --accent-fg:      #2A8754;          /* accent as TEXT on dark bg — emerald, not eye-burning lime */
 
   /* ââââ Secondary: Deep Emerald ââââ */
   --secondary:      #2A8754;
@@ -139,6 +140,7 @@
   --accent-border:  rgba(150,232,50,0.35);
   --accent-hover:   rgba(150,232,50,0.20);
   --accent-text:    #0A0D09;
+  --accent-fg:      #2A8754;
 
   --secondary:      #2A8754;
   --secondary-subtle: rgba(42,135,84,0.10);

@@ -1,8 +1,8 @@
 ﻿﻿import type { LucideIcon } from 'lucide-react'
 import {
   LayoutDashboard, ScanLine, Users, ClipboardList,
-  PersonStanding, Wallet, FileBarChart2,
-  Building2, Settings, Layers, UserRound,
+  Wallet, FileBarChart2,
+  Building2, Settings, Layers, UserRound, Target,
 } from 'lucide-react'
 import type { Dict } from './i18n'
 
@@ -58,11 +58,7 @@ export const SYSTEM_TABS: SystemTab[] = [
   },
 
   // â”â” الإدارة / Management â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-  {
-    key: 'coaches',  labelKey: 'tab_coaches',  shortKey: 'tab_coaches_short',
-    groupKey: 'nav_group_mgmt', Icon: PersonStanding, href: '/coaches',
-  },
-  {
+    {
     key: 'finance',  labelKey: 'tab_finance',  shortKey: 'tab_finance_short',
     groupKey: 'nav_group_mgmt', Icon: Wallet,         href: '/finance',
   },
@@ -75,6 +71,10 @@ export const SYSTEM_TABS: SystemTab[] = [
   {
     key: 'settings', labelKey: 'tab_settings', shortKey: 'tab_settings_short',
     groupKey: 'nav_group_system', Icon: Settings,     href: '/settings',
+  },
+  {
+    key: 'goals',    labelKey: 'tab_goals',    shortKey: 'tab_goals_short',
+    groupKey: 'nav_group_system', Icon: Target,       href: '/goals',
   },
 ]
 

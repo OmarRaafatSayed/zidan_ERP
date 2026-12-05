@@ -173,6 +173,23 @@ model MonthlyTarget {
   @@unique([month, year, metricKey])
 }
 
+/**
+ * GoalTarget — stores one target value per metric per timeframe/period.
+ * timeframe: 'monthly' | 'quarterly' | 'annual'
+ * period:    "2026-1" (monthly), "2026-Q2" (quarterly), "2026" (annual)
+ */
+model GoalTarget {
+  id        Int      @id @default(autoincrement())
+  timeframe String   // 'monthly' | 'quarterly' | 'annual'
+  period    String   // e.g. "2026-1", "2026-Q2", "2026"
+  metricKey String
+  target    Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([timeframe, period, metricKey])
+}
+
 model Admin {
   id          Int      @id @default(autoincrement())
   username    String   @unique

@@ -29,7 +29,7 @@ const chip: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
   padding: '0.15rem 0.5rem', borderRadius: '6px',
   backgroundColor: 'var(--accent-subtle)',
-  fontSize: '0.7rem', fontWeight: 600, color: 'var(--accent)',
+  fontSize: '0.7rem', fontWeight: 600, color: 'var(--accent-fg)',
   whiteSpace: 'nowrap',
 }
 
@@ -157,7 +157,7 @@ export default function BranchesPage() {
           <Card>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Building2 size={15} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <Building2 size={15} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
                 <CardTitle>{editId ? 'تعديل الفرع' : 'إضافة فرع جديد'}</CardTitle>
               </div>
             </CardHeader>
@@ -307,7 +307,7 @@ export default function BranchesPage() {
         <CardHeader>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Building2 size={17} strokeWidth={2} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+              <Building2 size={17} strokeWidth={2} style={{ color: 'var(--accent-fg)', flexShrink: 0 }} />
               <CardTitle>قائمة الفروع</CardTitle>
             </div>
             {branches.length > 0 && (

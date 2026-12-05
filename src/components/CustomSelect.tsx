@@ -316,7 +316,7 @@ export default function CustomSelect({
             marginBottom: '0.35rem',
           }}
         >
-          {label}{required && <span style={{ color: 'var(--accent)', marginRight: '2px' }}> *</span>}
+          {label}{required && <span style={{ color: 'var(--accent-fg)', marginRight: '2px' }}> *</span>}
         </label>
       )}
 

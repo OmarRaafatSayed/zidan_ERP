@@ -15,7 +15,6 @@ export default function BottomNav() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => { setMounted(true) }, [])
 
-  // Empty during SSR / first render so both sides match.
   const visibleTabs = mounted ? getVisibleTabs(admin) : []
 
   return (
@@ -59,27 +58,30 @@ export default function BottomNav() {
                 position: 'relative', minWidth: 0,
               }}
             >
+              {/* Lime accent bar at top — small indicator, not a fill */}
               {active && (
                 <span style={{
                   position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)',
                   width: '24px', height: '3px', borderRadius: '0 0 4px 4px',
-                  backgroundColor: 'var(--neon)',
+                  backgroundColor: 'var(--accent)',
                 }} />
               )}
+              {/* Icon pill — emerald when active, transparent when not */}
               <div style={{
                 width: '34px', height: '28px', borderRadius: '8px',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                backgroundColor: active ? 'var(--accent)' : 'transparent',
+                backgroundColor: active ? 'var(--secondary)' : 'transparent',
               }}>
                 <tab.Icon
                   size={18}
                   strokeWidth={active ? 2.4 : 1.8}
-                  color={active ? 'var(--text-on-volt)' : 'var(--text-muted)'}
+                  color={active ? '#FFFFFF' : 'var(--text-muted)'}
                 />
               </div>
+              {/* Label */}
               <span style={{
                 fontSize: '10px', fontWeight: active ? 800 : 500,
-                color: active ? 'var(--neon-text)' : 'var(--text-muted)',
+                color: active ? 'var(--accent-fg)' : 'var(--text-muted)',
                 whiteSpace: 'nowrap', overflow: 'hidden',
                 textOverflow: 'ellipsis', maxWidth: '60px',
               }}>

@@ -3,12 +3,11 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   Users, Palette, Building2,
   Wallet, Database, Plus, Trash2, Check, X,
-  Shield, User, AlertTriangle, Target, DollarSign,
+  Shield, User, AlertTriangle, DollarSign,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import LangToggle from '@/components/LangToggle'
 import ThemeToggle from '@/components/ThemeToggle'
-import TargetEditor from '@/components/TargetEditor'
 import { useAuth } from '@/lib/AuthContext'
 import { useLocale } from '@/lib/LocaleContext'
 import { useTheme } from '@/lib/ThemeContext'
@@ -272,7 +271,7 @@ function AdminsSection() {
               <Field label={`${t('admins_tabs_label')} (${selectedTabs.length}/${SYSTEM_TABS.length})`}>
                 <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '0.625rem' }}>
                   <button type="button" onClick={() => setSelectedTabs(getAllTabKeys())}
-                    style={{ fontSize: '0.75rem', color: 'var(--accent)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
+                    style={{ fontSize: '0.75rem', color: 'var(--accent-fg)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
                     {t('select_all')}
                   </button>
                   <button type="button" onClick={() => setSelectedTabs([])}
