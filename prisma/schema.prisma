@@ -156,6 +156,16 @@ model SideIncome {
   createdAt   DateTime @default(now())
 }
 
+model SideExpense {
+  id          Int      @id @default(autoincrement())
+  description String
+  amount      Float
+  date        DateTime @default(now())
+  month       Int
+  year        Int
+  createdAt   DateTime @default(now())
+}
+
 /**
  * MonthlyTarget — stores one target value per metric per month/year.
  * metricKey matches MonthlyReport field names (e.g. "totalIncome",
