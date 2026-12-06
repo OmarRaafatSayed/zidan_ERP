@@ -68,6 +68,7 @@ export default function SubscriptionsPage() {
   const [form, setForm] = useState({
     playerId: '', branchId: '', ageGroupKey: '', amount: '', duration: '30', notes: '',
   })
+  const [subAddonRows, setSubAddonRows] = useState<{ name: string; price: string; qty: string }[]>([])
 
   /* Training types CRUD */
   const [ttShowForm,   setTtShowForm]   = useState(false)
@@ -136,6 +137,7 @@ export default function SubscriptionsPage() {
   const resetForm = () => {
     setForm({ playerId: '', branchId: '', ageGroupKey: '', amount: '', duration: '30', notes: '' })
     setPlayerSearch(''); setSelectedPlayer(null)
+    setSubAddonRows([])
   }
 
   async function submitSub(e: React.FormEvent) {
@@ -143,7 +145,7 @@ export default function SubscriptionsPage() {
     const start = new Date()
     const end   = new Date(start)
     end.setDate(end.getDate() + parseInt(form.duration || '30'))
-    await fetch('/api/subscriptions', {
+    const res = await fetch('/api/subscriptions', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...form,
@@ -151,6 +153,18 @@ export default function SubscriptionsPage() {
         endDate:   end.toISOString().split('T')[0],
       }),
     })
+    // save addons if any
+    if (res.ok && subAddonRows.some(r => r.name.trim())) {
+      const playerId = form.playerId
+      await Promise.all(
+        subAddonRows.filter(r => r.name.trim()).map(r =>
+          fetch('/api/player-addons', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId, name: r.name, price: r.price, qty: r.qty }),
+          })
+        )
+      )
+    }
     setLoading(false); setShowForm(false); resetForm(); loadSubs()
   }
 
@@ -367,6 +381,46 @@ export default function SubscriptionsPage() {
                         style={{ ...inputStyle, minHeight: '44px' }} placeholder="ملاحظات..." />
                     </div>
                   </div>
+
+                  {/* ── خدمات وبضائع إضافية ── */}
+                  <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: '1rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.625rem' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>خدمات وبضائع إضافية</span>
+                      <button type="button" onClick={() => setSubAddonRows(r => [...r, { name: '', price: '', qty: '1' }])}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.3rem 0.75rem', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 700, border: '1.5px solid var(--accent)', backgroundColor: 'var(--accent-subtle)', color: 'var(--accent-fg)', cursor: 'pointer' }}>
+                        <PlusCircle size={12} strokeWidth={2.5} /> إضافة بند
+                      </button>
+                    </div>
+                    {subAddonRows.map((row, i) => (
+                      <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 60px 32px', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'flex-end' }}>
+                        <div>
+                          {i === 0 && <label style={{ ...labelStyle, fontSize: '0.7rem' }}>البند / الخدمة</label>}
+                          <input value={row.name} onChange={e => setSubAddonRows(r => r.map((x, j) => j === i ? { ...x, name: e.target.value } : x))}
+                            style={{ ...inputStyle, minHeight: '40px' }} placeholder="اسم الخدمة أو البضاعة..." />
+                        </div>
+                        <div>
+                          {i === 0 && <label style={{ ...labelStyle, fontSize: '0.7rem' }}>السعر (ج)</label>}
+                          <input type="number" min="0" value={row.price} onChange={e => setSubAddonRows(r => r.map((x, j) => j === i ? { ...x, price: e.target.value } : x))}
+                            style={{ ...inputStyle, minHeight: '40px' }} placeholder="0" inputMode="numeric" />
+                        </div>
+                        <div>
+                          {i === 0 && <label style={{ ...labelStyle, fontSize: '0.7rem' }}>الكمية</label>}
+                          <input type="number" min="1" value={row.qty} onChange={e => setSubAddonRows(r => r.map((x, j) => j === i ? { ...x, qty: e.target.value } : x))}
+                            style={{ ...inputStyle, minHeight: '40px' }} placeholder="1" inputMode="numeric" />
+                        </div>
+                        <button type="button" onClick={() => setSubAddonRows(r => r.filter((_, j) => j !== i))}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '40px', padding: '4px' }}>
+                          <X size={14} strokeWidth={2} />
+                        </button>
+                      </div>
+                    ))}
+                    {subAddonRows.length > 0 && (
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: '0.84rem', fontWeight: 700, color: 'var(--accent-fg)', paddingTop: '0.25rem' }}>
+                        الإجمالي الإضافي: {subAddonRows.reduce((s, r) => s + (parseFloat(r.price || '0') * parseInt(r.qty || '1')), 0).toLocaleString()} ج
+                      </div>
+                    )}
+                  </div>
+
                   <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <button type="submit" disabled={loading || !form.playerId}
                       style={{ ...btnPrimary, minHeight: '44px', flex: '1 1 140px', opacity: (loading || !form.playerId) ? 0.5 : 1 }}>

@@ -367,6 +367,7 @@ export default function VisitorsPage() {
   const [form,      setForm]      = useState<AddForm>(EMPTY_ADD_FORM)
   const [loading,   setLoading]   = useState(false)
   const [phoneErr,  setPhoneErr]  = useState(false)
+  const [visAddonRows, setVisAddonRows] = useState<{ name: string; price: string; qty: string }[]>([])
 
   /* Referral player search text (shown in input) + confirmed flag */
   const [refSearch,    setRefSearch]    = useState('')
@@ -440,20 +441,33 @@ export default function VisitorsPage() {
         ageGroupKey:        form.ageGroupKey || null,
       }),
     })
-    setLoading(false)
-    if (!res.ok) {
-      // Keep the form open so the user doesn't lose their data
-      return
+    // save addons if any
+    if (res.ok && visAddonRows.some(r => r.name.trim())) {
+      const created = await res.clone().json().catch(() => null)
+      const visitorId = created?.id
+      if (visitorId) {
+        await Promise.all(
+          visAddonRows.filter(r => r.name.trim()).map(r =>
+            fetch('/api/visitor-addons', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ visitorId, name: r.name, price: r.price, qty: r.qty }),
+            })
+          )
+        )
+      }
     }
+    setLoading(false)
+    if (!res.ok) return
     setShowForm(false)
     setForm({ ...EMPTY_ADD_FORM, visitDate: todayISO() })
     setRefSearch(''); setRefConfirmed(false)
-    // Pass current month/year explicitly -- bypasses any stale closure
+    setVisAddonRows([])
     load(monthRef.current, yearRef.current)
   }
 
   function resetAddForm() {
     setForm({ ...EMPTY_ADD_FORM, visitDate: todayISO() })
+    setVisAddonRows([])
     setRefSearch(''); setRefConfirmed(false); setPhoneErr(false)
   }
 
@@ -756,6 +770,45 @@ export default function VisitorsPage() {
                   />
                 </Field>
 
+              </div>
+
+              {/* ── خدمات وبضائع إضافية ── */}
+              <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: '1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.625rem' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>خدمات وبضائع إضافية</span>
+                  <button type="button" onClick={() => setVisAddonRows(r => [...r, { name: '', price: '', qty: '1' }])}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.3rem 0.75rem', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 700, border: '1.5px solid var(--accent)', backgroundColor: 'var(--accent-subtle)', color: 'var(--accent-fg)', cursor: 'pointer' }}>
+                    <PlusCircle size={12} strokeWidth={2.5} /> إضافة بند
+                  </button>
+                </div>
+                {visAddonRows.map((row, i) => (
+                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 60px 32px', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'flex-end' }}>
+                    <div>
+                      {i === 0 && <label style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>البند / الخدمة</label>}
+                      <input value={row.name} onChange={e => setVisAddonRows(r => r.map((x, j) => j === i ? { ...x, name: e.target.value } : x))}
+                        style={{ ...inputStyle, minHeight: '40px' }} placeholder="اسم الخدمة أو البضاعة..." />
+                    </div>
+                    <div>
+                      {i === 0 && <label style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>السعر (ج)</label>}
+                      <input type="number" min="0" value={row.price} onChange={e => setVisAddonRows(r => r.map((x, j) => j === i ? { ...x, price: e.target.value } : x))}
+                        style={{ ...inputStyle, minHeight: '40px' }} placeholder="0" inputMode="numeric" />
+                    </div>
+                    <div>
+                      {i === 0 && <label style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>الكمية</label>}
+                      <input type="number" min="1" value={row.qty} onChange={e => setVisAddonRows(r => r.map((x, j) => j === i ? { ...x, qty: e.target.value } : x))}
+                        style={{ ...inputStyle, minHeight: '40px' }} placeholder="1" inputMode="numeric" />
+                    </div>
+                    <button type="button" onClick={() => setVisAddonRows(r => r.filter((_, j) => j !== i))}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '40px', padding: '4px' }}>
+                      <X size={14} strokeWidth={2} />
+                    </button>
+                  </div>
+                ))}
+                {visAddonRows.length > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', fontSize: '0.84rem', fontWeight: 700, color: 'var(--accent-fg)', paddingTop: '0.25rem' }}>
+                    الإجمالي الإضافي: {visAddonRows.reduce((s, r) => s + (parseFloat(r.price || '0') * parseInt(r.qty || '1')), 0).toLocaleString()} ج
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>

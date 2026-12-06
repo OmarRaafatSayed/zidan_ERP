@@ -70,6 +70,7 @@ model Visitor {
   ageGroupKey        String?   // interested age group key
   subscription       Subscription?
   createdAt          DateTime  @default(now())
+  addons             VisitorAddon[]
 }
 
 model Subscription {
@@ -172,6 +173,16 @@ model PlayerAddon {
   player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
   playerId    Int
   name        String   // e.g. "زجاجة مياه", "قميص"
+  price       Float
+  qty         Int      @default(1)
+  createdAt   DateTime @default(now())
+}
+
+model VisitorAddon {
+  id          Int      @id @default(autoincrement())
+  visitor     Visitor  @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  visitorId   Int
+  name        String
   price       Float
   qty         Int      @default(1)
   createdAt   DateTime @default(now())
