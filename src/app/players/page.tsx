@@ -1,4 +1,4 @@
-﻿﻿'use client'
+﻿'use client'
 import { useState, useEffect, useCallback } from 'react'
 import {
   Users, PlusCircle, Search, Phone, Mail,
@@ -54,6 +54,7 @@ interface Player {
   subscriptions: Subscription[]
 }
 
+interface PlayerAddon { id: number; name: string; price: number; qty: number }
 const statusLabel   = (s: string) => s === 'active' ? 'نشط' : s === 'expired' ? 'منتهي' : 'ملغي'
 const statusVariant = (s: string): 'neon' | 'danger' | 'default' =>
   s === 'active' ? 'neon' : s === 'expired' ? 'danger' : 'default'
@@ -86,6 +87,35 @@ export default function PlayersPage() {
   // which subscription is being edited inline { subId â’ field values }
   const [editingSub, setEditingSub] = useState<number | null>(null)
   const [subEdit, setSubEdit] = useState({ amount: '', sessionType: '', status: '', branchId: '', startDate: '', endDate: '' })
+
+  const [addonItems,   setAddonItems]   = useState<Record<number, PlayerAddon[]>>({})
+  const [addonFormFor, setAddonFormFor] = useState<number | null>(null)
+  const [addonForm,    setAddonForm]    = useState({ name: '', price: '', qty: '1' })
+
+  async function loadAddons(playerId: number) {
+    const res = await fetch(`/api/player-addons?playerId=${playerId}`)
+    if (res.ok) {
+      const items = await res.json()
+      setAddonItems(prev => ({ ...prev, [playerId]: items }))
+    }
+  }
+
+  async function addAddon(playerId: number) {
+    if (!addonForm.name.trim()) return
+    setLoading(true)
+    await fetch('/api/player-addons', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ playerId, name: addonForm.name, price: addonForm.price, qty: addonForm.qty }),
+    })
+    setAddonForm({ name: '', price: '', qty: '1' })
+    setLoading(false)
+    loadAddons(playerId)
+  }
+
+  async function delAddon(addonId: number, playerId: number) {
+    await fetch(`/api/player-addons?id=${addonId}`, { method: 'DELETE' })
+    loadAddons(playerId)
+  }
 
   const emptyForm = () => ({
     name: '', phone: '', email: '', birthDate: '', notes: '',
@@ -481,7 +511,7 @@ export default function PlayersPage() {
                       }}>
                         {p.name.charAt(0)}
                       </div>
-                      <button onClick={() => setExpanded(isOpen ? null : p.id)}
+                      <button onClick={() => { setExpanded(isOpen ? null : p.id); if (!isOpen) { loadAddons(p.id); setAddonFormFor(null) } }}
                         style={{ flex: 1, minWidth: 0, textAlign: dir === 'rtl' ? 'right' : 'left', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
                         <p style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {p.name}
@@ -509,7 +539,7 @@ export default function PlayersPage() {
                           </button>
                         )}
                         <ChevronDown size={16} strokeWidth={2}
-                          onClick={() => setExpanded(isOpen ? null : p.id)}
+                          onClick={() => { setExpanded(isOpen ? null : p.id); if (!isOpen) { loadAddons(p.id); setAddonFormFor(null) } }}
                           style={{ color: 'var(--text-muted)', cursor: 'pointer', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
                       </div>
                     </div>
@@ -704,6 +734,65 @@ export default function PlayersPage() {
                                 </div>
                               )
                             })}
+                          </div>
+                        </div>
+                        {/* Addons section */}
+                        <div style={{ marginTop: '1.25rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                            <p style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>خدمات وبضائع إضافية</p>
+                            <button onClick={() => { setAddonFormFor(addonFormFor === p.id ? null : p.id); setAddonForm({ name: '', price: '', qty: '1' }) }}
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.3rem 0.75rem', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 700, border: '1.5px solid var(--accent)', backgroundColor: 'var(--accent-subtle)', color: 'var(--accent-fg)', cursor: 'pointer' }}>
+                              <PlusCircle size={13} strokeWidth={2.5} /> إضافة
+                            </button>
+                          </div>
+                          {addonFormFor === p.id && (
+                            <div style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--accent)', borderRadius: '12px', padding: '0.875rem', marginBottom: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 60px', gap: '0.5rem' }}>
+                                <div>
+                                  <label style={{ ...labelStyle, fontSize: '0.7rem' }}>البند / الخدمة *</label>
+                                  <input required value={addonForm.name} onChange={e => setAddonForm({ ...addonForm, name: e.target.value })}
+                                    style={{ ...inputStyle, minHeight: '40px' }} placeholder="مثال: زجاجة مياه قميص..." />
+                                </div>
+                                <div>
+                                  <label style={{ ...labelStyle, fontSize: '0.7rem' }}>السعر (ج)</label>
+                                  <input type="number" min="0" value={addonForm.price} onChange={e => setAddonForm({ ...addonForm, price: e.target.value })}
+                                    style={{ ...inputStyle, minHeight: '40px' }} placeholder="0" inputMode="numeric" />
+                                </div>
+                                <div>
+                                  <label style={{ ...labelStyle, fontSize: '0.7rem' }}>الكمية</label>
+                                  <input type="number" min="1" value={addonForm.qty} onChange={e => setAddonForm({ ...addonForm, qty: e.target.value })}
+                                    style={{ ...inputStyle, minHeight: '40px' }} placeholder="1" inputMode="numeric" />
+                                </div>
+                              </div>
+                              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                <button onClick={() => addAddon(p.id)} disabled={loading}
+                                  style={{ ...btnPrimary, minHeight: '38px', flex: 1, fontSize: '0.84rem', opacity: loading ? 0.6 : 1 }}>
+                                  <Check size={13} strokeWidth={2.5} /> حفظ
+                                </button>
+                                <button onClick={() => setAddonFormFor(null)} style={{ ...btnSecondary, minHeight: '38px', flex: '0 0 auto' }}>
+                                  <X size={13} strokeWidth={2} />
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                          {(addonItems[p.id] ?? []).length === 0 && addonFormFor !== p.id && (
+                            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', padding: '0.5rem 0' }}>لا توجد خدمات مضافة</p>
+                          )}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                            {(addonItems[p.id] ?? []).map(a => (
+                              <div key={a.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.5rem 0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-surface-2)', border: '1px solid var(--border-default)' }}>
+                                <div>
+                                  <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>{a.name}</span>
+                                  {a.qty > 1 && <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginInlineStart: '0.4rem' }}>× {a.qty}</span>}
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                  <span style={{ fontWeight: 800, color: 'var(--accent-fg)', fontVariantNumeric: 'tabular-nums', fontSize: '0.9rem' }}>{(a.price * a.qty).toLocaleString()} ج</span>
+                                  <button onClick={() => delAddon(a.id, p.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--destructive)', padding: '3px', borderRadius: '5px', display: 'flex', alignItems: 'center' }}>
+                                    <Trash2 size={12} strokeWidth={2} />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
                           </div>
                         </div>
                       </div>

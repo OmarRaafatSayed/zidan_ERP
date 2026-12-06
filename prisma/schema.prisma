@@ -51,6 +51,7 @@ model Player {
   trainingType  String?        // "fitness" | "football" | "pro"
   subscriptions Subscription[]
   checkIns      CheckIn[]
+  addons        PlayerAddon[]
 }
 
 model Visitor {
@@ -163,6 +164,16 @@ model SideExpense {
   date        DateTime @default(now())
   month       Int
   year        Int
+  createdAt   DateTime @default(now())
+}
+
+model PlayerAddon {
+  id          Int      @id @default(autoincrement())
+  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  playerId    Int
+  name        String   // e.g. "زجاجة مياه", "قميص"
+  price       Float
+  qty         Int      @default(1)
   createdAt   DateTime @default(now())
 }
 
