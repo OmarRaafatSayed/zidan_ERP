@@ -105,9 +105,16 @@ export async function GET(req: Request) {
     // ── Aggregated output ─────────────────────────────────────────
     const totalRevenue  = subscriptionRevenue + ancillaryRevenue
     const allExpenses   = totalExpenses + totalSalaries
-    const netProfit     = totalRevenue - allExpenses
+    const netProfitAbs  = totalRevenue - allExpenses
+    // netProfit as % of totalRevenue
+    const netProfit = totalRevenue > 0
+      ? parseFloat(((netProfitAbs / totalRevenue) * 100).toFixed(1))
+      : 0
     const conversionRate = totalVisitors > 0
       ? parseFloat(((converted / totalVisitors) * 100).toFixed(1))
+      : 0
+    const conversionRateAd = adVisitors > 0
+      ? parseFloat(((visitors.filter(v => v.converted && v.source && ['حملة','إعلان','اعلان','campaign','ads','تسويق'].some(kw => v.source!.toLowerCase().includes(kw.toLowerCase()))).length / adVisitors) * 100).toFixed(1))
       : 0
 
     const actuals: GoalTargetMap = {
@@ -120,6 +127,7 @@ export async function GET(req: Request) {
       adVisitors,
       newSubscriptions,
       conversionRate,
+      conversionRateAd,
       retentionRate,
       attendanceRate,
     }

@@ -80,13 +80,14 @@ export const GOAL_METRICS: GoalMetricDef[] = [
   { key: 'totalRevenue',         labelAr: 'إجمالي الإيرادات',       labelEn: 'Total Revenue',          group: 'financial',   kind: 'income',  unit: 'currency' },
   { key: 'subscriptionRevenue',  labelAr: 'إيرادات الاشتراكات',     labelEn: 'Subscriptions Revenue',  group: 'financial',   kind: 'income',  unit: 'currency' },
   { key: 'ancillaryRevenue',     labelAr: 'إيرادات إضافية',         labelEn: 'Ancillary Revenue',      group: 'financial',   kind: 'income',  unit: 'currency' },
-  { key: 'netProfit',            labelAr: 'صافي الربح',              labelEn: 'Net Profit',             group: 'financial',   kind: 'income',  unit: 'currency' },
+  { key: 'netProfit',            labelAr: 'صافي الربح',              labelEn: 'Net Profit',             group: 'financial',   kind: 'pct',     unit: 'pct' },
   // Growth & Acquisition
   { key: 'totalVisitors',        labelAr: 'إجمالي الزيارات',         labelEn: 'Total Visitors',         group: 'growth',      kind: 'income',  unit: 'count' },
   { key: 'adVisitors',           labelAr: 'زيارات الإعلانات',        labelEn: 'Ad-Driven Visitors',     group: 'growth',      kind: 'income',  unit: 'count' },
   { key: 'newSubscriptions',     labelAr: 'الاشتراكات الجديدة',      labelEn: 'New Subscriptions',      group: 'growth',      kind: 'income',  unit: 'count' },
   // Conversion, Retention & Attendance
-  { key: 'conversionRate',       labelAr: 'نسبة التحويل',            labelEn: 'Visitor Conversion %',   group: 'conversion',  kind: 'pct',     unit: 'pct' },
+  { key: 'conversionRate',       labelAr: 'نسبة التحويل (إجمالي)',   labelEn: 'Overall Conversion %',   group: 'conversion',  kind: 'pct',     unit: 'pct' },
+  { key: 'conversionRateAd',     labelAr: 'نسبة التحويل (إعلانات)', labelEn: 'Ad Conversion %',        group: 'conversion',  kind: 'pct',     unit: 'pct' },
   { key: 'retentionRate',        labelAr: 'الاحتفاظ بالأعضاء',      labelEn: 'Member Retention %',     group: 'conversion',  kind: 'pct',     unit: 'pct' },
   { key: 'attendanceRate',       labelAr: 'نسبة الحضور',             labelEn: 'Attendance Rate %',      group: 'conversion',  kind: 'pct',     unit: 'pct' },
 ]
